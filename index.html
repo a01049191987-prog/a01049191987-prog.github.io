@@ -1428,7 +1428,8 @@
     try {
       var s = document.createElement('script');
       s.async = true;
-      s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?libraries=services&appkey=' + encodeURIComponent(key);
+      // 동적 로드에서는 autoload=false를 넣어야 kakao.maps.load() 콜백 뒤에 services 라이브러리가 준비된다
+      s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + encodeURIComponent(key) + '&autoload=false&libraries=services';
       s.onload = function () {
         if (kakaoReady()) { done(true); return; }
         // SDK v2는 script가 로드돼도 kakao.maps.load() 콜백 전까지 services 라이브러리를 꺼내지 않는다
