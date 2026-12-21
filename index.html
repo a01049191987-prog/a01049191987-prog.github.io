@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="설치기사 방문 일정">
+<meta name="application-name" content="설치기사 방문 일정">
+<meta name="description" content="설치기사 방문 일정 관리 — 고객명·전화·제품·주소·시간·계약·구분">
+<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23111827'/%3E%3Crect%20x='14'%20y='17'%20width='36'%20height='33'%20rx='6'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M14%2027h36'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M23%2013v7M41%2013v7'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'/%3E%3Cpath%20d='M24%2037l6%206%2011-12'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>설치기사 방문 일정</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --warn: #B3261E;
+    --ok: #15803D;
+    --blue: #1D4ED8;
+    --shadow: 0 8px 28px rgb(0 0 0 / .14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --warn: #F28B82;
+      --ok: #7BD88F;
+      --blue: #93B4FF;
+      --shadow: 0 8px 28px rgb(0 0 0 / .5);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  html.noscroll, html.noscroll body { overflow: hidden; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .glyph { width: 20px; height: 20px; flex: none; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--quiet); }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .wrap > * { min-width: 0; }
+
+  /* ---------- header ---------- */
+  .head { padding: 2px 2px 0; }
+  h1 {
+    margin: 0;
+    font-size: clamp(19px, 5.4vw, 24px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* ---------- main add button ---------- */
+  .addmain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    font: inherit;
+    font-size: clamp(15px, 4.4vw, 17px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .addmain .glyph { width: 20px; height: 20px; }
+  .addmain:active { transform: scale(.97); }
+  .addmain:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* ---------- date bar ---------- */
+  .card.datebar { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .dnave { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+  .navbtn {
+    width: 44px; height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 12px; background: var(--fill); color: var(--text);
+    cursor: pointer; transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .navbtn .glyph { width: 20px; height: 20px; }
+  .navbtn:active { transform: scale(.97); }
+  .navbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .dpick {
+    display: flex; align-items: center; justify-content: center;
+    min-width: 0; min-height: 44px; padding: 0 8px;
+    border-radius: 12px; background: var(--fill);
+  }
+  .dpick:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .dpick input[type="date"] {
+    width: 100%; height: 44px; padding: 0; border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    text-align: center; -webkit-appearance: none; appearance: none;
+    font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .dpick input[type="date"]::-webkit-date-and-time-value { text-align: center; }
+  .dpick input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+  @media (prefers-color-scheme: dark) {
+    .dpick input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.85); }
+  }
+  .daychips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .daychips .chip { padding: 0 12px; }
+  .dchip .cnt { margin-left: 5px; font-size: 12.5px; font-weight: 700; opacity: .68; }
+  .dchip[aria-pressed="true"] .cnt { opacity: .8; }
+
+  /* ---------- hero summary ---------- */
+  .hero {
+    min-width: 0;
+    background: linear-gradient(135deg, #111827 0%, #1e293b 55%, #0f172a 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 15px 15px 13px;
+    overflow: hidden;
+  }
+  .hero-cap { margin: 0; font-size: 12.5px; line-height: 1.3; color: rgb(255 255 255 / .74); }
+  .hero-big {
+    margin: 3px 0 0;
+    font-size: clamp(28px, 8.6vw, 36px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .hero-big .u {
+    margin-left: 3px;
+    font-size: .5em;
+    font-weight: 600;
+    color: rgb(255 255 255 / .80);
+  }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 11px; }
+  .tile { min-width: 0; background: rgb(255 255 255 / .12); border-radius: 12px; padding: 8px 7px 7px; }
+  .tile .tl {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 10.5px; line-height: 1.3; color: rgb(255 255 255 / .78);
+    white-space: nowrap; overflow: hidden;
+  }
+  .tile .tv {
+    display: block; margin-top: 2px;
+    font-size: clamp(15px, 4.4vw, 18px); font-weight: 700; line-height: 1.2;
+    color: #FFFFFF; white-space: nowrap;
+  }
+  .hero .dot.new { background: #FFFFFF; }
+  .hero .dot.remove { background: rgb(255 255 255 / .62); }
+  .hero .dot.service { background: rgb(255 255 255 / .38); }
+  .hero .dot.y { background: #FFFFFF; }
+
+  /* ---------- cards ---------- */
+  .card { min-width: 0; background: var(--card); border-radius: 20px; padding: 14px 14px 12px; }
+
+  .filters { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .searchbox {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 48px; padding: 0 4px 0 12px;
+    border-radius: 12px; background: var(--fill); color: var(--quiet);
+  }
+  .searchbox:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .searchbox input {
+    flex: 1 1 auto; min-width: 0; height: 48px; padding: 0;
+    border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 15px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .searchbox input::placeholder { color: var(--faint); }
+  .qclear {
+    flex: none; width: 44px; height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px; background: transparent; color: var(--quiet);
+    cursor: pointer; transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qclear .glyph { width: 18px; height: 18px; }
+  .qclear:active { transform: scale(.97); }
+  .qclear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .frow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .flabel { flex: none; width: 34px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 1 auto; }
+
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px;
+    border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em;
+    white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); font-weight: 700; }
+  .chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* ---------- list ---------- */
+  .listhead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; padding: 4px 4px 0;
+  }
+  .listhead h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .hint { margin: 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+  .dcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+  .daysection { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .dhead {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 2px 2px 0; min-width: 0;
+  }
+  .dhead-main { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .dtitle { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .drel { font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .dcount { font-size: 12.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .dayadd {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px;
+    border: 0; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+    white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dayadd:active { transform: scale(.97); }
+  .dayadd:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .dempty {
+    grid-column: 1 / -1;
+    margin: 0; padding: 16px 14px;
+    border-radius: 16px; background: var(--card);
+    font-size: 13px; line-height: 1.4; color: var(--quiet); text-align: center;
+  }
+
+  .visit {
+    min-width: 0;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 12px 14px 12px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .visit:active { transform: scale(.99); }
+  .visit:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .vtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .when {
+    display: inline-flex; align-items: center; gap: 5px;
+    min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--quiet);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .when .glyph { width: 16px; height: 16px; }
+  .tag {
+    flex: none; display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 10px; border-radius: 999px;
+    background: var(--fill); color: var(--text);
+    font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+  }
+  .tag .dot.new { background: var(--blue); }
+  .tag .dot.remove { background: var(--warn); }
+  .tag .dot.service { background: var(--ok); }
+
+  .vname {
+    margin: 8px 0 0;
+    font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em;
+  }
+  .vproduct { margin: 1px 0 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .vaddr, .vphone {
+    margin: 4px 0 0;
+    font-size: 13px; line-height: 1.45; color: var(--quiet);
+  }
+  .vphone { -webkit-user-select: text; user-select: text; }
+  .vmemo {
+    margin: 4px 0 0;
+    font-size: 13px; line-height: 1.45; color: var(--quiet);
+    white-space: pre-wrap;
+  }
+  .vacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .actbtn {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; padding: 0 6px;
+    border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1; letter-spacing: -0.01em;
+    white-space: nowrap; text-decoration: none; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .actbtn .glyph { width: 18px; height: 18px; color: var(--quiet); flex: none; }
+  .actbtn:active { transform: scale(.97); }
+  .actbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .actbtn.copied { background: var(--key); color: var(--on-key); }
+  .actbtn.copied .glyph { color: var(--on-key); }
+  .vtoggles {
+    flex: 1 1 100%;
+    display: flex; gap: 6px; min-width: 0;
+  }
+  .toggle {
+    flex: 1 1 0; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 44px; padding: 0 8px;
+    border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+    white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toggle .glyph { width: 18px; height: 18px; }
+  .toggle.y .glyph { color: var(--ok); }
+  .toggle.n .glyph { color: var(--faint); }
+  .toggle:active { transform: scale(.97); }
+  .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .visit.done .vname { color: var(--quiet); }
+  .visit.done .vproduct { color: var(--quiet); }
+  .tag.donetag { color: var(--ok); font-weight: 700; }
+  .tag.donetag .glyph { width: 14px; height: 14px; }
+  .vtag { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+
+  .status { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .status:empty { display: none; }
+
+  .empty {
+    margin-top: 8px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 26px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    text-align: center;
+  }
+  .empty p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--quiet); }
+  .empty .btn { padding: 0 18px; }
+
+  .foot { margin: 2px 4px 0; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+
+  /* ---------- sheet ---------- */
+  .ov {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgb(0 0 0 / .45);
+  }
+  .sheet {
+    width: 100%; max-width: 520px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    background: var(--card); color: var(--text);
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--shadow);
+    padding: 16px 16px calc(14px + env(safe-area-inset-bottom));
+    animation: rise 180ms ease-out;
+  }
+  .sheet:focus { outline: none; }
+  @keyframes rise {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet { animation: none; }
+    .visit, .chip, .toggle, .addmain, .btn, .clear, .qclear, .callbtn, .navbtn, .actbtn, .dayadd { transition: none; }
+  }
+  .shead { display: flex; align-items: flex-start; gap: 10px; }
+  .stitle { flex: 1 1 auto; min-width: 0; }
+  .shead h2 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .shint { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+  .xbtn {
+    flex: none; width: 44px; height: 44px; margin: -6px -8px 0 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px; background: transparent; color: var(--text);
+    cursor: pointer; transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .xbtn:active { transform: scale(.97); }
+  .xbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .field { margin-top: 12px; }
+  .field:first-of-type { margin-top: 14px; }
+  .field > label, .flabel-form {
+    display: block; margin: 0 2px 6px;
+    font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--text);
+  }
+  .inbox {
+    display: flex; align-items: center;
+    min-height: 48px; padding: 0 12px;
+    border-radius: 12px; background: var(--fill);
+  }
+  .inbox:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .inbox input, .inbox textarea {
+    flex: 1 1 auto; min-width: 0; width: 100%; padding: 0;
+    border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 16px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .inbox input { height: 48px; }
+  .inbox input::placeholder, .inbox textarea::placeholder { color: var(--faint); }
+  .inbox textarea { padding: 11px 0; line-height: 1.45; resize: vertical; min-height: 78px; max-height: 180px; }
+  .inbox input[type="date"], .inbox input[type="time"] { font-variant-numeric: tabular-nums; }
+  @media (prefers-color-scheme: dark) {
+    .inbox input[type="date"]::-webkit-calendar-picker-indicator,
+    .inbox input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(.85); }
+  }
+
+  .phonerow { display: flex; align-items: stretch; gap: 6px; }
+  .phonerow .inbox { flex: 1 1 auto; min-width: 0; }
+  .callbtn {
+    flex: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 48px; padding: 0 12px;
+    border-radius: 12px; background: var(--fill); color: var(--text);
+    text-decoration: none; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+    transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .callbtn .glyph { width: 18px; height: 18px; }
+  .callbtn:active { transform: scale(.97); }
+  .callbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .fchips { display: flex; gap: 6px; }
+  .fchips .chip { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+
+  .dtrow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+  .dtbox { min-width: 0; padding: 0 10px; }
+  .fhint { margin: 6px 2px 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+
+  .ferr { margin: 12px 2px 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--warn); }
+  .sacts { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 14px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 48px; padding: 0 14px;
+    border: 0; border-radius: 12px;
+    font: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    cursor: pointer; transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn .glyph { width: 18px; height: 18px; }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.ghost { background: var(--fill); color: var(--text); }
+
+  .clear {
+    display: block; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 10px;
+    border: 0; border-radius: 12px; background: transparent; color: var(--warn);
+    font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.35;
+    cursor: pointer; transition: transform 120ms ease-out, background 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .clear:active { transform: scale(.97); }
+  .clear.armed { background: var(--fill); font-weight: 700; }
+  .clear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* ---------- narrow phones ---------- */
+  @media (max-width: 345px) {
+    .wrap { padding-left: 10px; padding-right: 10px; }
+    .addmain { padding: 10px 10px; font-size: 15px; gap: 5px; }
+    .hero { padding: 13px 12px 11px; }
+    .tiles { gap: 4px; }
+    .tile { padding: 7px 5px 6px; }
+    .tile .tl { font-size: 10px; gap: 3px; }
+    .filters .chip { padding: 0 10px; }
+    .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
+    .actbtn .glyph { width: 16px; height: 16px; }
+  }
+
+  /* ---------- wider phones, tablets, desktop ---------- */
+  @media (min-width: 390px) {
+    .card { padding: 16px 16px 14px; }
+    .card.datebar { padding: 12px; }
+    .visit { padding: 13px 16px 14px; }
+  }
+  @media (min-width: 430px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .tile .tl { font-size: 12px; }
+  }
+  @media (min-width: 840px) {
+    .wrap {
+      max-width: 880px;
+      padding: calc(24px + env(safe-area-inset-top)) 24px calc(56px + env(safe-area-inset-bottom));
+      gap: 16px;
+    }
+    h1 { font-size: 28px; }
+    .addmain { min-height: 56px; font-size: 17px; }
+    .hero { padding: 22px 24px 20px; border-radius: 24px; }
+    .hero-cap { font-size: 14px; }
+    .hero-big { font-size: 42px; }
+    .tiles { gap: 10px; margin-top: 14px; }
+    .tile { padding: 12px 14px 10px; }
+    .tile .tl { font-size: 12.5px; }
+    .tile .tv { font-size: 20px; }
+    .card, .visit, .empty { border-radius: 24px; }
+    .card.datebar { padding: 14px 16px; }
+    .filters { padding: 16px; }
+    .visit { padding: 14px 18px 14px; }
+    .vname { font-size: 18px; }
+    .dcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .list { gap: 18px; }
+    .dtitle { font-size: 17px; }
+    .listhead h2 { font-size: 17px; }
+    .hint { font-size: 13px; }
+    .foot { font-size: 12px; }
+    .ov { align-items: center; padding: 24px; }
+    .sheet { border-radius: 20px; max-width: 560px; padding: 20px 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="glyph-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></g></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
+  <symbol id="glyph-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="glyph-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></g></symbol>
+  <symbol id="glyph-message-square" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g></symbol>
+  <symbol id="glyph-check-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></g></symbol>
+  <symbol id="glyph-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></g></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></g></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g></symbol>
+  <symbol id="glyph-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></g></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header class="head">
+    <h1>설치기사 방문 일정</h1>
+  </header>
+
+  <section class="card datebar" aria-label="날짜 선택">
+    <div class="dnave">
+      <button type="button" class="navbtn" id="prevDay" aria-label="이전 날"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
+      <div class="dpick"><input id="dayInput" type="date" aria-label="날짜 선택"></div>
+      <button type="button" class="navbtn" id="nextDay" aria-label="다음 날"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+    </div>
+    <div class="daychips" id="dayChips" role="group" aria-label="빠른 날짜 선택">
+      <button type="button" class="chip dchip" data-day="0" aria-pressed="false">오늘<span class="cnt">0</span></button>
+      <button type="button" class="chip dchip" data-day="1" aria-pressed="false">내일<span class="cnt">0</span></button>
+      <button type="button" class="chip dchip" data-day="2" aria-pressed="false">모레<span class="cnt">0</span></button>
+      <button type="button" class="chip dchip" data-day="all" aria-pressed="true">전체 보기<span class="cnt">0</span></button>
+    </div>
+  </section>
+
+  <button type="button" class="addmain" id="addBtn" aria-label="일정 직접 등록"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="addBtnLabel">일정 직접 등록</span></button>
+
+  <section class="hero" aria-label="방문 일정 요약">
+    <p class="hero-cap" id="heroCap">전체 방문 일정</p>
+    <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
+    <div class="tiles">
+      <div class="tile">
+        <div class="tl"><i class="dot new"></i>신규</div>
+        <b class="tv" id="sumNew">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot remove"></i>철거</div>
+        <b class="tv" id="sumRemove">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot service"></i>서비스</div>
+        <b class="tv" id="sumService">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot y"></i>계약 완료</div>
+        <b class="tv" id="sumContract">0</b>
+      </div>
+    </div>
+  </section>
+
+  <section class="card filters" id="filtersCard" aria-label="검색과 필터" hidden>
+    <div class="searchbox">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름·제품·전화·주소·메모 검색" aria-label="이름, 제품명, 전화번호, 주소, 메모 검색">
+      <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="frow">
+      <span class="flabel" id="flabelType">구분</span>
+      <div class="chips" id="typeChips" role="group" aria-labelledby="flabelType">
+        <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip" data-type="신규" aria-pressed="false">신규</button>
+        <button type="button" class="chip" data-type="철거" aria-pressed="false">철거</button>
+        <button type="button" class="chip" data-type="서비스" aria-pressed="false">서비스</button>
+      </div>
+    </div>
+    <div class="frow">
+      <span class="flabel" id="flabelContract">계약</span>
+      <div class="chips" id="contractChips" role="group" aria-labelledby="flabelContract">
+        <button type="button" class="chip" data-contract="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip" data-contract="Y" aria-pressed="false">계약 Y</button>
+        <button type="button" class="chip" data-contract="N" aria-pressed="false">미계약 N</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="listTitle">
+    <div class="listhead">
+      <h2 id="listTitle">방문 목록</h2>
+      <p class="hint" id="listCount">0건 · 시간순</p>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="emptyAll" hidden>
+      <p id="emptyDayText">아직 등록된 방문 일정이 없어요.<br>첫 일정을 추가해 보세요.</p>
+      <button type="button" class="btn primary" id="emptyAddBtn"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="emptyAddLabel">일정 추가</span></button>
+    </div>
+    <div class="empty" id="emptyFilter" hidden>
+      <p>조건에 맞는 방문 일정이 없어요.</p>
+      <button type="button" class="btn ghost" id="emptyResetBtn">필터 초기화</button>
+    </div>
+    <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="sheetTitle">일정 추가</h2>
+        <p class="shint" id="sheetHint">고객명과 시간은 꼭 넣어 주세요</p>
+      </div>
+      <button type="button" class="xbtn" id="closeBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <form id="visitForm" novalidate autocomplete="off">
+      <div class="field">
+        <label for="fName">고객명</label>
+        <div class="inbox"><input id="fName" type="text" maxlength="40" placeholder="예) 김선영" enterkeyhint="next"></div>
+      </div>
+      <div class="field">
+        <label for="fPhone">전화번호</label>
+        <div class="phonerow">
+          <div class="inbox"><input id="fPhone" type="tel" inputmode="tel" maxlength="17" placeholder="010-0000-0000" enterkeyhint="next"></div>
+          <a class="callbtn" id="sheetCall" hidden aria-label="전화 걸기"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg><span>전화</span></a>
+        </div>
+      </div>
+      <div class="field">
+        <span class="flabel-form" id="flabelFType">구분</span>
+        <div class="fchips" id="fTypeChips" role="group" aria-labelledby="flabelFType">
+          <button type="button" class="chip" data-ftype="신규" aria-pressed="true">신규</button>
+          <button type="button" class="chip" data-ftype="철거" aria-pressed="false">철거</button>
+          <button type="button" class="chip" data-ftype="서비스" aria-pressed="false">서비스</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="flabel-form" id="flabelFContract">계약여부</span>
+        <div class="fchips" id="fContractChips" role="group" aria-labelledby="flabelFContract">
+          <button type="button" class="chip" data-fcontract="Y" aria-pressed="false">계약 Y</button>
+          <button type="button" class="chip" data-fcontract="N" aria-pressed="true">미계약 N</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="flabel-form" id="flabelFDone">방문 완료</span>
+        <div class="fchips" id="fDoneChips" role="group" aria-labelledby="flabelFDone">
+          <button type="button" class="chip" data-fdone="N" aria-pressed="true">진행 전</button>
+          <button type="button" class="chip" data-fdone="Y" aria-pressed="false">완료</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fProduct">제품명</label>
+        <div class="inbox"><input id="fProduct" type="text" maxlength="60" placeholder="예) 쿠쿠 인앱정수기 CP-SS101HG"></div>
+      </div>
+      <div class="field">
+        <label for="fAddress">주소</label>
+        <div class="inbox"><input id="fAddress" type="text" maxlength="120" placeholder="예) 제주시 구좌읍 김녕로 ..." enterkeyhint="next"></div>
+        <p class="fhint">비워도 되고, 주소를 넣으면 카드에 길찾기 버튼이 생깁니다.</p>
+      </div>
+      <div class="field">
+        <span class="flabel-form" id="flabelWhen">날짜 · 시간</span>
+        <div class="dtrow" role="group" aria-labelledby="flabelWhen">
+          <div class="inbox dtbox"><input id="fDate" type="date" aria-label="방문 날짜 (선택)"></div>
+          <div class="inbox dtbox"><input id="fTime" type="time" aria-label="방문 시간 (필수)"></div>
+        </div>
+        <p class="fhint">시간은 꼭 넣어 주세요. 날짜는 비워도 되고, 날짜를 비우면 시간만으로 저장됩니다.</p>
+      </div>
+      <div class="field">
+        <label for="fMemo">메모</label>
+        <div class="inbox"><textarea id="fMemo" rows="3" maxlength="300" placeholder="출입 방법, 요청 사항 등"></textarea></div>
+      </div>
+      <p class="ferr" id="ferr" role="alert" hidden></p>
+      <div class="sacts">
+        <button type="button" class="btn ghost" id="cancelBtn">취소</button>
+        <button type="submit" class="btn primary" id="saveBtn">저장</button>
+      </div>
+      <button type="button" class="clear" id="deleteBtn" hidden>이 일정 삭제</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PREFIX = 'visit_';
+  var INIT_KEY = 'init_done';
+  var TYPES = ['신규', '철거', '서비스'];
+
+  var state = {
+    visits: [],
+    selectedDate: null,
+    filterType: 'all',
+    filterContract: 'all',
+    query: '',
+    sheetId: null,
+    fType: '신규',
+    fContract: 'N',
+    fDone: 'N',
+    deleteArmed: false,
+    lastFocus: null
+  };
+  var statusTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function str(v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      if (c === '&') return '&amp;';
+      if (c === '<') return '&lt;';
+      if (c === '>') return '&gt;';
+      if (c === '"') return '&quot;';
+      return '&#39;';
+    });
+  }
+
+  /* ---------- phone ---------- */
+  function digitsOf(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+  function telHref(phone) {
+    var d = digitsOf(phone);
+    return d ? 'tel:' + d : '';
+  }
+  function smsHref(phone) {
+    var d = digitsOf(phone);
+    return d ? 'sms:' + d : '';
+  }
+  function fmtPhone(raw) {
+    var d = digitsOf(raw);
+    if (d.length > 11) d = d.slice(0, 11);
+    if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) {
+      if (d.indexOf('02') === 0) return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6);
+      return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    }
+    if (d.length === 9 && d.indexOf('02') === 0) {
+      return d.slice(0, 2) + '-' + d.slice(2, 5) + '-' + d.slice(5);
+    }
+    return d;
+  }
+
+  /* ---------- dates ---------- */
+  function parseYMD(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function ymdOf(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function addDaysYMD(n) {
+    var t = new Date();
+    t.setDate(t.getDate() + n);
+    return ymdOf(t);
+  }
+  function todayYMD() {
+    return ymdOf(new Date());
+  }
+  function shiftYMD(ymd, n) {
+    var d = parseYMD(ymd);
+    if (!d) return '';
+    d.setDate(d.getDate() + n);
+    return ymdOf(d);
+  }
+  function relLabelOf(ymd) {
+    if (!ymd) return '';
+    if (ymd === todayYMD()) return '오늘';
+    if (ymd === addDaysYMD(1)) return '내일';
+    if (ymd === addDaysYMD(2)) return '모레';
+    return '';
+  }
+  function fmtDateKo(ymd) {
+    var d = parseYMD(ymd);
+    if (!d) return '';
+    var now = new Date();
+    var yp = d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '년 ' : '';
+    var wd = '일월화수목금토'.charAt(d.getDay());
+    return yp + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+  }
+  function dayScopeLabel() {
+    if (state.selectedDate === 'all' || !state.selectedDate) return '';
+    var ko = fmtDateKo(state.selectedDate);
+    var rel = relLabelOf(state.selectedDate);
+    return rel ? rel + ' · ' + ko : ko;
+  }
+  function fmtWhen(v) {
+    var t = v.time || '';
+    if (!v.date) return t ? '날짜 미정 · ' + t : '날짜 미정';
+    var d = parseYMD(v.date);
+    if (!d) return t;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+    if (diff === 0) return ('오늘 ' + t).trim();
+    if (diff === 1) return ('내일 ' + t).trim();
+    var wd = '일월화수목금토'.charAt(d.getDay());
+    var yp = d.getFullYear() !== today.getFullYear() ? d.getFullYear() + '년 ' : '';
+    return yp + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ') ' + t;
+  }
+
+  /* ---------- storage ---------- */
+  function normalize(o, id) {
+    var type = TYPES.indexOf(o.type) !== -1 ? o.type : '신규';
+    var contract = (o.contract === 'Y' || o.contract === 'y' || o.contract === true) ? 'Y' : 'N';
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && parseYMD(o.date) ? o.date : '';
+    var time = /^\d{2}:\d{2}$/.test(o.time || '') ? o.time : '';
+    var done = (o.done === true || o.done === 'true' || o.done === 'Y' || o.done === 'y' || o.done === 1) ? true : false;
+    return {
+      id: id,
+      name: str(o.name),
+      memo: str(o.memo),
+      phone: str(o.phone),
+      product: str(o.product),
+      address: str(o.address),
+      date: date,
+      time: time,
+      contract: contract,
+      done: done,
+      type: type
+    };
+  }
+  function sortKey(v) {
+    if (v.date) return '0' + v.date + 'T' + (v.time || '00:00');
+    return '1' + (v.time || '');
+  }
+  function compareVisits(a, b) {
+    var ka = sortKey(a), kb = sortKey(b);
+    if (ka < kb) return -1;
+    if (ka > kb) return 1;
+    var na = a.name || '', nb = b.name || '';
+    if (na < nb) return -1;
+    if (na > nb) return 1;
+    if (a.id < b.id) return -1;
+    if (a.id > b.id) return 1;
+    return 0;
+  }
+  function readAll() {
+    var out = [];
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
+      }
+      for (var j = 0; j < keys.length; j++) {
+        var raw = localStorage.getItem(keys[j]);
+        if (!raw) continue;
+        var o;
+        try { o = JSON.parse(raw); } catch (e) { continue; }
+        if (!o || typeof o !== 'object') continue;
+        out.push(normalize(o, keys[j].slice(PREFIX.length)));
+      }
+    } catch (e) {}
+    out.sort(compareVisits);
+    return out;
+  }
+  function findVisit(id) {
+    if (!id) return null;
+    for (var i = 0; i < state.visits.length; i++) {
+      if (state.visits[i].id === id) return state.visits[i];
+    }
+    return null;
+  }
+  function newId() {
+    var id;
+    do {
+      id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    } while (localStorage.getItem(PREFIX + id));
+    return id;
+  }
+  function recordOf(v, over) {
+    var rec = {
+      name: v.name,
+      memo: v.memo,
+      phone: v.phone,
+      product: v.product,
+      address: v.address,
+      date: v.date,
+      time: v.time,
+      contract: v.contract,
+      done: !!v.done,
+      type: v.type
+    };
+    if (over) {
+      for (var k in over) {
+        if (Object.prototype.hasOwnProperty.call(over, k)) rec[k] = over[k];
+      }
+    }
+    return rec;
+  }
+
+  function seedIfNeeded() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) return;
+      }
+      if (localStorage.getItem(INIT_KEY) !== null) return;
+      var s1 = {
+        name: '김선영',
+        memo: '(예시) 신축 아파트 입주 설치 — 주방 싱크대 하부, 단지 출입 사전 등록 필요',
+        phone: '010-4123-8876',
+        product: '쿠쿠 인앱정수기 CP-SS101HG',
+        date: addDaysYMD(1),
+        time: '10:30',
+        contract: 'Y',
+        done: false,
+        type: '신규'
+      };
+      var s2 = {
+        name: '박정호',
+        memo: '(예시) 6개월 정기 방문 — 필터 교체. 부재 시 전화 요청',
+        phone: '010-5551-2034',
+        product: '쿠쿠 정수기 필터 CP-FS301HW',
+        date: addDaysYMD(2),
+        time: '14:00',
+        contract: 'N',
+        done: false,
+        type: '서비스'
+      };
+      localStorage.setItem(PREFIX + 'sample-1', JSON.stringify(s1));
+      localStorage.setItem(PREFIX + 'sample-2', JSON.stringify(s2));
+      localStorage.setItem(INIT_KEY, '1');
+    } catch (e) {}
+  }
+
+  /* ---------- rendering ---------- */
+  function renderSummary(visits) {
+    var nNew = 0, nRem = 0, nSvc = 0, nY = 0;
+    for (var i = 0; i < visits.length; i++) {
+      var v = visits[i];
+      if (v.type === '신규') nNew++;
+      else if (v.type === '철거') nRem++;
+      else if (v.type === '서비스') nSvc++;
+      if (v.contract === 'Y') nY++;
+    }
+    $('sumTotal').textContent = String(visits.length);
+    $('sumNew').textContent = String(nNew);
+    $('sumRemove').textContent = String(nRem);
+    $('sumService').textContent = String(nSvc);
+    $('sumContract').textContent = String(nY);
+  }
+
+  function matchesFilters(v, tokens) {
+    if (state.filterType !== 'all' && v.type !== state.filterType) return false;
+    if (state.filterContract !== 'all' && v.contract !== state.filterContract) return false;
+    if (tokens.length) {
+      var hay = [v.name, v.product, v.address, v.memo, v.phone, digitsOf(v.phone)].join(' ').toLowerCase();
+      for (var i = 0; i < tokens.length; i++) {
+        if (hay.indexOf(tokens[i]) === -1) return false;
+      }
+    }
+    return true;
+  }
+  function filterVisits(visits) {
+    var q = state.query.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/) : [];
+    var out = [];
+    for (var i = 0; i < visits.length; i++) {
+      if (matchesFilters(visits[i], tokens)) out.push(visits[i]);
+    }
+    return out;
+  }
+
+  function renderFilters(scopedCount) {
+    var tb = document.querySelectorAll('#typeChips .chip');
+    for (var i = 0; i < tb.length; i++) {
+      tb[i].setAttribute('aria-pressed', tb[i].getAttribute('data-type') === state.filterType ? 'true' : 'false');
+    }
+    var cb = document.querySelectorAll('#contractChips .chip');
+    for (var j = 0; j < cb.length; j++) {
+      cb[j].setAttribute('aria-pressed', cb[j].getAttribute('data-contract') === state.filterContract ? 'true' : 'false');
+    }
+    // 전체 일정이 하나도 없을 때만 필터 카드를 숨긴다 (날짜별 보기에서도 전체 건수 기준)
+    $('filtersCard').hidden = scopedCount === 0;
+    $('qClear').hidden = !state.query;
+    if ($('q').value !== state.query) $('q').value = state.query;
+  }
+
+  function typeClass(t) {
+    if (t === '철거') return 'remove';
+    if (t === '서비스') return 'service';
+    return 'new';
+  }
+
+  function buildCard(v) {
+    var el = document.createElement('article');
+    var isY = v.contract === 'Y';
+    var isDone = !!v.done;
+    el.className = 'visit' + (isDone ? ' done' : '');
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('data-id', v.id);
+    var when = fmtWhen(v);
+    var tel = telHref(v.phone);
+    var sms = smsHref(v.phone);
+    var copyVal = fmtPhone(v.phone) || digitsOf(v.phone);
+    var who = v.name || '고객';
+    el.setAttribute('aria-label',
+      (v.name || '이름 없음') + ', ' + v.type + ', ' + when + ', ' + (isY ? '계약 Y' : '미계약 N') + ', ' + (isDone ? '완료' : '진행 전') + '. 눌러서 수정');
+
+    var html = '';
+    html += '<div class="vtop">';
+    html += '<span class="when"><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>' + esc(when) + '</span>';
+    html += '<span class="vtag">';
+    if (isDone) html += '<span class="tag donetag"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>완료</span>';
+    html += '<span class="tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span>';
+    html += '</span>';
+    html += '</div>';
+    html += '<h3 class="vname">' + esc(v.name || '이름 없음') + '</h3>';
+    if (v.product) html += '<p class="vproduct">' + esc(v.product) + '</p>';
+    if (v.address) html += '<p class="vaddr">' + esc(v.address) + '</p>';
+    if (copyVal) html += '<p class="vphone">' + esc(copyVal) + '</p>';
+    if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
+    html += '<div class="vacts">';
+    if (tel) {
+      html += '<a class="actbtn actcall" href="' + esc(tel) + '" aria-label="' + esc(who + '에게 전화 걸기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg><span class="actlabel">전화</span></a>';
+      html += '<a class="actbtn actsms" href="' + esc(sms) + '" aria-label="' + esc(who + '에게 문자 보내기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-message-square"></use></svg><span class="actlabel">문자</span></a>';
+      html += '<button type="button" class="actbtn actcopy" data-copy-phone="' + esc(copyVal) + '" aria-label="' + esc(copyVal + ' 번호 복사') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg><span class="actlabel">번호복사</span></button>';
+    }
+    if (v.address) {
+      var dirHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address);
+      html += '<a class="actbtn dirbtn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span class="actlabel">길찾기</span></a>';
+    }
+    html += '<div class="vtoggles">';
+    html += '<button type="button" class="toggle ' + (isY ? 'y' : 'n') + '" data-toggle="1" aria-pressed="' + (isY ? 'true' : 'false') + '" aria-label="' + (isY ? '계약 Y, 누르면 미계약 N으로 바뀝니다' : '미계약 N, 누르면 계약 Y로 바뀝니다') + '">';
+    html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isY ? 'check-circle' : 'circle') + '"></use></svg>' + (isY ? '계약 Y' : '미계약 N');
+    html += '</button>';
+    html += '<button type="button" class="toggle ' + (isDone ? 'y' : 'n') + '" data-done-toggle="1" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료, 누르면 진행 전으로 바뀝니다' : '진행 전, 누르면 완료로 바뀝니다') + '">';
+    html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isDone ? 'check-circle' : 'circle') + '"></use></svg>' + (isDone ? '완료' : '진행 전');
+    html += '</button>';
+    html += '</div>';
+    html += '</div>';
+
+    el.innerHTML = html;
+    return el;
+  }
+
+  function inDayScope(v) {
+    return state.selectedDate === 'all' || !state.selectedDate || v.date === state.selectedDate;
+  }
+  function scopeVisits(visits) {
+    if (state.selectedDate === 'all' || !state.selectedDate) return visits.slice();
+    var out = [];
+    for (var i = 0; i < visits.length; i++) {
+      if (inDayScope(visits[i])) out.push(visits[i]);
+    }
+    return out;
+  }
+
+  function renderDateBar() {
+    var counts = {};
+    for (var i = 0; i < state.visits.length; i++) {
+      var dd = state.visits[i].date;
+      if (dd) counts[dd] = (counts[dd] || 0) + 1;
+    }
+    var labels = ['오늘', '내일', '모레', '전체 보기'];
+    var chips = document.querySelectorAll('#dayChips .dchip');
+    for (var j = 0; j < chips.length; j++) {
+      var key = chips[j].getAttribute('data-day');
+      var n, pressed;
+      if (key === 'all') {
+        n = state.visits.length;
+        pressed = state.selectedDate === 'all';
+      } else {
+        var day = addDaysYMD(Number(key));
+        n = counts[day] || 0;
+        pressed = state.selectedDate === day;
+      }
+      var badge = chips[j].querySelector('.cnt');
+      if (badge) badge.textContent = String(n);
+      chips[j].setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      chips[j].setAttribute('aria-label', labels[Number(key === 'all' ? 3 : key)] + ', ' + n + '건');
+    }
+    var shown = (state.selectedDate === 'all' || !state.selectedDate) ? todayYMD() : state.selectedDate;
+    if ($('dayInput').value !== shown) $('dayInput').value = shown;
+  }
+
+  function addActionLabel() {
+    if (state.selectedDate === 'all' || !state.selectedDate) return '새 일정 직접 등록';
+    var d = parseYMD(state.selectedDate);
+    if (!d) return '새 일정 직접 등록';
+    var rel = relLabelOf(state.selectedDate);
+    var md = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var when = rel ? rel + '(' + md + ')' : fmtDateKo(state.selectedDate);
+    return when + ' 일정 직접 등록';
+  }
+
+  function renderHeadLabels() {
+    var isAll = state.selectedDate === 'all' || !state.selectedDate;
+    var rel = isAll ? '' : relLabelOf(state.selectedDate);
+    var ko = isAll ? '' : fmtDateKo(state.selectedDate);
+    $('heroCap').textContent = isAll ? '전체 방문 일정' : (rel ? rel + ' · ' + ko + ' 방문 일정' : ko + ' 방문 일정');
+    $('listTitle').textContent = isAll ? '방문 목록' : ((rel || ko) + ' 방문 목록');
+    var addLabel = addActionLabel();
+    $('addBtnLabel').textContent = addLabel;
+    $('addBtn').setAttribute('aria-label', addLabel);
+    $('emptyAddLabel').textContent = isAll ? '일정 추가' : '이 날짜에 일정 추가';
+  }
+
+  function fillEmptyAll() {
+    var isAll = state.selectedDate === 'all' || !state.selectedDate;
+    $('emptyDayText').innerHTML = isAll
+      ? '아직 등록된 방문 일정이 없어요.<br>첫 일정을 추가해 보세요.'
+      : '<b>' + esc(dayScopeLabel()) + '</b>에는 등록된 방문 일정이 없어요.<br>이 날짜에 첫 일정을 추가해 보세요.';
+  }
+
+  function buildDaySection(ymd, visits) {
+    var sec = document.createElement('section');
+    sec.className = 'daysection';
+    sec.setAttribute('data-date', ymd || 'undated');
+
+    var head = document.createElement('div');
+    head.className = 'dhead';
+    var main = document.createElement('div');
+    main.className = 'dhead-main';
+    var rel = ymd ? relLabelOf(ymd) : '';
+    var title = document.createElement('h3');
+    title.className = 'dtitle';
+    title.textContent = ymd ? fmtDateKo(ymd) : '날짜 미정';
+    if (rel) {
+      var relEl = document.createElement('span');
+      relEl.className = 'drel';
+      relEl.textContent = ' · ' + rel;
+      title.appendChild(relEl);
+    }
+    main.appendChild(title);
+    var cnt = document.createElement('span');
+    cnt.className = 'dcount';
+    cnt.textContent = visits.length + '건';
+    main.appendChild(cnt);
+    head.appendChild(main);
+
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'dayadd';
+    add.setAttribute('data-add-date', ymd || '');
+    add.setAttribute('aria-label', (ymd ? fmtDateKo(ymd) : '날짜 미정') + (rel ? ' · ' + rel : '') + ' 일정 추가');
+    add.textContent = '+ 추가';
+    head.appendChild(add);
+    sec.appendChild(head);
+
+    var cards = document.createElement('div');
+    cards.className = 'dcards';
+    if (!visits.length) {
+      var none = document.createElement('p');
+      none.className = 'dempty';
+      none.textContent = '일정 없음';
+      cards.appendChild(none);
+    } else {
+      for (var i = 0; i < visits.length; i++) cards.appendChild(buildCard(visits[i]));
+    }
+    sec.appendChild(cards);
+    return sec;
+  }
+
+  function renderDaySections(list, filtered) {
+    var byDate = {};
+    var i;
+    for (i = 0; i < filtered.length; i++) {
+      var k = filtered[i].date || '';
+      if (!byDate[k]) byDate[k] = [];
+      byDate[k].push(filtered[i]);
+    }
+    var dateSet = {};
+    var base = [todayYMD(), addDaysYMD(1), addDaysYMD(2)];
+    for (i = 0; i < base.length; i++) dateSet[base[i]] = true;
+    for (var d in byDate) {
+      if (Object.prototype.hasOwnProperty.call(byDate, d) && d) dateSet[d] = true;
+    }
+    var keys = Object.keys(dateSet).sort();
+    for (i = 0; i < keys.length; i++) {
+      list.appendChild(buildDaySection(keys[i], byDate[keys[i]] || []));
+    }
+    if (byDate[''] && byDate[''].length) {
+      list.appendChild(buildDaySection('', byDate['']));
+    }
+  }
+
+  function renderList(filtered, scopedCount) {
+    var list = $('list');
+    list.textContent = '';
+    var isAll = state.selectedDate === 'all' || !state.selectedDate;
+    var countEl = $('listCount');
+    var filterEmpty = scopedCount > 0 && filtered.length === 0;
+
+    if (isAll) {
+      if (scopedCount === 0) countEl.textContent = '0건 · 날짜별';
+      else if (filtered.length === scopedCount) countEl.textContent = scopedCount + '건 · 날짜별';
+      else countEl.textContent = filtered.length + '건 · 전체 ' + scopedCount + '건';
+    } else {
+      if (scopedCount === 0) countEl.textContent = '0건 · 시간순';
+      else if (filtered.length === scopedCount) countEl.textContent = scopedCount + '건 · 시간순';
+      else countEl.textContent = filtered.length + '건 · 이 날짜 ' + scopedCount + '건';
+    }
+
+    $('emptyFilter').hidden = !filterEmpty;
+    var showEmptyAll = !isAll && scopedCount === 0;
+    $('emptyAll').hidden = !showEmptyAll;
+    if (showEmptyAll) fillEmptyAll();
+    list.hidden = isAll ? filterEmpty : filtered.length === 0;
+
+    if (isAll) {
+      if (!filterEmpty) renderDaySections(list, filtered);
+      return;
+    }
+    if (filtered.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'dcards';
+      for (var i = 0; i < filtered.length; i++) wrap.appendChild(buildCard(filtered[i]));
+      list.appendChild(wrap);
+    }
+  }
+
+  function render() {
+    state.visits = readAll();
+    var scoped = scopeVisits(state.visits);
+    renderSummary(scoped);
+    renderDateBar();
+    renderFilters(state.visits.length);
+    renderHeadLabels();
+    renderList(filterVisits(scoped), scoped.length);
+  }
+
+  function setStatus(msg) {
+    var el = $('statusMsg');
+    el.textContent = msg || '';
+    if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+    if (msg) {
+      statusTimer = setTimeout(function () { el.textContent = ''; statusTimer = null; }, 5000);
+    }
+  }
+
+  function resetFilters() {
+    state.filterType = 'all';
+    state.filterContract = 'all';
+    state.query = '';
+    $('q').value = '';
+    render();
+  }
+
+  /* ---------- actions ---------- */
+  function toggleContract(id) {
+    var v = findVisit(id);
+    if (!v) return;
+    var next = v.contract === 'Y' ? 'N' : 'Y';
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(recordOf(v, { contract: next })));
+    } catch (e) {
+      setStatus('계약여부를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    var nm = v.name || '고객';
+    render();
+    focusToggle(id);
+    setStatus(nm + '님 계약여부를 ' + (next === 'Y' ? '계약 Y로' : '미계약 N으로') + ' 바꿨습니다.');
+  }
+
+  function focusToggle(id) {
+    try {
+      var c = $('list').querySelector('.visit[data-id="' + id + '"]');
+      if (!c) return;
+      var b = c.querySelector('[data-toggle]');
+      if (b) b.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function focusDone(id) {
+    try {
+      var c = $('list').querySelector('.visit[data-id="' + id + '"]');
+      if (!c) return;
+      var b = c.querySelector('[data-done-toggle]');
+      if (b) b.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function toggleDone(id) {
+    var v = findVisit(id);
+    if (!v) return;
+    var next = !v.done;
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(recordOf(v, { done: next })));
+    } catch (e) {
+      setStatus('완료 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    var nm = v.name || '고객';
+    render();
+    focusDone(id);
+    setStatus(nm + '님 방문을 ' + (next ? '완료로 표시했습니다.' : '진행 전으로 되돌렸습니다.'));
+  }
+
+  /* ---------- copy phone ---------- */
+  function legacyCopy(text) {
+    var ok = false;
+    var ta = null;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      try { ta.focus(); } catch (e) {}
+      try { ta.select(); } catch (e) {}
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      ok = document.execCommand ? document.execCommand('copy') === true : false;
+    } catch (e) { ok = false; }
+    try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (e) {}
+    return ok;
+  }
+  function copyText(text, done) {
+    var settled = false;
+    function finish(ok) {
+      if (settled) return;
+      settled = true;
+      done(!!ok);
+    }
+    function fallback() { finish(legacyCopy(text)); }
+    var clip = null;
+    try { clip = (typeof navigator !== 'undefined' && navigator) ? navigator.clipboard : null; } catch (e) { clip = null; }
+    if (clip && typeof clip.writeText === 'function') {
+      try {
+        var p = clip.writeText(text);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { finish(true); }, function () { fallback(); });
+        } else {
+          finish(true);
+        }
+        return;
+      } catch (e) {}
+    }
+    fallback();
+  }
+  function markCopied(btn) {
+    var label = null;
+    try { label = btn && btn.querySelector ? btn.querySelector('.actlabel') : null; } catch (e) { label = null; }
+    if (!label) return;
+    if (btn._copyTimer) { clearTimeout(btn._copyTimer); btn._copyTimer = null; }
+    label.textContent = '복사됨';
+    try { btn.classList.add('copied'); } catch (e) {}
+    btn._copyTimer = setTimeout(function () {
+      label.textContent = '번호복사';
+      try { btn.classList.remove('copied'); } catch (e) {}
+      btn._copyTimer = null;
+    }, 1500);
+  }
+  function copyPhone(btn, phone) {
+    var text = fmtPhone(phone) || digitsOf(phone);
+    if (!text) return;
+    copyText(text, function (ok) {
+      if (!ok) {
+        setStatus('번호를 복사하지 못했어요. 카드의 번호를 길게 눌러 직접 복사해 주세요.');
+        return;
+      }
+      markCopied(btn);
+      setStatus(text + ' 번호를 복사했습니다.');
+    });
+  }
+  function focusCard(id) {
+    try {
+      var c = $('list').querySelector('.visit[data-id="' + id + '"]');
+      if (c) c.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function focusAfterDelete() {
+    try {
+      var first = $('list').querySelector('.visit');
+      if (first) first.focus({ preventScroll: true });
+      else $('addBtn').focus({ preventScroll: true });
+    } catch (e) {}
+  }
+
+  /* ---------- sheet ---------- */
+  function showErr(msg) {
+    var el = $('ferr');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideErr() {
+    var el = $('ferr');
+    el.textContent = '';
+    el.hidden = true;
+  }
+
+  function syncFormChips() {
+    var t = document.querySelectorAll('#fTypeChips .chip');
+    for (var i = 0; i < t.length; i++) {
+      t[i].setAttribute('aria-pressed', t[i].getAttribute('data-ftype') === state.fType ? 'true' : 'false');
+    }
+    var c = document.querySelectorAll('#fContractChips .chip');
+    for (var j = 0; j < c.length; j++) {
+      c[j].setAttribute('aria-pressed', c[j].getAttribute('data-fcontract') === state.fContract ? 'true' : 'false');
+    }
+    var d = document.querySelectorAll('#fDoneChips .chip');
+    for (var k = 0; k < d.length; k++) {
+      d[k].setAttribute('aria-pressed', d[k].getAttribute('data-fdone') === state.fDone ? 'true' : 'false');
+    }
+  }
+
+  function syncSheetCall() {
+    var a = $('sheetCall');
+    var tel = telHref($('fPhone').value);
+    if (tel) {
+      a.setAttribute('href', tel);
+      a.hidden = false;
+      a.setAttribute('aria-label', $('fPhone').value + '로 전화 걸기');
+    } else {
+      a.hidden = true;
+      a.removeAttribute('href');
+    }
+  }
+
+  function syncDeleteBtn(show) {
+    state.deleteArmed = false;
+    var b = $('deleteBtn');
+    b.hidden = !show;
+    b.classList.remove('armed');
+    b.textContent = '이 일정 삭제';
+  }
+
+  function openSheet(id, prefillDate) {
+    var v = id ? findVisit(id) : null;
+    state.sheetId = v ? v.id : null;
+    state.deleteArmed = false;
+
+    if (v) {
+      $('sheetTitle').textContent = '일정 수정';
+      $('sheetHint').textContent = v.name ? v.name + '님 방문 일정' : '방문 일정을 고쳐서 저장하세요';
+    } else {
+      $('sheetTitle').textContent = '일정 추가';
+      $('sheetHint').textContent = '고객명과 시간은 꼭 넣어 주세요';
+    }
+
+    $('fName').value = v ? v.name : '';
+    $('fPhone').value = v ? v.phone : '';
+    $('fProduct').value = v ? v.product : '';
+    $('fAddress').value = v ? v.address : '';
+    $('fMemo').value = v ? v.memo : '';
+    var prefill = (prefillDate !== undefined) ? prefillDate : ((state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : '');
+    $('fDate').value = v ? v.date : prefill;
+    $('fTime').value = v ? v.time : '';
+    state.fType = v ? v.type : '신규';
+    state.fContract = v ? v.contract : 'N';
+    state.fDone = v ? (v.done ? 'Y' : 'N') : 'N';
+
+    syncFormChips();
+    syncSheetCall();
+    hideErr();
+    syncDeleteBtn(!!v);
+
+    state.lastFocus = document.activeElement;
+    $('ov').hidden = false;
+    document.documentElement.classList.add('noscroll');
+    $('sheet').scrollTop = 0;
+    try { $('sheet').focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeSheet() {
+    if ($('ov').hidden) return;
+    $('ov').hidden = true;
+    document.documentElement.classList.remove('noscroll');
+    state.sheetId = null;
+    state.deleteArmed = false;
+    var lf = state.lastFocus;
+    state.lastFocus = null;
+    if (lf && lf.focus) {
+      try { lf.focus({ preventScroll: true }); }
+      catch (e) { try { lf.focus(); } catch (e2) {} }
+    }
+  }
+
+  function trapTab(e) {
+    var sheet = $('sheet');
+    var nodes = sheet.querySelectorAll('button, input, select, textarea, a[href]');
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.disabled || n.hidden || !n.getClientRects().length) continue;
+      list.push(n);
+    }
+    if (!list.length) return;
+    var first = list[0], last = list[list.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !sheet.contains(active)) { e.preventDefault(); last.focus(); }
+    } else {
+      if (active === last || !sheet.contains(active)) { e.preventDefault(); first.focus(); }
+    }
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    hideErr();
+
+    var name = $('fName').value.trim();
+    var phone = fmtPhone($('fPhone').value);
+    var product = $('fProduct').value.trim();
+    var address = $('fAddress').value.trim();
+    var memo = $('fMemo').value.trim();
+    var date = $('fDate').value || '';
+    var time = ($('fTime').value || '').slice(0, 5);
+
+    if (!name) {
+      showErr('고객명을 입력해 주세요.');
+      try { $('fName').focus(); } catch (err) {}
+      return;
+    }
+    if (date && !parseYMD(date)) {
+      showErr('날짜를 다시 확인해 주세요.');
+      try { $('fDate').focus(); } catch (err) {}
+      return;
+    }
+    if (!/^\d{2}:\d{2}$/.test(time)) {
+      showErr('방문 시간을 입력해 주세요. (날짜는 비워도 됩니다)');
+      try { $('fTime').focus(); } catch (err) {}
+      return;
+    }
+
+    var id = state.sheetId;
+    var isNew = !id;
+    if (isNew) id = newId();
+
+    var rec = {
+      name: name,
+      memo: memo,
+      phone: phone,
+      product: product,
+      address: address,
+      date: date,
+      time: time,
+      contract: state.fContract === 'Y' ? 'Y' : 'N',
+      done: state.fDone === 'Y',
+      type: TYPES.indexOf(state.fType) !== -1 ? state.fType : '신규'
+    };
+
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(rec));
+      if (isNew) localStorage.setItem(INIT_KEY, '1');
+    } catch (err) {
+      showErr('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+
+    closeSheet();
+
+    // 필터·날짜 때문에 방금 저장한 일정이 목록에서 안 보이면 보이도록 맞춰 준다
+    var probe = normalize(rec, id);
+    var q = state.query.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/) : [];
+    if (!matchesFilters(probe, tokens)) {
+      state.filterType = 'all';
+      state.filterContract = 'all';
+      state.query = '';
+      $('q').value = '';
+    }
+    if (state.selectedDate && state.selectedDate !== 'all' && probe.date !== state.selectedDate) {
+      state.selectedDate = probe.date || 'all';
+    }
+
+    render();
+    setStatus(name + '님 방문 일정을 ' + (isNew ? '추가했습니다.' : '수정했습니다.'));
+    focusCard(id);
+  }
+
+  function init() {
+    seedIfNeeded();
+    state.selectedDate = 'all';
+
+    $('prevDay').addEventListener('click', function () {
+      var base = (state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : todayYMD();
+      var d = shiftYMD(base, -1);
+      if (d) { state.selectedDate = d; render(); }
+    });
+    $('nextDay').addEventListener('click', function () {
+      var base = (state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : todayYMD();
+      var d = shiftYMD(base, 1);
+      if (d) { state.selectedDate = d; render(); }
+    });
+    $('dayInput').addEventListener('change', function () {
+      var v = this.value;
+      if (v && parseYMD(v)) {
+        if (state.selectedDate !== v) { state.selectedDate = v; render(); }
+      } else if (state.selectedDate !== 'all') {
+        state.selectedDate = 'all'; render();
+      }
+    });
+    $('dayChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.dchip') : null;
+      if (!b) return;
+      var key = b.getAttribute('data-day');
+      if (key === 'all') {
+        if (state.selectedDate !== 'all') { state.selectedDate = 'all'; render(); }
+      } else {
+        var d = addDaysYMD(Number(key));
+        if (state.selectedDate !== d) { state.selectedDate = d; render(); }
+      }
+    });
+
+    $('addBtn').addEventListener('click', function () { openSheet(null); });
+    $('emptyAddBtn').addEventListener('click', function () { openSheet(null); });
+    $('emptyResetBtn').addEventListener('click', resetFilters);
+
+    $('q').addEventListener('input', function () {
+      if (state.query !== this.value) {
+        state.query = this.value;
+        render();
+      }
+    });
+    $('qClear').addEventListener('click', function () {
+      state.query = '';
+      $('q').value = '';
+      render();
+      try { $('q').focus(); } catch (e) {}
+    });
+
+    $('typeChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.filterType = b.getAttribute('data-type') || 'all';
+      render();
+    });
+    $('contractChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.filterContract = b.getAttribute('data-contract') || 'all';
+      render();
+    });
+
+    $('list').addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var dayAdd = t.closest('[data-add-date]');
+      if (dayAdd) {
+        openSheet(null, dayAdd.getAttribute('data-add-date') || '');
+        return;
+      }
+      var copyBtn = t.closest('[data-copy-phone]');
+      if (copyBtn) {
+        copyPhone(copyBtn, copyBtn.getAttribute('data-copy-phone'));
+        return;
+      }
+      var toggle = t.closest('[data-toggle]');
+      if (toggle) {
+        var card = toggle.closest('.visit');
+        if (card) toggleContract(card.getAttribute('data-id'));
+        return;
+      }
+      var doneToggle = t.closest('[data-done-toggle]');
+      if (doneToggle) {
+        var dcard = doneToggle.closest('.visit');
+        if (dcard) toggleDone(dcard.getAttribute('data-id'));
+        return;
+      }
+      if (t.closest('a')) return;
+      if (t.closest('button')) return;
+      var card2 = t.closest('.visit');
+      if (card2) openSheet(card2.getAttribute('data-id'));
+    });
+    $('list').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+      var card = e.target && e.target.closest ? e.target.closest('.visit') : null;
+      if (!card || e.target !== card) return;
+      e.preventDefault();
+      openSheet(card.getAttribute('data-id'));
+    });
+
+    var plainIds = ['fName', 'fProduct', 'fAddress', 'fDate', 'fTime', 'fMemo'];
+    for (var i = 0; i < plainIds.length; i++) {
+      var onPlain = function () {
+        hideErr();
+        if (state.deleteArmed) syncDeleteBtn(true);
+      };
+      $(plainIds[i]).addEventListener('input', onPlain);
+      $(plainIds[i]).addEventListener('change', onPlain);
+    }
+
+    $('fPhone').addEventListener('input', function () {
+      var formatted = fmtPhone(this.value);
+      if (this.value !== formatted) this.value = formatted;
+      syncSheetCall();
+      hideErr();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
+    $('fPhone').addEventListener('change', function () {
+      this.value = fmtPhone(this.value);
+      syncSheetCall();
+    });
+
+    $('fTypeChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.fType = b.getAttribute('data-ftype');
+      syncFormChips();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
+    $('fContractChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.fContract = b.getAttribute('data-fcontract');
+      syncFormChips();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
+    $('fDoneChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.fDone = b.getAttribute('data-fdone');
+      syncFormChips();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
+
+    $('visitForm').addEventListener('submit', onSubmit);
+
+    $('deleteBtn').addEventListener('click', function () {
+      if (!state.sheetId) return;
+      if (!state.deleteArmed) {
+        state.deleteArmed = true;
+        this.classList.add('armed');
+        this.textContent = '한 번 더 누르면 이 일정이 삭제됩니다';
+        return;
+      }
+      var v = findVisit(state.sheetId);
+      try {
+        localStorage.removeItem(PREFIX + state.sheetId);
+      } catch (e) {
+        showErr('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      var nm = v && v.name ? v.name : '';
+      closeSheet();
+      render();
+      setStatus(nm ? nm + '님 방문 일정을 삭제했습니다.' : '방문 일정을 삭제했습니다.');
+      focusAfterDelete();
+    });
+
+    $('closeBtn').addEventListener('click', closeSheet);
+    $('cancelBtn').addEventListener('click', closeSheet);
+    $('ov').addEventListener('click', function (e) {
+      if (e.target === $('ov')) closeSheet();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ($('ov').hidden) return;
+      if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeSheet(); return; }
+      if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
+    });
+
+    window.addEventListener('storage', function (e) {
+      if (e.key === null || (e.key && e.key.indexOf(PREFIX) === 0) || e.key === INIT_KEY) render();
+    });
+
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
