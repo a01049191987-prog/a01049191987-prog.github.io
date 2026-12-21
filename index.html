@@ -14,6 +14,8 @@
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23111827'/%3E%3Crect%20x='14'%20y='17'%20width='36'%20height='33'%20rx='6'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M14%2027h36'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M23%2013v7M41%2013v7'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'/%3E%3Cpath%20d='M24%2037l6%206%2011-12'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <title>설치기사 방문 일정</title>
 <style>
   :root {
@@ -410,7 +412,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet { animation: none; }
-    .visit, .chip, .toggle, .addmain, .btn, .clear, .qclear, .callbtn, .navbtn, .actbtn, .dayadd { transition: none; }
+    .visit, .chip, .toggle, .addmain, .btn, .clear, .qclear, .callbtn, .navbtn, .actbtn, .dayadd, .vtab, .maptog, .mpop-btn { transition: none; }
   }
   .shead { display: flex; align-items: flex-start; gap: 10px; }
   .stitle { flex: 1 1 auto; min-width: 0; }
@@ -502,6 +504,102 @@
   .clear.armed { background: var(--fill); font-weight: 700; }
   .clear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
+  /* ---------- list / map view switch ---------- */
+  .viewtabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 4px; border-radius: 14px; background: var(--card);
+  }
+  .vtab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 10px;
+    border: 0; border-radius: 11px; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 14px; font-weight: 700; letter-spacing: -0.01em;
+    cursor: pointer; transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vtab .glyph { width: 18px; height: 18px; }
+  .vtab[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .vtab:active { transform: scale(.97); }
+  .vtab:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .mappanel { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .maphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .maphead-main { min-width: 0; }
+  .maptitle { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .maphint { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+  .maptog {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 44px; padding: 0 12px;
+    border: 0; border-radius: 999px; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .maptog .glyph { width: 16px; height: 16px; }
+  .maptog[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .maptog:active { transform: scale(.97); }
+  .maptog:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.3; color: var(--quiet); }
+  .maplegend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .maplegend .dot.new { background: var(--blue); }
+  .maplegend .dot.remove { background: var(--warn); }
+  .maplegend .dot.service { background: var(--ok); }
+  .maplegend .lgdone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+  .mapbox { position: relative; min-width: 0; }
+  .map {
+    width: 100%; height: min(60vh, 440px); min-height: 320px;
+    border-radius: 14px; overflow: hidden; background: var(--fill);
+    font-family: inherit;
+  }
+  .mapempty, .maploading {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 400;
+    max-width: 82%; margin: 0; padding: 10px 14px; border-radius: 12px;
+    background: var(--card); color: var(--quiet); box-shadow: var(--shadow);
+    font-size: 13px; line-height: 1.45; text-align: center; pointer-events: none;
+  }
+  .mapnote { margin: 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+
+  /* Leaflet skin to match the app */
+  .leaflet-container { font: inherit; background: var(--fill); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--text); }
+  .leaflet-popup-content { margin: 12px 14px; line-height: 1.4; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--quiet); }
+  .mpin-icon { background: transparent; border: 0; }
+  .mpin {
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #FFFFFF;
+    border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgb(0 0 0 / .35);
+    font-size: 13px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .mpin.remove { background: var(--warn); }
+  .mpin.service { background: var(--ok); }
+  .mpin.done { background: var(--faint); opacity: .78; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
+  .mpop { min-width: 200px; max-width: 250px; font-size: 13px; }
+  .mpop-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mpop-num {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%; background: var(--key); color: var(--on-key);
+    font-size: 12px; font-weight: 800;
+  }
+  .mpop-name { font-size: 15px; font-weight: 800; color: var(--text); }
+  .mpop-tag { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--quiet); white-space: nowrap; }
+  .mpop-when { margin: 5px 0 0; font-weight: 700; font-size: 13px; color: var(--text); }
+  .mpop-line { margin: 4px 0 0; color: var(--quiet); }
+  .mpop-line b { font-weight: 600; color: var(--text); }
+  .mpop-memo { white-space: pre-wrap; }
+  .mpop-approx { margin: 4px 0 0; font-size: 11.5px; color: var(--quiet); }
+  .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
+  .mpop-btn {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 40px; padding: 0 8px; border-radius: 10px;
+    background: var(--fill); color: var(--text); text-decoration: none;
+    font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
+  }
+  .mpop-btn .glyph { width: 16px; height: 16px; }
+  .mpop-btn:active { transform: scale(.97); }
+
   /* ---------- narrow phones ---------- */
   @media (max-width: 345px) {
     .wrap { padding-left: 10px; padding-right: 10px; }
@@ -570,6 +668,7 @@
   <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g></symbol>
   <symbol id="glyph-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></g></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></g></symbol>
 </svg>
 <div class="wrap">
   <header class="head">
@@ -615,6 +714,11 @@
     </div>
   </section>
 
+  <div class="viewtabs" id="viewTabs" role="group" aria-label="보기 방식">
+    <button type="button" class="vtab" id="viewListBtn" data-view="list" aria-pressed="true"><svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>목록</button>
+    <button type="button" class="vtab" id="viewMapBtn" data-view="map" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>지도</button>
+  </div>
+
   <section class="card filters" id="filtersCard" aria-label="검색과 필터" hidden>
     <div class="searchbox">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
@@ -640,8 +744,30 @@
     </div>
   </section>
 
+  <section class="card mappanel" id="mapPanel" aria-label="방문 지도" hidden>
+    <div class="maphead">
+      <div class="maphead-main">
+        <h3 class="maptitle" id="mapTitle">방문 지도</h3>
+        <p class="maphint">번호는 방문 순서 · 핀을 누르면 전화·문자·길찾기가 열려요</p>
+      </div>
+      <button type="button" class="maptog" id="routeToggle" aria-pressed="true" aria-label="방문 동선 표시"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>동선</button>
+    </div>
+    <div class="maplegend" aria-hidden="true">
+      <span class="lg"><i class="dot new"></i>신규</span>
+      <span class="lg"><i class="dot remove"></i>철거</span>
+      <span class="lg"><i class="dot service"></i>서비스</span>
+      <span class="lg"><i class="lgdone"></i>완료(흐리게)</span>
+    </div>
+    <div class="mapbox">
+      <div class="map" id="map" role="region" aria-label="방문 위치 지도"></div>
+      <p class="mapempty" id="mapEmpty" hidden></p>
+      <p class="maploading" id="mapLoading" hidden>위치를 찾는 중…</p>
+    </div>
+    <p class="mapnote" id="mapNote" hidden></p>
+  </section>
+
   <section aria-labelledby="listTitle">
-    <div class="listhead">
+    <div class="listhead" id="listHead">
       <h2 id="listTitle">방문 목록</h2>
       <p class="hint" id="listCount">0건 · 시간순</p>
     </div>
@@ -657,7 +783,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 상단의 '지도'를 누르면 같은 조건의 일정이 한 지도에 번호 핀과 시간순 동선으로 모입니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -753,7 +879,14 @@
     fContract: 'N',
     fDone: 'N',
     deleteArmed: false,
-    lastFocus: null
+    lastFocus: null,
+    view: 'list',
+    showRoute: true,
+    map: null,
+    mapGroup: null,
+    posSig: '',
+    geoInflight: {},
+    geoErrors: {}
   };
   var statusTimer = null;
 
@@ -947,6 +1080,9 @@
     return rec;
   }
 
+  var SAMPLE_ADDR_1 = '제주특별자치도 제주시 구좌읍 김녕로 123';
+  var SAMPLE_ADDR_2 = '제주특별자치도 제주시 연삼로 473';
+
   function seedIfNeeded() {
     try {
       for (var i = 0; i < localStorage.length; i++) {
@@ -959,6 +1095,7 @@
         memo: '(예시) 신축 아파트 입주 설치 — 주방 싱크대 하부, 단지 출입 사전 등록 필요',
         phone: '010-4123-8876',
         product: '쿠쿠 인앱정수기 CP-SS101HG',
+        address: SAMPLE_ADDR_1,
         date: addDaysYMD(1),
         time: '10:30',
         contract: 'Y',
@@ -970,6 +1107,7 @@
         memo: '(예시) 6개월 정기 방문 — 필터 교체. 부재 시 전화 요청',
         phone: '010-5551-2034',
         product: '쿠쿠 정수기 필터 CP-FS301HW',
+        address: SAMPLE_ADDR_2,
         date: addDaysYMD(2),
         time: '14:00',
         contract: 'N',
@@ -980,6 +1118,369 @@
       localStorage.setItem(PREFIX + 'sample-2', JSON.stringify(s2));
       localStorage.setItem(INIT_KEY, '1');
     } catch (e) {}
+  }
+
+  // 이미 저장된 예시 일정(sample-1·2)에 주소가 비어 있으면 예시 제주 주소를 채워 지도에서 바로 보이게 한다
+  function migrateSeedAddresses() {
+    try {
+      var pairs = [['sample-1', '김선영', SAMPLE_ADDR_1], ['sample-2', '박정호', SAMPLE_ADDR_2]];
+      for (var i = 0; i < pairs.length; i++) {
+        var key = PREFIX + pairs[i][0];
+        var raw = localStorage.getItem(key);
+        if (!raw) continue;
+        var o;
+        try { o = JSON.parse(raw); } catch (e) { continue; }
+        if (!o || typeof o !== 'object') continue;
+        if (o.name !== pairs[i][1]) continue;
+        if (str(o.address).trim()) continue;
+        o.address = pairs[i][2];
+        localStorage.setItem(key, JSON.stringify(o));
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- geocoding (Nominatim JSONP + Photon fallback, localStorage cache) ---------- */
+  var GEO_KEY = 'geo_';
+  var GEO_GAP = 1100;
+  var NOM_URL = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&q=';
+  var PHOTON_URL = 'https://photon.komoot.io/api/?limit=1&q=';
+  var JEJU_CENTER = [33.4996, 126.5312];
+  var geoQueue = [];
+  var geoBusy = false;
+  var geoCbSeq = 0;
+
+  function cleanAddr(s) { return str(s).replace(/\s+/g, ' ').trim(); }
+  function geoCacheKey(addr) { return GEO_KEY + addr; }
+  function readGeoCache(addr) {
+    try {
+      var raw = localStorage.getItem(geoCacheKey(addr));
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return null;
+      if (o.fail) return { fail: true };
+      if (typeof o.lat === 'number' && typeof o.lon === 'number' && isFinite(o.lat) && isFinite(o.lon)) {
+        return { lat: o.lat, lon: o.lon, approx: !!o.approx };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function writeGeoCache(addr, val) {
+    try { localStorage.setItem(geoCacheKey(addr), JSON.stringify(val)); } catch (e) {}
+  }
+
+  function addrVariants(addr) {
+    var a = cleanAddr(addr);
+    var out = [];
+    function add(x, approx) {
+      x = cleanAddr(x);
+      if (!x) return;
+      for (var i = 0; i < out.length; i++) if (out[i].q === x) return;
+      out.push({ q: x, approx: !!approx });
+    }
+    add(a, false);
+    add(a.replace(/^대한민국\s*/, '').replace(/^제주특별자치도\s*/, '').replace(/^제주도\s*/, ''), false);
+    var toks = a.split(' ');
+    var region = [];
+    for (var t = 0; t < toks.length; t++) {
+      if (/(읍|면|리|동)$/.test(toks[t]) && !/^\d/.test(toks[t])) region.push(toks[t]);
+    }
+    if (region.length) add('제주 ' + region.slice(0, 2).join(' '), true);
+    return out;
+  }
+
+  function photonQuery(addr) {
+    var a = cleanAddr(addr).replace(/^대한민국\s*/, '').replace(/^제주특별자치도\s*/, '').replace(/^제주도\s*/, '');
+    var toks = a.split(' ');
+    for (var i = 0; i < toks.length; i++) {
+      if (/(로|길)$/.test(toks[i])) {
+        var road = toks[i];
+        if (i + 1 < toks.length && /^\d+(-\d+)?$/.test(toks[i + 1])) road += ' ' + toks[i + 1];
+        return road + ' 제주';
+      }
+    }
+    return a + ' 제주';
+  }
+
+  // Nominatim openstreetmap.org는 캐시 응답에 CORS 헤더가 빠질 때가 있어 JSONP로 받는다
+  function jsonpGet(url, cb) {
+    var name = '__geo_cb_' + (++geoCbSeq) + '_' + Date.now().toString(36);
+    var script = null;
+    var done = false;
+    var timer = null;
+    function finish(data, err) {
+      if (done) return;
+      done = true;
+      if (timer) { try { clearTimeout(timer); } catch (e) {} }
+      try { delete window[name]; } catch (e) { try { window[name] = undefined; } catch (e2) {} }
+      try { if (script && script.parentNode) script.parentNode.removeChild(script); } catch (e) {}
+      cb(data, err || null);
+    }
+    try {
+      window[name] = function (data) { finish(data, null); };
+      script = document.createElement('script');
+      script.async = true;
+      script.onerror = function () { finish(null, new Error('jsonp error')); };
+      script.src = url + '&json_callback=' + name;
+      timer = setTimeout(function () { finish(null, new Error('jsonp timeout')); }, 9000);
+      (document.head || document.body).appendChild(script);
+    } catch (e) { finish(null, e); }
+  }
+
+  function fetchPhoton(q, cb) {
+    var f = null;
+    try { f = (typeof fetch === 'function') ? fetch : null; } catch (e) { f = null; }
+    if (!f) { cb(null, new Error('no fetch')); return; }
+    var settled = false;
+    function done(d, e) { if (settled) return; settled = true; cb(d, e || null); }
+    try {
+      var p = f(PHOTON_URL + encodeURIComponent(q));
+      if (p && typeof p.then === 'function') {
+        p.then(function (r) {
+          if (!r || !r.ok) { done(null, new Error('http')); return; }
+          var j = r.json();
+          if (j && typeof j.then === 'function') j.then(function (v) { done(v, null); }, function (e) { done(null, e); });
+          else done(j, null);
+        }, function (e) { done(null, e); });
+      } else done(null, new Error('bad response'));
+    } catch (e) { done(null, e); }
+  }
+
+  function geoEnqueue(task) {
+    geoQueue.push(task);
+    geoPump();
+  }
+  function geoPump() {
+    if (geoBusy) return;
+    var task = geoQueue.shift();
+    if (!task) return;
+    geoBusy = true;
+    var called = false;
+    task(function () {
+      if (called) return;
+      called = true;
+      setTimeout(function () { geoBusy = false; geoPump(); }, GEO_GAP);
+    });
+  }
+
+  function geocodeAddr(addr, cb) {
+    var variants = addrVariants(addr);
+    var vi = 0;
+    var netErr = false;
+    var settled = false;
+    function finish(res, err) {
+      if (settled) return;
+      settled = true;
+      cb(res, err || null);
+    }
+    function tryPhoton() {
+      fetchPhoton(photonQuery(addr), function (data, err) {
+        if (err) netErr = true;
+        var feats = data && data.features ? data.features : null;
+        if (feats && feats.length) {
+          var c = feats[0] && feats[0].geometry ? feats[0].geometry.coordinates : null;
+          if (c && c.length >= 2) {
+            var lat = Number(c[1]), lon = Number(c[0]);
+            if (isFinite(lat) && isFinite(lon)) { finish({ lat: lat, lon: lon }); return; }
+          }
+        }
+        if (netErr) finish(null, new Error('network'));
+        else finish({ fail: true });
+      });
+    }
+    function tryNext() {
+      if (vi >= variants.length) { tryPhoton(); return; }
+      var entry = variants[vi++];
+      geoEnqueue(function (next) {
+        jsonpGet(NOM_URL + encodeURIComponent(entry.q), function (rows, err) {
+          next();
+          if (err) netErr = true;
+          if (rows && rows.length) {
+            var r = rows[0];
+            var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
+            if (isFinite(lat) && isFinite(lon)) {
+              finish(entry.approx ? { lat: lat, lon: lon, approx: true } : { lat: lat, lon: lon });
+              return;
+            }
+          }
+          tryNext();
+        });
+      });
+    }
+    tryNext();
+  }
+
+  function startGeo(addr) {
+    geocodeAddr(addr, function (res, err) {
+      delete state.geoInflight[addr];
+      if (res && typeof res.lat === 'number' && typeof res.lon === 'number' && isFinite(res.lat) && isFinite(res.lon)) {
+        writeGeoCache(addr, res.approx ? { lat: res.lat, lon: res.lon, approx: true } : { lat: res.lat, lon: res.lon });
+      } else if (res && res.fail) {
+        writeGeoCache(addr, { fail: true });
+      } else {
+        state.geoErrors[addr] = true;
+      }
+      if (state.view === 'map') render();
+    });
+  }
+
+  /* ---------- map ---------- */
+  function getLeaflet() {
+    try { if (typeof window !== 'undefined' && window && window.L) return window.L; } catch (e) {}
+    try { if (typeof L !== 'undefined' && L) return L; } catch (e) {}
+    return null;
+  }
+
+  function ensureMap() {
+    var L = getLeaflet();
+    if (!L) return null;
+    if (state.map) return state.map;
+    var el = $('map');
+    if (!el) return null;
+    try {
+      var map = L.map(el, { scrollWheelZoom: false });
+      map.setView(JEJU_CENTER, 9);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      state.map = map;
+      state.mapGroup = L.layerGroup().addTo(map);
+      setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 0);
+      return map;
+    } catch (e) { state.map = null; state.mapGroup = null; return null; }
+  }
+
+  function pinIcon(L, v, num) {
+    var cls = 'mpin ' + typeClass(v.type) + (v.done ? ' done' : '');
+    return L.divIcon({
+      className: 'mpin-icon',
+      html: '<span class="' + cls + '">' + num + '</span>',
+      iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
+    });
+  }
+
+  function buildPopupHtml(v, num, approx) {
+    var isY = v.contract === 'Y';
+    var isDone = !!v.done;
+    var who = v.name || '고객';
+    var tel = telHref(v.phone);
+    var sms = smsHref(v.phone);
+    var html = '<div class="mpop">';
+    html += '<div class="mpop-head"><span class="mpop-num">' + num + '</span><span class="mpop-name">' + esc(v.name || '이름 없음') + '</span>';
+    html += '<span class="mpop-tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span></div>';
+    html += '<p class="mpop-when">' + esc(fmtWhen(v)) + '</p>';
+    if (v.product) html += '<p class="mpop-line"><b>' + esc(v.product) + '</b></p>';
+    if (v.address) html += '<p class="mpop-line">' + esc(v.address) + '</p>';
+    if (approx) html += '<p class="mpop-approx">* 동·리 위치 기준 대략적인 자리예요</p>';
+    if (v.memo) html += '<p class="mpop-line mpop-memo">' + esc(v.memo) + '</p>';
+    html += '<p class="mpop-status">' + (isY ? '계약 Y' : '미계약 N') + ' · ' + (isDone ? '완료' : '진행 전') + '</p>';
+    html += '<div class="mpop-acts">';
+    if (tel) html += '<a class="mpop-btn" href="' + esc(tel) + '" aria-label="' + esc(who + '에게 전화 걸기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>전화</a>';
+    if (sms) html += '<a class="mpop-btn" href="' + esc(sms) + '" aria-label="' + esc(who + '에게 문자 보내기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-message-square"></use></svg>문자</a>';
+    if (v.address) {
+      var dirHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address);
+      html += '<a class="mpop-btn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</a>';
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderMapPanel(filtered, scopedCount) {
+    if (state.view !== 'map') return;
+    var isAll = state.selectedDate === 'all' || !state.selectedDate;
+    $('mapTitle').textContent = isAll ? '전체 방문 지도' : dayScopeLabel() + ' 방문 지도';
+    $('routeToggle').setAttribute('aria-pressed', state.showRoute ? 'true' : 'false');
+
+    var L = getLeaflet();
+    if (!L) {
+      $('mapEmpty').hidden = true;
+      $('mapLoading').hidden = true;
+      $('mapNote').hidden = false;
+      $('mapNote').textContent = '지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.';
+      return;
+    }
+
+    var entries = [];
+    var noAddr = 0, unresolved = 0, pending = 0;
+    for (var i = 0; i < filtered.length; i++) {
+      var v = filtered[i];
+      var addr = cleanAddr(v.address);
+      if (!addr) { noAddr++; continue; }
+      var c = readGeoCache(addr);
+      if (c && c.fail) { unresolved++; continue; }
+      if (c && typeof c.lat === 'number') {
+        entries.push({ v: v, lat: c.lat, lon: c.lon, approx: !!c.approx });
+        continue;
+      }
+      if (state.geoErrors[addr]) { unresolved++; continue; }
+      pending++;
+      if (!state.geoInflight[addr]) {
+        state.geoInflight[addr] = true;
+        startGeo(addr);
+      }
+    }
+
+    var ex = [];
+    if (noAddr) ex.push('주소 없음 ' + noAddr + '건');
+    if (unresolved) ex.push('위치를 찾지 못함 ' + unresolved + '건');
+    var notes = [];
+    if (ex.length) notes.push(ex.join(' · ') + '은 지도에 표시하지 않았어요.');
+    if (pending) notes.push('주소 확인 중 ' + pending + '건');
+    $('mapNote').textContent = notes.join(' ');
+    $('mapNote').hidden = !notes.length;
+
+    $('mapEmpty').hidden = !(entries.length === 0 && pending === 0);
+    if (entries.length === 0 && pending === 0) {
+      if (scopedCount === 0) $('mapEmpty').textContent = '표시할 방문 일정이 없어요.';
+      else if (filtered.length === 0) $('mapEmpty').textContent = '조건에 맞는 방문 일정이 없어요.';
+      else $('mapEmpty').textContent = '지도에 표시할 주소가 없어요. 일정에 주소를 넣으면 여기에 핀으로 표시됩니다.';
+    }
+    $('mapLoading').hidden = !(entries.length === 0 && pending > 0);
+
+    var map = ensureMap();
+    if (!map || !state.mapGroup) return;
+    state.mapGroup.clearLayers();
+    var latlngs = [];
+    for (var j = 0; j < entries.length; j++) {
+      var e = entries[j];
+      var num = j + 1;
+      var latlng = [e.lat, e.lon];
+      latlngs.push(latlng);
+      var mk = L.marker(latlng, {
+        icon: pinIcon(L, e.v, num),
+        title: num + '. ' + (e.v.name || '고객') + ' · ' + e.v.type,
+        keyboard: true
+      });
+      mk.bindPopup(buildPopupHtml(e.v, num, e.approx), { maxWidth: 280, minWidth: 210, autoPan: true });
+      state.mapGroup.addLayer(mk);
+    }
+    if (state.showRoute && latlngs.length >= 2) {
+      state.mapGroup.addLayer(L.polyline(latlngs, {
+        color: '#1D4ED8', weight: 3, opacity: 0.8, dashArray: '4 8', lineCap: 'round'
+      }));
+    }
+    var sig = '';
+    for (var k = 0; k < entries.length; k++) sig += entries[k].v.id + '@' + entries[k].lat.toFixed(5) + ',' + entries[k].lon.toFixed(5) + '|';
+    if (sig !== state.posSig) {
+      state.posSig = sig;
+      if (latlngs.length === 1) map.setView(latlngs[0], 14);
+      else if (latlngs.length > 1) map.fitBounds(L.latLngBounds(latlngs), { padding: [36, 36], maxZoom: 14 });
+      else map.setView(JEJU_CENTER, 9);
+    }
+  }
+
+  function applyView() {
+    var isMap = state.view === 'map';
+    $('mapPanel').hidden = !isMap;
+    $('viewListBtn').setAttribute('aria-pressed', isMap ? 'false' : 'true');
+    $('viewMapBtn').setAttribute('aria-pressed', isMap ? 'true' : 'false');
+    $('listHead').hidden = isMap;
+    if (isMap) {
+      $('list').hidden = true;
+      $('emptyAll').hidden = true;
+      $('emptyFilter').hidden = true;
+      if (state.map) setTimeout(function () { try { state.map.invalidateSize(); } catch (e) {} }, 0);
+    }
   }
 
   /* ---------- rendering ---------- */
@@ -1277,7 +1778,10 @@
     renderDateBar();
     renderFilters(state.visits.length);
     renderHeadLabels();
-    renderList(filterVisits(scoped), scoped.length);
+    var filtered = filterVisits(scoped);
+    renderList(filtered, scoped.length);
+    renderMapPanel(filtered, scoped.length);
+    applyView();
   }
 
   function setStatus(msg) {
@@ -1623,6 +2127,7 @@
 
   function init() {
     seedIfNeeded();
+    migrateSeedAddresses();
     state.selectedDate = 'all';
 
     $('prevDay').addEventListener('click', function () {
@@ -1658,6 +2163,20 @@
     $('addBtn').addEventListener('click', function () { openSheet(null); });
     $('emptyAddBtn').addEventListener('click', function () { openSheet(null); });
     $('emptyResetBtn').addEventListener('click', resetFilters);
+
+    $('viewTabs').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.vtab') : null;
+      if (!b) return;
+      var next = b.getAttribute('data-view') === 'map' ? 'map' : 'list';
+      if (state.view === next) return;
+      state.view = next;
+      if (next === 'map') state.geoErrors = {};
+      render();
+    });
+    $('routeToggle').addEventListener('click', function () {
+      state.showRoute = !state.showRoute;
+      render();
+    });
 
     $('q').addEventListener('input', function () {
       if (state.query !== this.value) {
