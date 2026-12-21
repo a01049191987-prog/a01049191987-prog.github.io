@@ -1656,7 +1656,8 @@
   function authErrMsg(e) {
     var code = authErrorCode(e);
     switch (code) {
-      case 'auth/operation-not-allowed': return 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요.';
+      case 'auth/operation-not-allowed':
+      case 'auth/configuration-not-found': return 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요.';
       case 'auth/invalid-email': return '이메일 주소 형식을 확인해 주세요.';
       case 'auth/missing-email': return '이메일을 입력해 주세요.';
       case 'auth/missing-password': return '비밀번호를 입력해 주세요.';
