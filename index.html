@@ -321,7 +321,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     vertical-align: middle;
   }
-  .vphone {
+  .vaddr, .vphone {
     margin: 4px 0 0;
     font-size: 13px; line-height: 1.45; color: var(--quiet);
   }
@@ -832,8 +832,8 @@
         <b class="tv" id="sumService">0</b>
       </div>
       <div class="tile">
-        <div class="tl"><i class="dot y"></i>계약 완료</div>
-        <b class="tv" id="sumContract">0</b>
+        <div class="tl"><i class="dot y"></i>완료</div>
+        <b class="tv" id="sumDone">0</b>
       </div>
     </div>
   </section>
@@ -2806,19 +2806,19 @@
   /* ---------- rendering ---------- */
   function renderSummary(visits) {
     var counts = {};
-    var nY = 0;
+    var nDone = 0;
     for (var i = 0; i < TYPES.length; i++) counts[TYPES[i]] = 0;
     for (var j = 0; j < visits.length; j++) {
       var v = visits[j];
       if (Object.prototype.hasOwnProperty.call(counts, v.type)) counts[v.type]++;
-      if (v.contract === 'Y') nY++;
+      if (v.done === true) nDone++;
     }
     $('sumTotal').textContent = String(visits.length);
     for (var k = 0; k < TYPES.length; k++) {
       var el = $(TYPE_SUM_ID[TYPES[k]]);
       if (el) el.textContent = String(counts[TYPES[k]]);
     }
-    $('sumContract').textContent = String(nY);
+    $('sumDone').textContent = String(nDone);
   }
 
   function matchesFilters(v, tokens) {
@@ -2889,6 +2889,7 @@
     html += '<h3 class="vname">' + esc(v.name || '이름 없음') + '</h3>';
     if (v.product) html += '<span class="vprod">' + esc(v.product) + '</span>';
     html += '</div>';
+    if (v.address) html += '<p class="vaddr">' + esc(v.address) + '</p>';
     if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
     if (copyVal) html += '<p class="vphone">' + esc(copyVal) + '</p>';
     html += '<div class="vacts">';
