@@ -640,9 +640,40 @@
   .mpop-btn .glyph { width: 16px; height: 16px; }
   .mpop-btn:active { transform: scale(.97); }
 
+  /* ---------- cloud sync bar (Firebase) ---------- */
+  .syncbar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+    padding: 8px 10px 8px 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--fill);
+    font-size: 12.5px; line-height: 1.35;
+  }
+  .syncbar.on { border-color: var(--ok); }
+  .sync-state { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+  .syncbar.on .sync-state { color: var(--text); }
+  .sync-acts { flex: none; display: inline-flex; gap: 6px; margin-left: auto; }
+  .syncbtn {
+    min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: var(--key); color: var(--on-key);
+    font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out;
+  }
+  .syncbtn.ghost { background: var(--fill); color: var(--text); }
+  .syncbtn:active { transform: scale(.97); }
+  .syncbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .syncbtn:disabled { opacity: .55; cursor: default; }
+  .syncnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--warn); }
+
+  /* ---------- auth modal ---------- */
+  .authov { z-index: 60; }
+  .authacts { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 16px; }
+  .authacts .btn { padding: 0 10px; }
+  .authnote { margin: 10px 2px 0; min-height: 1em; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+  .authfoot { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+
   /* ---------- narrow phones ---------- */
   @media (max-width: 345px) {
     .wrap { padding-left: 10px; padding-right: 10px; }
+    .syncbtn { padding: 0 10px; font-size: 12px; }
     .addmain { padding: 10px 10px; font-size: 15px; gap: 5px; }
     .hero { padding: 13px 12px 11px; }
     .tiles { gap: 4px; }
@@ -711,6 +742,15 @@
   <symbol id="glyph-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></g></symbol>
 </svg>
 <div class="wrap">
+  <div class="syncbar" id="syncBar" role="region" aria-label="PC·폰 클라우드 동기화">
+    <span class="sync-state" id="syncState">☁️ PC·폰 동기화 꺼짐 (이 기기에만 저장)</span>
+    <span class="sync-acts">
+      <button type="button" class="syncbtn" id="syncLoginBtn">로그인 / 시작하기</button>
+      <button type="button" class="syncbtn ghost" id="syncLogoutBtn" hidden>로그아웃</button>
+    </span>
+    <span class="syncnote" id="syncNote" role="status" aria-live="polite" hidden></span>
+  </div>
+
   <header class="head">
     <h1>설치기사 방문 일정</h1>
   </header>
@@ -904,6 +944,35 @@
         <button type="submit" class="btn primary" id="saveBtn">저장</button>
       </div>
       <button type="button" class="clear" id="deleteBtn" hidden>이 일정 삭제</button>
+    </form>
+  </div>
+</div>
+
+<div class="ov authov" id="authOv" hidden>
+  <div class="sheet authsheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="authTitle">☁️ PC·폰 동기화 로그인</h2>
+        <p class="shint" id="authHint">같은 이메일로 로그인하면 폰과 PC의 일정이 실시간으로 맞춰져요</p>
+      </div>
+      <button type="button" class="xbtn" id="authCloseBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <form id="authForm" novalidate autocomplete="on">
+      <div class="field">
+        <label for="authEmail">이메일</label>
+        <div class="inbox"><input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="example@email.com" enterkeyhint="next"></div>
+      </div>
+      <div class="field">
+        <label for="authPw">비밀번호</label>
+        <div class="inbox"><input id="authPw" type="password" autocomplete="current-password" placeholder="6자 이상" enterkeyhint="go"></div>
+        <p class="fhint">처음이면 비밀번호를 6자 이상 정하고 ‘처음이에요 (회원가입)’을 누르세요.</p>
+      </div>
+      <p class="ferr" id="authErr" role="alert" hidden></p>
+      <div class="authacts">
+        <button type="submit" class="btn primary" id="authLoginBtn">로그인</button>
+        <button type="button" class="btn ghost" id="authSignupBtn">처음이에요 (회원가입)</button>
+      </div>
+      <p class="authnote" id="authNote" role="status" aria-live="polite"></p>
     </form>
   </div>
 </div>
@@ -1187,6 +1256,502 @@
         localStorage.setItem(key, JSON.stringify(o));
       }
     } catch (e) {}
+  }
+
+  /* ---------- cloud sync (Firebase Auth + Firestore, optional) ---------- */
+  // PC·폰 실시간 동기화. Firebase JS SDK(compat)는 화면을 막지 않도록 뒤에서 동적으로 불러오고,
+  // 불러오지 못하거나 오프라인일 때는 기존처럼 localStorage에만 저장하는 모드로 그대로 동작한다.
+  var FB_VERSION = '10.14.1';
+  var FB_SDK_BASE = 'https://www.gstatic.com/firebasejs/' + FB_VERSION + '/';
+  var FB_SDK_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+  var FB_CONFIG = {
+    apiKey: 'AIzaSyCaH5KIwPi34KMGyUniKBlKWYPQTmaVIq8',
+    authDomain: 'my-ondo-b8340.firebaseapp.com',
+    projectId: 'my-ondo-b8340',
+    storageBucket: 'my-ondo-b8340.firebasestorage.app',
+    messagingSenderId: '187614867988',
+    appId: '1:187614867988:web:c2fa0332f9fa9360de2d01'
+  };
+  var SYNC_META_KEY = 'sync_meta';       // { visitId: 마지막 변경 시각(ms) } — 기기 간 충돌 비교용
+  var SYNC_PENDING_KEY = 'sync_pending'; // { visitId: { rec } | { del: true } } — 오프라인 중 실패한 클라우드 쓰기
+  var fb = {
+    sdk: 0,        // 0 시작 전, 1 불러오는 중, 2 준비됨, -1 실패
+    sdkCbs: [],
+    ready: false,
+    app: null,
+    auth: null,
+    db: null,
+    user: null,    // { uid, email }
+    unsub: null,
+    firstSnap: false,
+    remoteIds: null,
+    authBusy: false
+  };
+
+  function fbHas(obj, k) { return obj && Object.prototype.hasOwnProperty.call(obj, k); }
+  function isSeedId(id) { return id === 'sample-1' || id === 'sample-2'; }
+  function isSeedRecord(v) {
+    if (!v) return false;
+    if (v.id === 'sample-1' && v.name === '김선영') return str(v.memo).indexOf('(예시)') === 0;
+    if (v.id === 'sample-2' && v.name === '박정호') return str(v.memo).indexOf('(예시)') === 0;
+    return false;
+  }
+  function readJsonStore(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : fallback;
+    } catch (e) { return fallback; }
+  }
+  function writeJsonStore(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+  function readSyncMeta() { return readJsonStore(SYNC_META_KEY, {}); }
+  function nextSyncTs(id) {
+    var meta = readSyncMeta();
+    var prev = Number(meta[id]) || 0;
+    var now = Date.now();
+    var ts = now > prev ? now : prev + 1;
+    meta[id] = ts;
+    writeJsonStore(SYNC_META_KEY, meta);
+    return ts;
+  }
+  function readPending() { return readJsonStore(SYNC_PENDING_KEY, {}); }
+  function addPending(id, op) {
+    var p = readPending();
+    p[id] = op;
+    writeJsonStore(SYNC_PENDING_KEY, p);
+  }
+  function clearPending(id) {
+    var p = readPending();
+    if (!fbHas(p, id)) return;
+    delete p[id];
+    writeJsonStore(SYNC_PENDING_KEY, p);
+  }
+  function isPendingDelete(id) {
+    var p = readPending();
+    return !!(p[id] && p[id].del);
+  }
+  function pendingCount() {
+    var p = readPending();
+    var n = 0;
+    for (var k in p) if (fbHas(p, k)) n++;
+    return n;
+  }
+
+  /* ----- Firebase SDK 불러오기 + 초기화 ----- */
+  function loadFirebaseSdk(cb) {
+    if (fb.sdk === 2) { if (cb) cb(true); return; }
+    if (fb.sdk === -1) { if (cb) cb(false); return; }
+    if (cb) fb.sdkCbs.push(cb);
+    if (fb.sdk === 1) return;
+    fb.sdk = 1;
+    var head = null;
+    try { head = document.head || document.getElementsByTagName('head')[0] || document.body; } catch (e) { head = null; }
+    if (!head) { fbSdkDone(false); return; }
+    var idx = 0;
+    function next() {
+      if (idx >= FB_SDK_FILES.length) { fbSdkDone(true); return; }
+      var s = null;
+      try { s = document.createElement('script'); } catch (e) { s = null; }
+      if (!s) { fbSdkDone(false); return; }
+      s.src = FB_SDK_BASE + FB_SDK_FILES[idx];
+      s.async = false;
+      s.onload = function () { idx++; next(); };
+      s.onerror = function () { fbSdkDone(false); };
+      try { head.appendChild(s); } catch (e) { fbSdkDone(false); }
+    }
+    next();
+  }
+  function fbSdkDone(ok) {
+    fb.sdk = ok ? 2 : -1;
+    var cbs = fb.sdkCbs;
+    fb.sdkCbs = [];
+    for (var i = 0; i < cbs.length; i++) {
+      try { cbs[i](ok); } catch (e) {}
+    }
+  }
+  function fbInit(cb) {
+    loadFirebaseSdk(function (ok) {
+      if (ok && !fb.ready) {
+        try {
+          if (typeof firebase === 'undefined' || !firebase || typeof firebase.initializeApp !== 'function') {
+            ok = false;
+          } else {
+            if (firebase.apps && firebase.apps.length) fb.app = firebase.app();
+            else fb.app = firebase.initializeApp(FB_CONFIG);
+            fb.auth = firebase.auth();
+            fb.db = firebase.firestore();
+            try {
+              if (fb.db && typeof fb.db.enablePersistence === 'function') {
+                var pr = fb.db.enablePersistence({ synchronizeTabs: true });
+                if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+              }
+            } catch (e) {}
+            fb.ready = true;
+            fb.auth.onAuthStateChanged(fbOnAuth);
+          }
+        } catch (e) { ok = false; fb.ready = false; fb.sdk = -1; }
+      }
+      if (!ok) fb.ready = false;
+      updateSyncBar();
+      if (cb) cb(!!ok && fb.ready);
+    });
+  }
+
+  /* ----- 로그인 상태 ----- */
+  function fbOnAuth(user) {
+    if (user) {
+      fb.user = { uid: user.uid, email: user.email || '' };
+      fb.firstSnap = false;
+      fb.remoteIds = null;
+      startCloudSync();
+    } else {
+      fb.user = null;
+      stopCloudSync();
+    }
+    updateSyncBar();
+    render();
+  }
+  function fbVisitCol() {
+    return fb.db.collection('users').doc(fb.user.uid).collection('visits');
+  }
+  function fbVisitRef(id) {
+    return fbVisitCol().doc(id);
+  }
+  function startCloudSync() {
+    stopCloudSync();
+    if (!fb.db || !fb.user) return;
+    try {
+      fb.unsub = fbVisitCol().onSnapshot(function (snap) { fbOnSnapshot(snap); }, function () {
+        updateSyncBar();
+      });
+    } catch (e) { fb.unsub = null; }
+  }
+  function stopCloudSync() {
+    if (fb.unsub) { try { fb.unsub(); } catch (e) {} fb.unsub = null; }
+    fb.firstSnap = false;
+    fb.remoteIds = null;
+  }
+
+  /* ----- 클라우드 쓰기 (실패하면 대기열에 남겨 두고 연결되면 다시 올린다) ----- */
+  function fbPutVisit(id, rec, ts) {
+    if (!fb.user || !fb.db || !fb.db.collection) return;
+    var data = recordOf(rec);
+    data.updatedAt = ts;
+    try {
+      var p = fbVisitRef(id).set(data, { merge: true });
+      if (p && typeof p.then === 'function') {
+        p.then(function () { clearPending(id); updateSyncBar(); }, function () {
+          addPending(id, { rec: data });
+          updateSyncBar();
+        });
+      } else {
+        clearPending(id);
+      }
+    } catch (e) {
+      addPending(id, { rec: data });
+      updateSyncBar();
+    }
+  }
+  function fbDeleteVisit(id) {
+    if (!fb.user || !fb.db || !fb.db.collection) return;
+    addPending(id, { del: true });
+    try {
+      var p = fbVisitRef(id).delete();
+      if (p && typeof p.then === 'function') {
+        p.then(function () { clearPending(id); updateSyncBar(); }, function () { updateSyncBar(); });
+      } else {
+        clearPending(id);
+      }
+    } catch (e) { updateSyncBar(); }
+  }
+  function fbFlushPending() {
+    if (!fb.user || !fb.db || !fb.db.collection) return;
+    var p = readPending();
+    for (var id in p) {
+      if (!fbHas(p, id)) continue;
+      if (isSeedId(id)) { clearPending(id); continue; }
+      var op = p[id] || {};
+      try {
+        if (op.del) {
+          var pd = fbVisitRef(id).delete();
+          if (pd && typeof pd.then === 'function') pd.then((function (vid) { return function () { clearPending(vid); updateSyncBar(); }; })(id), function () {});
+        } else if (op.rec) {
+          var ps = fbVisitRef(id).set(op.rec, { merge: true });
+          if (ps && typeof ps.then === 'function') ps.then((function (vid) { return function () { clearPending(vid); updateSyncBar(); }; })(id), function () {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  /* ----- 실시간 구독: 클라우드 → 이 기기(localStorage) ----- */
+  function fbApplyRemote(id, data, ts, meta) {
+    if (!id || isSeedId(id)) return false;
+    if (isPendingDelete(id)) return false;
+    ts = Number(ts) || 0;
+    var localTs = Number(meta[id]) || 0;
+    var localExists = false;
+    try { localExists = localStorage.getItem(PREFIX + id) !== null; } catch (e) {}
+    if (localExists) {
+      if (ts <= localTs) return false;
+    } else if (localTs && ts <= localTs) {
+      return false; // 이 기기에서 지운 일정(삭제 시각이 더 최신)이 되살아나지 않게
+    }
+    var rec = recordOf(normalize(data || {}, id));
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(rec));
+      localStorage.setItem(INIT_KEY, '1');
+      if (ts > 0) {
+        meta[id] = ts;
+        writeJsonStore(SYNC_META_KEY, meta);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function fbRemoveLocal(id) {
+    if (isSeedId(id) || isPendingDelete(id)) return false;
+    try {
+      if (localStorage.getItem(PREFIX + id) === null) return false;
+      localStorage.removeItem(PREFIX + id);
+      return true;
+    } catch (e) { return false; }
+  }
+  // 로그인 직후 첫 스냅숏에서 이 기기에만 있던 일정을 클라우드로 merge 업로드
+  function fbUploadLocalOnly(remote, meta) {
+    var visits = readAll();
+    for (var i = 0; i < visits.length; i++) {
+      var v = visits[i];
+      if (isSeedId(v.id)) continue;
+      if (isPendingDelete(v.id)) continue;
+      var localTs = Number(meta[v.id]) || 0;
+      if (!fbHas(remote, v.id)) {
+        var ts = localTs || Date.now();
+        meta[v.id] = ts;
+        writeJsonStore(SYNC_META_KEY, meta);
+        fbPutVisit(v.id, v, ts);
+      } else if (localTs > (Number(remote[v.id]) || 0)) {
+        fbPutVisit(v.id, v, localTs);
+      }
+    }
+  }
+  // 클라우드에 실제 일정이 있으면 이 기기에 남아 있는 예시 일정(sample-1·2)은 치운다
+  function fbCleanupSamples(remote) {
+    var hasReal = false;
+    for (var k in remote) if (fbHas(remote, k)) { hasReal = true; break; }
+    if (!hasReal) return false;
+    var removed = false;
+    for (var i = 1; i <= 2; i++) {
+      var id = 'sample-' + i;
+      var raw = null;
+      try { raw = localStorage.getItem(PREFIX + id); } catch (e) {}
+      if (!raw) continue;
+      var o = null;
+      try { o = JSON.parse(raw); } catch (e) {}
+      if (!o || typeof o !== 'object') continue;
+      if (!isSeedRecord(normalize(o, id))) continue;
+      try { localStorage.removeItem(PREFIX + id); removed = true; } catch (e) {}
+    }
+    return removed;
+  }
+  function fbOnSnapshot(snap) {
+    if (!fb.user) return;
+    var first = !fb.firstSnap;
+    fb.firstSnap = true;
+    var changed = false;
+    var docs = (snap && snap.docs) ? snap.docs : [];
+    var remote = {};
+    var meta = readSyncMeta();
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i];
+      var id = (d && d.id) ? String(d.id) : '';
+      if (!id || isSeedId(id)) continue;
+      var data = {};
+      try { data = (typeof d.data === 'function') ? (d.data() || {}) : (d.data || {}); } catch (e) { data = {}; }
+      var ts = Number(data.updatedAt) || 0;
+      remote[id] = ts;
+      if (fbApplyRemote(id, data, ts, meta)) changed = true;
+      // 로그아웃 중에 지워 둔 일정(삭제 시각만 남음)은 클라우드에서도 지운다
+      var existsLocal = true;
+      try { existsLocal = localStorage.getItem(PREFIX + id) !== null; } catch (e) {}
+      if (!existsLocal && !isPendingDelete(id) && (Number(meta[id]) || 0) > ts) {
+        fbDeleteVisit(id);
+      }
+    }
+    if (fb.remoteIds) {
+      var prev = fb.remoteIds;
+      for (var pid in prev) {
+        if (!fbHas(prev, pid)) continue;
+        if (!fbHas(remote, pid) && fbRemoveLocal(pid)) changed = true;
+      }
+    }
+    fb.remoteIds = remote;
+    if (first) {
+      fbUploadLocalOnly(remote, meta);
+      if (fbCleanupSamples(remote)) changed = true;
+    }
+    fbFlushPending();
+    updateSyncBar();
+    if (changed) render();
+  }
+
+  /* ----- 이 기기에서 저장·토글·삭제할 때 ----- */
+  function syncLocalSaved(id, rec) {
+    var ts = nextSyncTs(id);
+    if (fb.user && fb.db) fbPutVisit(id, rec, ts);
+  }
+  function syncLocalDeleted(id) {
+    nextSyncTs(id);
+    if (fb.user && fb.db) fbDeleteVisit(id);
+  }
+
+  /* ----- 동기화 바 · 로그인 모달 ----- */
+  function updateSyncBar() {
+    var st = $('syncState');
+    if (!st) return;
+    var loggedIn = !!(fb.user && fb.user.uid);
+    if (loggedIn) st.textContent = '☁️ 실시간 동기화 중 · ' + (fb.user.email || fb.user.uid);
+    else st.textContent = '☁️ PC·폰 동기화 꺼짐 (이 기기에만 저장)';
+    var lb = $('syncLoginBtn');
+    var lo = $('syncLogoutBtn');
+    if (lb) lb.hidden = loggedIn;
+    if (lo) lo.hidden = !loggedIn;
+    var bar = $('syncBar');
+    if (bar) { if (loggedIn) bar.classList.add('on'); else bar.classList.remove('on'); }
+    var note = $('syncNote');
+    if (note) {
+      var msg = '';
+      if (loggedIn) {
+        var pn = pendingCount();
+        if (pn > 0) msg = '오프라인 저장 ' + pn + '건 — 연결되면 자동으로 올려요';
+      }
+      note.textContent = msg;
+      note.hidden = !msg;
+    }
+  }
+  function showAuthErr(msg) {
+    var el = $('authErr');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideAuthErr() {
+    var el = $('authErr');
+    if (!el) return;
+    el.textContent = '';
+    el.hidden = true;
+  }
+  function authErrorCode(e) {
+    if (!e) return '';
+    if (typeof e === 'string') return e;
+    if (e.code) return String(e.code);
+    if (e.error && e.error.code) return String(e.error.code);
+    if (e.message) {
+      var m = /auth\/[a-z0-9-]+/i.exec(String(e.message));
+      if (m) return m[0].toLowerCase();
+    }
+    return '';
+  }
+  function authErrMsg(e) {
+    var code = authErrorCode(e);
+    switch (code) {
+      case 'auth/operation-not-allowed': return 'Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요.';
+      case 'auth/invalid-email': return '이메일 주소 형식을 확인해 주세요.';
+      case 'auth/missing-email': return '이메일을 입력해 주세요.';
+      case 'auth/missing-password': return '비밀번호를 입력해 주세요.';
+      case 'auth/user-disabled': return '사용이 중지된 계정이에요.';
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+      case 'auth/invalid-login-credentials': return '이메일 또는 비밀번호가 맞지 않아요. 처음이면 ‘처음이에요 (회원가입)’을 눌러 주세요.';
+      case 'auth/email-already-in-use': return '이미 가입된 이메일이에요. ‘로그인’을 눌러 주세요.';
+      case 'auth/weak-password': return '비밀번호는 6자 이상으로 정해 주세요.';
+      case 'auth/too-many-requests': return '시도가 너무 많아요. 잠시 후 다시 시도해 주세요.';
+      case 'auth/network-request-failed': return '인터넷 연결을 확인해 주세요.';
+      case 'auth/unauthorized-domain': return '이 주소가 Firebase 로그인 허용 도메인에 없어요. Firebase 콘솔에 a01049191987-prog.github.io 를 추가해 주세요.';
+      default: return '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.' + (code ? ' (' + code + ')' : '');
+    }
+  }
+  function openAuth() {
+    hideAuthErr();
+    $('authNote').textContent = '';
+    $('authPw').value = '';
+    $('authOv').hidden = false;
+    document.documentElement.classList.add('noscroll');
+    try { $('authSheet').focus({ preventScroll: true }); } catch (e) {}
+    setTimeout(function () {
+      try { if (!$('authEmail').value) $('authEmail').focus(); else $('authPw').focus(); } catch (e) {}
+    }, 30);
+  }
+  function closeAuth() {
+    if ($('authOv').hidden) return;
+    $('authOv').hidden = true;
+    document.documentElement.classList.remove('noscroll');
+    fb.authBusy = false;
+    if ($('authLoginBtn')) $('authLoginBtn').disabled = false;
+    if ($('authSignupBtn')) $('authSignupBtn').disabled = false;
+    if ($('authNote')) $('authNote').textContent = '';
+  }
+  function authSubmit(signup) {
+    if (fb.authBusy) return;
+    var email = $('authEmail').value.trim();
+    var pw = $('authPw').value;
+    hideAuthErr();
+    $('authNote').textContent = '';
+    if (!email) { showAuthErr('이메일을 입력해 주세요.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthErr('이메일 주소 형식을 확인해 주세요.'); return; }
+    if (!pw) { showAuthErr('비밀번호를 입력해 주세요.'); return; }
+    if (signup && pw.length < 6) { showAuthErr('비밀번호는 6자 이상으로 정해 주세요.'); return; }
+    fb.authBusy = true;
+    $('authLoginBtn').disabled = true;
+    $('authSignupBtn').disabled = true;
+    $('authNote').textContent = signup ? '가입하는 중…' : '로그인하는 중…';
+    if (fb.sdk === -1) { fb.sdk = 0; fb.sdkCbs = []; }
+    fbInit(function (ready) {
+      if (!ready) {
+        fb.authBusy = false;
+        $('authLoginBtn').disabled = false;
+        $('authSignupBtn').disabled = false;
+        $('authNote').textContent = '';
+        showAuthErr('Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. 지금은 이 기기에만 저장됩니다.');
+        return;
+      }
+      function fail(e) {
+        fb.authBusy = false;
+        $('authLoginBtn').disabled = false;
+        $('authSignupBtn').disabled = false;
+        $('authNote').textContent = '';
+        showAuthErr(authErrMsg(e));
+      }
+      function ok() {
+        fb.authBusy = false;
+        $('authLoginBtn').disabled = false;
+        $('authSignupBtn').disabled = false;
+        closeAuth();
+        setStatus(signup ? '계정을 만들었어요. PC·폰 동기화를 시작합니다.' : '로그인했습니다. PC·폰 동기화를 시작합니다.');
+      }
+      try {
+        var p = signup ? fb.auth.createUserWithEmailAndPassword(email, pw) : fb.auth.signInWithEmailAndPassword(email, pw);
+        if (p && typeof p.then === 'function') p.then(function () { ok(); }, function (e) { fail(e); });
+        else ok();
+      } catch (e) { fail(e); }
+    });
+  }
+  function authLogout() {
+    if (!fb.auth || !fb.user) { fb.user = null; stopCloudSync(); updateSyncBar(); render(); return; }
+    try {
+      var p = fb.auth.signOut();
+      function done() {
+        fb.user = null;
+        stopCloudSync();
+        updateSyncBar();
+        render();
+        setStatus('로그아웃했습니다. 이제 이 기기에만 저장됩니다.');
+      }
+      if (p && typeof p.then === 'function') p.then(done, function () { setStatus('로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+      else done();
+    } catch (e) { setStatus('로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
   }
 
   /* ---------- geocoding (Kakao JS SDK if key set, else Nominatim JSONP + Photon, localStorage cache) ---------- */
@@ -2241,12 +2806,14 @@
     var v = findVisit(id);
     if (!v) return;
     var next = v.contract === 'Y' ? 'N' : 'Y';
+    var recNext = recordOf(v, { contract: next });
     try {
-      localStorage.setItem(PREFIX + id, JSON.stringify(recordOf(v, { contract: next })));
+      localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
     } catch (e) {
       setStatus('계약여부를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
       return;
     }
+    syncLocalSaved(id, recNext);
     var nm = v.name || '고객';
     render();
     focusToggle(id);
@@ -2273,12 +2840,14 @@
     var v = findVisit(id);
     if (!v) return;
     var next = !v.done;
+    var recNext = recordOf(v, { done: next });
     try {
-      localStorage.setItem(PREFIX + id, JSON.stringify(recordOf(v, { done: next })));
+      localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
     } catch (e) {
       setStatus('완료 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
       return;
     }
+    syncLocalSaved(id, recNext);
     var nm = v.name || '고객';
     render();
     focusDone(id);
@@ -2538,6 +3107,7 @@
       showErr('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
       return;
     }
+    syncLocalSaved(id, rec);
 
     closeSheet();
 
@@ -2751,13 +3321,15 @@
         this.textContent = '한 번 더 누르면 이 일정이 삭제됩니다';
         return;
       }
-      var v = findVisit(state.sheetId);
+      var delId = state.sheetId;
+      var v = findVisit(delId);
       try {
-        localStorage.removeItem(PREFIX + state.sheetId);
+        localStorage.removeItem(PREFIX + delId);
       } catch (e) {
         showErr('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
         return;
       }
+      syncLocalDeleted(delId);
       var nm = v && v.name ? v.name : '';
       closeSheet();
       render();
@@ -2772,16 +3344,40 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      if (!$('authOv').hidden) {
+        if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeAuth(); return; }
+      }
       if ($('ov').hidden) return;
       if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeSheet(); return; }
       if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
     });
 
+    // 클라우드 동기화 바·로그인 모달
+    $('syncLoginBtn').addEventListener('click', function () {
+      if (fb.user) return;
+      if (fb.sdk === -1) { fb.sdk = 0; fb.sdkCbs = []; }
+      openAuth();
+      fbInit(function () {});
+    });
+    $('syncLogoutBtn').addEventListener('click', authLogout);
+    $('authCloseBtn').addEventListener('click', closeAuth);
+    $('authForm').addEventListener('submit', function (e) { e.preventDefault(); authSubmit(false); });
+    $('authSignupBtn').addEventListener('click', function () { authSubmit(true); });
+    $('authOv').addEventListener('click', function (e) { if (e.target === $('authOv')) closeAuth(); });
+    $('authEmail').addEventListener('input', hideAuthErr);
+    $('authPw').addEventListener('input', hideAuthErr);
+    window.addEventListener('online', function () { fbFlushPending(); updateSyncBar(); });
+    window.addEventListener('offline', function () { updateSyncBar(); });
+
     window.addEventListener('storage', function (e) {
       if (e.key === null || (e.key && e.key.indexOf(PREFIX) === 0) || e.key === INIT_KEY) render();
     });
 
+    updateSyncBar();
     render();
+
+    // Firebase SDK는 첫 화면 표시를 막지 않도록 뒤에서 조용히 불러 둔다 (실패해도 로컬 저장 모드는 그대로 동작)
+    fbInit(function () {});
   }
 
   init();
