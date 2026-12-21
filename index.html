@@ -1419,7 +1419,20 @@
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?libraries=services&appkey=' + encodeURIComponent(key);
-      s.onload = function () { done(kakaoReady()); };
+      s.onload = function () {
+        if (kakaoReady()) { done(true); return; }
+        // SDK v2는 script가 로드돼도 kakao.maps.load() 콜백 전까지 services 라이브러리를 꺼내지 않는다
+        try {
+          if (window.kakao && window.kakao.maps && typeof window.kakao.maps.load === 'function') {
+            window.kakao.maps.load(function () {
+              if (kakaoLoadState === 1) done(kakaoReady());
+            });
+            setTimeout(function () { if (kakaoLoadState === 1) done(kakaoReady()); }, 5000);
+            return;
+          }
+        } catch (e) {}
+        done(kakaoReady());
+      };
       s.onerror = function () { done(false); };
       (document.head || document.body).appendChild(s);
     } catch (e) { done(false); }
