@@ -29,6 +29,13 @@
     --warn: #dc2626;
     --ok: #15803d;
     --blue: #2563eb;
+    --t-rerental: #7c3aed;
+    --t-new: #2563eb;
+    --t-remove: #dc2626;
+    --t-moveinstall: #0891b2;
+    --t-moveremove: #ea580c;
+    --t-relocate: #db2777;
+    --t-service: #16a34a;
     --line: #e2e8f0;
     --shadow: 0 8px 28px rgb(15 23 42 / .10);
   }
@@ -55,6 +62,13 @@
   }
   .glyph { width: 20px; height: 20px; flex: none; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--quiet); }
+  .dot.rerental { background: var(--t-rerental); }
+  .dot.new { background: var(--t-new); }
+  .dot.remove { background: var(--t-remove); }
+  .dot.moveinstall { background: var(--t-moveinstall); }
+  .dot.moveremove { background: var(--t-moveremove); }
+  .dot.relocate { background: var(--t-relocate); }
+  .dot.service { background: var(--t-service); }
 
   .wrap {
     max-width: 640px;
@@ -174,9 +188,6 @@
     font-size: clamp(15px, 4.4vw, 18px); font-weight: 700; line-height: 1.2;
     color: #0f172a; white-space: nowrap;
   }
-  .hero .dot.new { background: var(--blue); }
-  .hero .dot.remove { background: var(--warn); }
-  .hero .dot.service { background: var(--ok); }
   .hero .dot.y { background: var(--ok); }
 
   /* ---------- cards ---------- */
@@ -208,8 +219,12 @@
   .qclear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   .frow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .frow-wrap { align-items: flex-start; }
+  .frow-wrap .flabel { padding-top: 13px; }
   .flabel { flex: none; width: 34px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 1 auto; }
+  #typeChips { gap: 5px; }
+  #typeChips .chip { padding: 0 8px; font-size: 13px; }
 
   .chip {
     display: inline-flex; align-items: center; justify-content: center;
@@ -288,9 +303,6 @@
     background: var(--fill); color: var(--text);
     font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap;
   }
-  .tag .dot.new { background: var(--blue); }
-  .tag .dot.remove { background: var(--warn); }
-  .tag .dot.service { background: var(--ok); }
 
   .vnamerow {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
@@ -309,7 +321,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     vertical-align: middle;
   }
-  .vaddr, .vphone {
+  .vphone {
     margin: 4px 0 0;
     font-size: 13px; line-height: 1.45; color: var(--quiet);
   }
@@ -465,6 +477,8 @@
 
   .fchips { display: flex; gap: 6px; }
   .fchips .chip { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  .fchips.fchips-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .fchips.fchips-types .chip { width: 100%; min-width: 0; padding: 0 4px; font-size: 13px; }
 
   .dtrow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
   .dtbox { min-width: 0; padding: 0 10px; }
@@ -548,9 +562,6 @@
   .maptog:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.3; color: var(--quiet); }
   .maplegend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .maplegend .dot.new { background: var(--blue); }
-  .maplegend .dot.remove { background: var(--warn); }
-  .maplegend .dot.service { background: var(--ok); }
   .maplegend .lgdone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
   .mapbox { position: relative; min-width: 0; }
   .map {
@@ -609,7 +620,7 @@
   .mpin {
     box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 3px;
     width: 100%; height: 100%; padding: 0 8px; border-radius: 999px;
-    background: var(--blue); color: #FFFFFF;
+    background: var(--t-new); color: #FFFFFF;
     border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgb(0 0 0 / .35);
     font-size: 12px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
     white-space: nowrap; overflow: hidden;
@@ -620,8 +631,13 @@
     flex: 0 1 auto; min-width: 0; max-width: 72px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .mpin.remove { background: var(--warn); }
-  .mpin.service { background: var(--ok); }
+  .mpin.rerental { background: var(--t-rerental); }
+  .mpin.new { background: var(--t-new); }
+  .mpin.remove { background: var(--t-remove); }
+  .mpin.moveinstall { background: var(--t-moveinstall); }
+  .mpin.moveremove { background: var(--t-moveremove); }
+  .mpin.relocate { background: var(--t-relocate); }
+  .mpin.service { background: var(--t-service); }
   .mpin.done { background: var(--faint); opacity: .78; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
   .mpop { min-width: 200px; max-width: 250px; font-size: 13px; }
   .mpop-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -690,6 +706,8 @@
     .tile { padding: 7px 5px 6px; }
     .tile .tl { font-size: 10px; gap: 3px; }
     .filters .chip { padding: 0 10px; }
+    #typeChips .chip { padding: 0 7px; font-size: 12.5px; }
+    .fchips.fchips-types .chip { padding: 0 2px; font-size: 12px; }
     .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
     .actbtn .glyph { width: 16px; height: 16px; }
   }
@@ -715,10 +733,10 @@
     .hero { padding: 22px 24px 20px; border-radius: 24px; }
     .hero-cap { font-size: 14px; }
     .hero-big { font-size: 42px; }
-    .tiles { gap: 10px; margin-top: 14px; }
-    .tile { padding: 12px 14px 10px; }
-    .tile .tl { font-size: 12.5px; }
-    .tile .tv { font-size: 20px; }
+    .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+    .tile { padding: 8px 6px 7px; }
+    .tile .tl { font-size: 12px; gap: 3px; }
+    .tile .tv { font-size: 18px; }
     .card, .visit, .empty { border-radius: 24px; }
     .card.datebar { padding: 14px 16px; }
     .filters { padding: 16px; }
@@ -786,12 +804,28 @@
     <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
     <div class="tiles">
       <div class="tile">
+        <div class="tl"><i class="dot rerental"></i>재렌탈</div>
+        <b class="tv" id="sumRerental">0</b>
+      </div>
+      <div class="tile">
         <div class="tl"><i class="dot new"></i>신규</div>
         <b class="tv" id="sumNew">0</b>
       </div>
       <div class="tile">
         <div class="tl"><i class="dot remove"></i>철거</div>
         <b class="tv" id="sumRemove">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot moveinstall"></i>이전설치</div>
+        <b class="tv" id="sumMoveInstall">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot moveremove"></i>이전철거</div>
+        <b class="tv" id="sumMoveRemove">0</b>
+      </div>
+      <div class="tile">
+        <div class="tl"><i class="dot relocate"></i>위치변경</div>
+        <b class="tv" id="sumRelocate">0</b>
       </div>
       <div class="tile">
         <div class="tl"><i class="dot service"></i>서비스</div>
@@ -810,12 +844,16 @@
       <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름·제품·전화·주소·메모 검색" aria-label="이름, 제품명, 전화번호, 주소, 메모 검색">
       <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" hidden><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
     </div>
-    <div class="frow">
+    <div class="frow frow-wrap">
       <span class="flabel" id="flabelType">구분</span>
       <div class="chips" id="typeChips" role="group" aria-labelledby="flabelType">
         <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
+        <button type="button" class="chip" data-type="재렌탈" aria-pressed="false">재렌탈</button>
         <button type="button" class="chip" data-type="신규" aria-pressed="false">신규</button>
         <button type="button" class="chip" data-type="철거" aria-pressed="false">철거</button>
+        <button type="button" class="chip" data-type="이전설치" aria-pressed="false">이전설치</button>
+        <button type="button" class="chip" data-type="이전철거" aria-pressed="false">이전철거</button>
+        <button type="button" class="chip" data-type="위치변경" aria-pressed="false">위치변경</button>
         <button type="button" class="chip" data-type="서비스" aria-pressed="false">서비스</button>
       </div>
     </div>
@@ -841,8 +879,12 @@
       </div>
     </div>
     <div class="maplegend" aria-hidden="true">
+      <span class="lg"><i class="dot rerental"></i>재렌탈</span>
       <span class="lg"><i class="dot new"></i>신규</span>
       <span class="lg"><i class="dot remove"></i>철거</span>
+      <span class="lg"><i class="dot moveinstall"></i>이전설치</span>
+      <span class="lg"><i class="dot moveremove"></i>이전철거</span>
+      <span class="lg"><i class="dot relocate"></i>위치변경</span>
       <span class="lg"><i class="dot service"></i>서비스</span>
       <span class="lg"><i class="lgdone"></i>완료(흐리게)</span>
     </div>
@@ -905,9 +947,13 @@
       </div>
       <div class="field">
         <span class="flabel-form" id="flabelFType">구분</span>
-        <div class="fchips" id="fTypeChips" role="group" aria-labelledby="flabelFType">
+        <div class="fchips fchips-types" id="fTypeChips" role="group" aria-labelledby="flabelFType">
+          <button type="button" class="chip" data-ftype="재렌탈" aria-pressed="false">재렌탈</button>
           <button type="button" class="chip" data-ftype="신규" aria-pressed="true">신규</button>
           <button type="button" class="chip" data-ftype="철거" aria-pressed="false">철거</button>
+          <button type="button" class="chip" data-ftype="이전설치" aria-pressed="false">이전설치</button>
+          <button type="button" class="chip" data-ftype="이전철거" aria-pressed="false">이전철거</button>
+          <button type="button" class="chip" data-ftype="위치변경" aria-pressed="false">위치변경</button>
           <button type="button" class="chip" data-ftype="서비스" aria-pressed="false">서비스</button>
         </div>
       </div>
@@ -993,7 +1039,25 @@
 
   var PREFIX = 'visit_';
   var INIT_KEY = 'init_done';
-  var TYPES = ['신규', '철거', '서비스'];
+  var TYPES = ['재렌탈', '신규', '철거', '이전설치', '이전철거', '위치변경', '서비스'];
+  var TYPE_CLASS = {
+    '재렌탈': 'rerental',
+    '신규': 'new',
+    '철거': 'remove',
+    '이전설치': 'moveinstall',
+    '이전철거': 'moveremove',
+    '위치변경': 'relocate',
+    '서비스': 'service'
+  };
+  var TYPE_SUM_ID = {
+    '재렌탈': 'sumRerental',
+    '신규': 'sumNew',
+    '철거': 'sumRemove',
+    '이전설치': 'sumMoveInstall',
+    '이전철거': 'sumMoveRemove',
+    '위치변경': 'sumRelocate',
+    '서비스': 'sumService'
+  };
 
   var state = {
     visits: [],
@@ -2741,18 +2805,19 @@
 
   /* ---------- rendering ---------- */
   function renderSummary(visits) {
-    var nNew = 0, nRem = 0, nSvc = 0, nY = 0;
-    for (var i = 0; i < visits.length; i++) {
-      var v = visits[i];
-      if (v.type === '신규') nNew++;
-      else if (v.type === '철거') nRem++;
-      else if (v.type === '서비스') nSvc++;
+    var counts = {};
+    var nY = 0;
+    for (var i = 0; i < TYPES.length; i++) counts[TYPES[i]] = 0;
+    for (var j = 0; j < visits.length; j++) {
+      var v = visits[j];
+      if (Object.prototype.hasOwnProperty.call(counts, v.type)) counts[v.type]++;
       if (v.contract === 'Y') nY++;
     }
     $('sumTotal').textContent = String(visits.length);
-    $('sumNew').textContent = String(nNew);
-    $('sumRemove').textContent = String(nRem);
-    $('sumService').textContent = String(nSvc);
+    for (var k = 0; k < TYPES.length; k++) {
+      var el = $(TYPE_SUM_ID[TYPES[k]]);
+      if (el) el.textContent = String(counts[TYPES[k]]);
+    }
     $('sumContract').textContent = String(nY);
   }
 
@@ -2793,9 +2858,7 @@
   }
 
   function typeClass(t) {
-    if (t === '철거') return 'remove';
-    if (t === '서비스') return 'service';
-    return 'new';
+    return TYPE_CLASS[t] || 'new';
   }
 
   function buildCard(v) {
@@ -2826,9 +2889,8 @@
     html += '<h3 class="vname">' + esc(v.name || '이름 없음') + '</h3>';
     if (v.product) html += '<span class="vprod">' + esc(v.product) + '</span>';
     html += '</div>';
-    if (v.address) html += '<p class="vaddr">' + esc(v.address) + '</p>';
-    if (copyVal) html += '<p class="vphone">' + esc(copyVal) + '</p>';
     if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
+    if (copyVal) html += '<p class="vphone">' + esc(copyVal) + '</p>';
     html += '<div class="vacts">';
     if (tel) {
       html += '<a class="actbtn actcall" href="' + esc(tel) + '" aria-label="' + esc(who + '에게 전화 걸기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg><span class="actlabel">전화</span></a>';
