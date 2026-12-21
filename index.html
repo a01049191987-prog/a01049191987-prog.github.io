@@ -381,12 +381,29 @@
   .toggle .glyph { width: 18px; height: 18px; }
   .toggle.y .glyph { color: var(--ok); }
   .toggle.n .glyph { color: var(--faint); }
+  .toggle.h .glyph { color: #b45309; }
+  .toggle.h[aria-pressed="true"] { background: #fef3c7; color: #92400e; }
   .toggle:active { transform: scale(.97); }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .visit.done .vname { color: var(--quiet); }
   .visit.done .vprod { color: var(--faint); background: var(--ground); }
   .tag.donetag { color: var(--ok); font-weight: 700; }
   .tag.donetag .glyph { width: 14px; height: 14px; }
+  /* 보류(hold): 카드 본문은 흐릿하게, 보류 배지와 하단 토글은 또렷하게 남긴다 */
+  .visit.is-hold {
+    background: var(--ground);
+    border-style: dashed;
+  }
+  .visit.is-hold .when,
+  .visit.is-hold .vname,
+  .visit.is-hold .vprod,
+  .visit.is-hold .ctag,
+  .visit.is-hold .vaddr,
+  .visit.is-hold .vmemo,
+  .visit.is-hold .vphone,
+  .visit.is-hold .vtop .tag:not(.holdtag),
+  .visit.is-hold .actbtn { opacity: .45; }
+  .tag.holdtag { color: #92400e; background: #fef3c7; border: 1px solid #fde68a; font-weight: 700; }
   .vtag { display: inline-flex; align-items: center; gap: 5px; flex: none; }
 
   .status { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
@@ -931,7 +948,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고, 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -980,6 +997,13 @@
           <button type="button" class="chip" data-fdone="N" aria-pressed="true">진행 전</button>
           <button type="button" class="chip" data-fdone="Y" aria-pressed="false">완료</button>
         </div>
+      </div>
+      <div class="field">
+        <span class="flabel-form" id="flabelFHold">보류</span>
+        <div class="fchips" id="fHoldChips" role="group" aria-labelledby="flabelFHold">
+          <button type="button" class="chip" data-fhold="1" aria-pressed="false">보류 (지도에서 숨김)</button>
+        </div>
+        <p class="fhint">보류로 두면 카드가 흐리게 표시되고 지도 핀·동선에서 빠집니다. 완료로 바꾸면 보류는 풀립니다.</p>
       </div>
       <div class="field">
         <label for="fProduct">제품명</label>
@@ -1079,6 +1103,7 @@
     fType: '신규',
     fContract: 'N',
     fDone: 'N',
+    fHold: 'N',
     deleteArmed: false,
     lastFocus: null,
     mapCollapsed: false,
@@ -1203,6 +1228,8 @@
     var date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && parseYMD(o.date) ? o.date : '';
     var time = /^\d{2}:\d{2}$/.test(o.time || '') ? o.time : '';
     var done = (o.done === true || o.done === 'true' || o.done === 'Y' || o.done === 'y' || o.done === 1) ? true : false;
+    var hold = (o.hold === true || o.hold === 'true' || o.hold === 'Y' || o.hold === 'y' || o.hold === 1) ? true : false;
+    if (done) hold = false; // 완료와 보류는 함께 켜지지 않는다 (완료가 우선)
     return {
       id: id,
       name: str(o.name),
@@ -1214,6 +1241,7 @@
       time: time,
       contract: contract,
       done: done,
+      hold: hold,
       type: type
     };
   }
@@ -1277,6 +1305,7 @@
       time: v.time,
       contract: v.contract,
       done: !!v.done,
+      hold: !!v.hold,
       type: v.type
     };
     if (over) {
@@ -2714,9 +2743,10 @@
 
     var entries = [];
     var missing = [];
-    var noAddr = 0, unresolved = 0, pending = 0;
+    var noAddr = 0, unresolved = 0, pending = 0, heldCount = 0;
     for (var i = 0; i < filtered.length; i++) {
       var v = filtered[i];
+      if (v.hold === true) { heldCount++; continue; } // 보류 일정은 핀·동선·위치 확인 모두에서 제외
       var addr = cleanAddr(v.address);
       if (!addr) { noAddr++; continue; }
       var c = readGeoCache(addr);
@@ -2738,6 +2768,7 @@
     if (unresolved) ex.push('위치를 찾지 못함 ' + unresolved + '건');
     var notes = [];
     if (ex.length) notes.push(ex.join(' · ') + '은 지도에 표시하지 않았어요.');
+    if (heldCount) notes.push('보류 ' + heldCount + '건 지도에서 숨김.');
     if (pending) notes.push('주소 확인 중 ' + pending + '건');
     $('mapNote').textContent = notes.join(' ');
     $('mapNote').hidden = !notes.length;
@@ -2747,6 +2778,7 @@
       if (scopedCount === 0) $('mapEmpty').textContent = '표시할 방문 일정이 없어요.';
       else if (filtered.length === 0) $('mapEmpty').textContent = '조건에 맞는 방문 일정이 없어요.';
       else if (unresolved > 0) $('mapEmpty').textContent = '주소는 있지만 위치를 찾지 못했어요. 아래에서 직접 위치를 찍어 주세요.';
+      else if (heldCount > 0 && filtered.length === heldCount) $('mapEmpty').textContent = '보류한 일정 ' + heldCount + '건은 지도에서 숨겼어요.';
       else $('mapEmpty').textContent = '지도에 표시할 주소가 없어요. 일정에 주소를 넣으면 여기에 핀으로 표시됩니다.';
     }
     $('mapLoading').hidden = !(entries.length === 0 && pending > 0);
@@ -2875,7 +2907,8 @@
     var el = document.createElement('article');
     var isY = v.contract === 'Y';
     var isDone = !!v.done;
-    el.className = 'visit' + (isDone ? ' done' : '');
+    var isHold = !!v.hold && !isDone;
+    el.className = 'visit' + (isDone ? ' done' : '') + (isHold ? ' is-hold' : '');
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
     el.setAttribute('data-id', v.id);
@@ -2885,13 +2918,14 @@
     var copyVal = fmtPhone(v.phone) || digitsOf(v.phone);
     var who = v.name || '고객';
     el.setAttribute('aria-label',
-      (v.name || '이름 없음') + ', ' + v.type + ', ' + when + ', ' + (isY ? '계약 Y' : '미계약 N') + ', ' + (isDone ? '완료' : '진행 전') + '. 눌러서 수정');
+      (v.name || '이름 없음') + ', ' + v.type + ', ' + when + ', ' + (isY ? '계약 Y' : '미계약 N') + ', ' + (isDone ? '완료' : (isHold ? '보류' : '진행 전')) + '. 눌러서 수정');
 
     var html = '';
     html += '<div class="vtop">';
     html += '<span class="when"><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>' + esc(when) + '</span>';
     html += '<span class="vtag">';
     if (isDone) html += '<span class="tag donetag"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>완료</span>';
+    if (isHold) html += '<span class="tag holdtag">보류</span>';
     html += '<span class="tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span>';
     html += '</span>';
     html += '</div>';
@@ -2916,6 +2950,9 @@
     html += '<div class="vtoggles">';
     html += '<button type="button" class="toggle ' + (isDone ? 'y' : 'n') + '" data-done-toggle="1" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료, 누르면 진행 전으로 바뀝니다' : '진행 전, 누르면 완료로 바뀝니다') + '">';
     html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isDone ? 'check-circle' : 'circle') + '"></use></svg>' + (isDone ? '완료' : '진행 전');
+    html += '</button>';
+    html += '<button type="button" class="toggle h" data-hold-toggle="1" aria-pressed="' + (isHold ? 'true' : 'false') + '" aria-label="' + (isHold ? '보류 중, 누르면 보류를 풉니다' : '보류, 누르면 카드를 흐리게 하고 지도에서 숨깁니다') + '">';
+    html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isHold ? 'clock' : 'circle') + '"></use></svg>' + (isHold ? '보류 중' : '보류');
     html += '</button>';
     html += '</div>';
     html += '</div>';
@@ -3152,7 +3189,8 @@
     var v = findVisit(id);
     if (!v) return;
     var next = !v.done;
-    var recNext = recordOf(v, { done: next });
+    // 완료로 바꾸면 보류는 자연스럽게 풀린다 (완료와 보류는 함께 켜지지 않음)
+    var recNext = recordOf(v, { done: next, hold: next ? false : !!v.hold });
     try {
       localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
     } catch (e) {
@@ -3164,6 +3202,32 @@
     render();
     focusDone(id);
     setStatus(nm + '님 방문을 ' + (next ? '완료로 표시했습니다.' : '진행 전으로 되돌렸습니다.'));
+  }
+  function focusHold(id) {
+    try {
+      var c = $('list').querySelector('.visit[data-id="' + id + '"]');
+      if (!c) return;
+      var b = c.querySelector('[data-hold-toggle]');
+      if (b) b.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function toggleHold(id) {
+    var v = findVisit(id);
+    if (!v) return;
+    var next = !v.hold;
+    // 보류로 바꾸면 완료는 풀린다 (상태를 명확히 구분)
+    var recNext = recordOf(v, { hold: next, done: next ? false : !!v.done });
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
+    } catch (e) {
+      setStatus('보류 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    syncLocalSaved(id, recNext);
+    var nm = v.name || '고객';
+    render();
+    focusHold(id);
+    setStatus(nm + '님 방문을 ' + (next ? '보류로 표시했습니다. 지도에서 숨겼습니다.' : '보류에서 풀었습니다.'));
   }
 
   /* ---------- copy phone ---------- */
@@ -3272,7 +3336,12 @@
     }
     var d = document.querySelectorAll('#fDoneChips .chip');
     for (var k = 0; k < d.length; k++) {
-      d[k].setAttribute('aria-pressed', d[k].getAttribute('data-fdone') === state.fDone ? 'true' : 'false');
+      var dp = state.fHold === 'Y' ? false : (d[k].getAttribute('data-fdone') === state.fDone);
+      d[k].setAttribute('aria-pressed', dp ? 'true' : 'false');
+    }
+    var h = document.querySelectorAll('#fHoldChips .chip');
+    for (var m = 0; m < h.length; m++) {
+      h[m].setAttribute('aria-pressed', state.fHold === 'Y' ? 'true' : 'false');
     }
   }
 
@@ -3324,6 +3393,7 @@
     state.fType = v ? v.type : '신규';
     state.fContract = v ? v.contract : 'N';
     state.fDone = v ? (v.done ? 'Y' : 'N') : 'N';
+    state.fHold = v ? (v.hold && !v.done ? 'Y' : 'N') : 'N';
 
     syncFormChips();
     syncSheetCall();
@@ -3415,6 +3485,7 @@
       time: time,
       contract: state.fContract === 'Y' ? 'Y' : 'N',
       done: state.fDone === 'Y',
+      hold: state.fDone !== 'Y' && state.fHold === 'Y',
       type: TYPES.indexOf(state.fType) !== -1 ? state.fType : '신규'
     };
 
@@ -3564,6 +3635,12 @@
         if (dcard) toggleDone(dcard.getAttribute('data-id'));
         return;
       }
+      var holdToggle = t.closest('[data-hold-toggle]');
+      if (holdToggle) {
+        var hcard = holdToggle.closest('.visit');
+        if (hcard) toggleHold(hcard.getAttribute('data-id'));
+        return;
+      }
       if (t.closest('a')) return;
       if (t.closest('button')) return;
       var card2 = t.closest('.visit');
@@ -3646,6 +3723,15 @@
       var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
       if (!b) return;
       state.fDone = b.getAttribute('data-fdone');
+      state.fHold = 'N';
+      syncFormChips();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
+    $('fHoldChips').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      state.fHold = (state.fHold === 'Y') ? 'N' : 'Y';
+      if (state.fHold === 'Y') state.fDone = 'N';
       syncFormChips();
       if (state.deleteArmed) syncDeleteBtn(true);
     });
