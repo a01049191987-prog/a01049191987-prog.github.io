@@ -159,31 +159,33 @@
     color: #0f172a;
     border-radius: 16px;
     border: 1px solid #dbeafe;
-    padding: 10px 12px 9px;
+    padding: 7px 10px 6px;
     overflow: hidden;
   }
-  .hero-cap { margin: 0; font-size: 11.5px; line-height: 1.2; color: #475569; }
+  /* ultra-slim summary: one-line header + 3x3 grid of single-line tiles (● label  count) */
+  .hero-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .hero-cap { margin: 0; min-width: 0; font-size: 11px; line-height: 1.2; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hero-big {
-    margin: 1px 0 0;
-    font-size: clamp(20px, 5.8vw, 26px);
+    margin: 0;
+    flex: none;
+    font-size: 18px;
     font-weight: 700;
-    line-height: 1.05;
+    line-height: 1;
     letter-spacing: -0.02em;
     white-space: nowrap;
     color: #0f172a;
   }
   .hero-big .u {
     margin-left: 2px;
-    font-size: .5em;
+    font-size: .55em;
     font-weight: 600;
     color: #475569;
   }
-  /* compact summary: 5 tiles per row on phones (2 rows), 9 in one row on desktop */
-  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 7px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 4px; }
   .tile {
-    flex: 0 0 calc((100% - 16px) / 5); min-width: 0; min-height: 52px;
-    display: flex; flex-direction: column; justify-content: center;
-    background: rgb(255 255 255 / .74); border: 1px solid #dbeafe; border-radius: 10px; padding: 5px 4px 4px;
+    min-width: 0; min-height: 24px;
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 4px;
+    background: rgb(255 255 255 / .74); border: 1px solid #dbeafe; border-radius: 8px; padding: 3px 7px;
   }
   .tile[role="button"] {
     cursor: pointer;
@@ -194,14 +196,14 @@
   .tile[role="button"]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .tile[aria-pressed="true"] { background: #fef3c7; border-color: #fcd34d; }
   .tile .tl {
-    display: flex; align-items: center; gap: 2px;
-    font-size: 10px; line-height: 1.2; color: #475569;
+    display: flex; align-items: center; gap: 2px; min-width: 0;
+    font-size: 10.5px; line-height: 1.15; color: #475569;
     white-space: nowrap; overflow: hidden;
   }
-  .tile .tl .dot { width: 6px; height: 6px; }
+  .tile .tl .dot { width: 5px; height: 5px; flex: none; }
   .tile .tv {
-    display: block; margin-top: 1px;
-    font-size: 14px; font-weight: 700; line-height: 1.05;
+    display: block; margin-top: 0; flex: none;
+    font-size: 13px; font-weight: 700; line-height: 1.1;
     color: #0f172a; white-space: nowrap;
   }
   .hero .dot.y { background: var(--ok); }
@@ -744,25 +746,20 @@
     .wrap { padding-left: 10px; padding-right: 10px; }
     .syncbtn { padding: 0 10px; font-size: 12px; }
     .addmain { padding: 10px 10px; font-size: 15px; gap: 5px; }
-    .hero { padding: 8px 8px 7px; }
-    .tiles { gap: 3px; }
-    .tile { flex-basis: calc((100% - 12px) / 5); min-height: 48px; padding: 4px 3px 3px; }
-    .tile .tl { font-size: 9px; gap: 2px; }
-    .tile .tl .dot { width: 5px; height: 5px; }
-    .tile .tv { font-size: 13px; }
+    .hero { padding: 6px 8px 5px; }
+    .hero-cap { font-size: 10.5px; }
+    .hero-big { font-size: 17px; }
+    .tiles { gap: 2px; }
+    .tile { min-height: 24px; padding: 2px 5px; }
+    .tile .tl { font-size: 9.5px; gap: 1px; }
+    .tile .tl .dot { width: 4.5px; height: 4.5px; }
+    .tile .tv { font-size: 12px; }
     .filters .chip { padding: 0 10px; }
     #typeChips .chip { padding: 0 7px; font-size: 12.5px; }
     .fchips.fchips-types .chip { padding: 0 2px; font-size: 12px; }
     .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
     .actbtn .glyph { width: 16px; height: 16px; }
   }
-  /* 5-per-row hero tiles on 346–389px phones: tighter side padding so 4-char labels fit */
-  @media (max-width: 389px) {
-    .tile { padding-left: 2px; padding-right: 2px; }
-    .tile .tl { gap: 1px; }
-    .tile .tl .dot { width: 5px; height: 5px; }
-  }
-
   /* ---------- wider phones, tablets, desktop ---------- */
   @media (min-width: 390px) {
     .card { padding: 16px 16px 14px; }
@@ -771,8 +768,8 @@
   }
   @media (min-width: 430px) {
     .wrap { padding-left: 16px; padding-right: 16px; }
-    .tile .tl { font-size: 11px; }
-    .tile .tv { font-size: 15px; }
+    .tile .tl { font-size: 11.5px; }
+    .tile .tv { font-size: 14px; }
   }
   @media (min-width: 840px) {
     .wrap {
@@ -783,13 +780,15 @@
     h1 { font-size: 28px; }
     .addmain { min-height: 56px; font-size: 17px; }
     .hero { padding: 11px 22px 10px; border-radius: 22px; }
-    .hero-cap { font-size: 13px; }
-    .hero-big { font-size: 30px; }
+    .hero-head { display: block; }
+    .hero-cap { font-size: 13px; line-height: 1.2; overflow: visible; }
+    .hero-big { margin: 1px 0 0; font-size: 30px; line-height: 1.05; }
+    .hero-big .u { font-size: .5em; }
     .tiles { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-    .tile { flex: none; min-height: 44px; padding: 5px 6px 4px; border-radius: 12px; }
-    .tile .tl { font-size: 11.5px; gap: 3px; }
+    .tile { min-height: 44px; flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 5px 6px 4px; border-radius: 12px; }
+    .tile .tl { font-size: 11.5px; gap: 3px; line-height: 1.2; }
     .tile .tl .dot { width: 7px; height: 7px; }
-    .tile .tv { font-size: 16px; }
+    .tile .tv { margin-top: 1px; font-size: 16px; line-height: 1.05; }
     .card, .visit, .empty { border-radius: 24px; }
     .card.datebar { padding: 14px 16px; }
     .filters { padding: 16px; }
@@ -853,8 +852,10 @@
   <button type="button" class="addmain" id="addBtn" aria-label="일정 직접 등록"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="addBtnLabel">일정 직접 등록</span></button>
 
   <section class="hero" aria-label="방문 일정 요약">
-    <p class="hero-cap" id="heroCap">전체 방문 일정</p>
-    <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
+    <div class="hero-head">
+      <p class="hero-cap" id="heroCap">전체 방문 일정</p>
+      <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
+    </div>
     <div class="tiles">
       <div class="tile" role="button" tabindex="0" data-filter="재렌탈" aria-pressed="false" aria-label="재렌탈 0건, 누르면 재렌탈 일정만 보기">
         <div class="tl"><i class="dot rerental"></i>재렌탈</div>
