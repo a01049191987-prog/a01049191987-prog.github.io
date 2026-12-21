@@ -408,7 +408,7 @@
 
   /* ---------- sheet ---------- */
   .ov {
-    position: fixed; inset: 0; z-index: 50;
+    position: fixed; inset: 0; z-index: 2000;
     display: flex; align-items: flex-end; justify-content: center;
     background: rgb(0 0 0 / .45);
   }
@@ -543,7 +543,7 @@
   .clear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
   /* ---------- map panel (always shown between filters and list) ---------- */
-  .mappanel { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .mappanel { position: relative; z-index: 1; isolation: isolate; display: flex; flex-direction: column; gap: 10px; padding: 12px; }
   .maphead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
   .maphead-main { flex: 1 1 150px; min-width: 0; }
   .maphead-acts { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -572,8 +572,9 @@
   .maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.3; color: var(--quiet); }
   .maplegend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .maplegend .lgdone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
-  .mapbox { position: relative; min-width: 0; }
+  .mapbox { position: relative; z-index: 1; isolation: isolate; min-width: 0; }
   .map {
+    position: relative; z-index: 0; isolation: isolate;
     width: 100%; height: 260px; min-height: 0;
     border-radius: 14px; overflow: hidden; background: var(--fill);
     font-family: inherit;
@@ -699,7 +700,7 @@
   .syncnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--warn); }
 
   /* ---------- auth modal ---------- */
-  .authov { z-index: 60; }
+  .authov { z-index: 2100; }
   .authacts { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 16px; }
   .authacts .btn { padding: 0 10px; }
   .authnote { margin: 10px 2px 0; min-height: 1em; font-size: 12px; line-height: 1.4; color: var(--quiet); }
