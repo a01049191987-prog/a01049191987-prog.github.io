@@ -2166,19 +2166,46 @@
     if (q.length < 2 || !getKakaoKey()) { cb([]); return; }
     loadKakao(function (ok) {
       if (!ok || !kakaoReady()) { cb([]); return; }
-      kakaoAddrRawSearch(q, function (raw) {
-        var hasJeju = false;
-        for (var i = 0; i < raw.length; i++) {
-          if (inJejuRegion(raw[i].lat, raw[i].lon)) { hasJeju = true; break; }
-        }
-        if (hasJeju || /제주/.test(q)) { cb(addrAcSortJeju(raw)); return; }
-        // 제주 밖 결과뿐이거나 결과가 없으면 '제주' 문맥을 붙여 한 번 더 찾는다
-        kakaoAddrRawSearch('제주 ' + q, function (extra) {
-          var out = [], seen = {};
-          for (var j = 0; j < extra.length; j++) addrAcAddItem(out, seen, extra[j]);
-          for (var k = 0; k < raw.length; k++) addrAcAddItem(out, seen, raw[k]);
-          cb(addrAcSortJeju(out));
+      function searchOnce(qq, done) {
+        kakaoAddrRawSearch(qq, function (raw) {
+          var hasJeju = false;
+          for (var i = 0; i < raw.length; i++) {
+            if (inJejuRegion(raw[i].lat, raw[i].lon)) { hasJeju = true; break; }
+          }
+          done(raw, hasJeju);
         });
+      }
+      function accept(raw) { cb(addrAcSortJeju(raw)); }
+      searchOnce(q, function (raw1, jeju1) {
+        if (jeju1) { accept(raw1); return; }
+        // 도로명 끝 글자(길/로)가 빠진 입력은 '길'·'로'를 붙여 한 번 더 찾는다 (예: 김녕남2 -> 김녕남2길)
+        var variants = [];
+        if (!/(길|로)$/.test(q) && !/\s/.test(q)) {
+          variants.push(q + '길');
+          variants.push(q + '로');
+        }
+        // 제주 밖 결과뿐이거나 결과가 없으면 '제주' 문맥도 붙여 본다
+        if (!/제주/.test(q)) variants.push('제주 ' + q);
+        var merged = raw1.slice();
+        var vi = 0;
+        function nextVariant() {
+          if (vi >= variants.length) {
+            if (merged.length) accept(merged); else cb([]);
+            return;
+          }
+          var vq = variants[vi++];
+          searchOnce(vq, function (raw2, jeju2) {
+            if (raw2.length) {
+              var out = [], seen = {};
+              for (var j = 0; j < raw2.length; j++) addrAcAddItem(out, seen, raw2[j]);
+              for (var k = 0; k < merged.length; k++) addrAcAddItem(out, seen, merged[k]);
+              merged = out;
+            }
+            if (jeju2) { accept(merged); return; }
+            nextVariant();
+          });
+        }
+        nextVariant();
       });
     });
   }
