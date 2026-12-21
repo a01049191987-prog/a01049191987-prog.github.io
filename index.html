@@ -321,6 +321,15 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     vertical-align: middle;
   }
+  .ctag {
+    flex: none; display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 12px; font-weight: 700; line-height: 1.35;
+    white-space: nowrap; vertical-align: middle;
+  }
+  .ctag.y { background: #ecfdf5; color: var(--ok); border-color: #bbf7d0; }
+  .ctag.n { background: var(--fill); color: var(--quiet); border-color: var(--line); }
   .vaddr, .vphone {
     margin: 4px 0 0;
     font-size: 13px; line-height: 1.45; color: var(--quiet);
@@ -921,7 +930,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고, 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고, 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -2888,6 +2897,7 @@
     html += '<div class="vnamerow">';
     html += '<h3 class="vname">' + esc(v.name || '이름 없음') + '</h3>';
     if (v.product) html += '<span class="vprod">' + esc(v.product) + '</span>';
+    html += '<span class="ctag ' + (isY ? 'y' : 'n') + '" data-contract-badge="' + (isY ? 'Y' : 'N') + '">' + (isY ? '계약 Y' : '미계약 N') + '</span>';
     html += '</div>';
     if (v.address) html += '<p class="vaddr">' + esc(v.address) + '</p>';
     if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
@@ -2903,9 +2913,6 @@
       html += '<a class="actbtn dirbtn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span class="actlabel">길찾기</span></a>';
     }
     html += '<div class="vtoggles">';
-    html += '<button type="button" class="toggle ' + (isY ? 'y' : 'n') + '" data-toggle="1" aria-pressed="' + (isY ? 'true' : 'false') + '" aria-label="' + (isY ? '계약 Y, 누르면 미계약 N으로 바뀝니다' : '미계약 N, 누르면 계약 Y로 바뀝니다') + '">';
-    html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isY ? 'check-circle' : 'circle') + '"></use></svg>' + (isY ? '계약 Y' : '미계약 N');
-    html += '</button>';
     html += '<button type="button" class="toggle ' + (isDone ? 'y' : 'n') + '" data-done-toggle="1" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료, 누르면 진행 전으로 바뀝니다' : '진행 전, 누르면 완료로 바뀝니다') + '">';
     html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isDone ? 'check-circle' : 'circle') + '"></use></svg>' + (isDone ? '완료' : '진행 전');
     html += '</button>';
@@ -3132,32 +3139,6 @@
   }
 
   /* ---------- actions ---------- */
-  function toggleContract(id) {
-    var v = findVisit(id);
-    if (!v) return;
-    var next = v.contract === 'Y' ? 'N' : 'Y';
-    var recNext = recordOf(v, { contract: next });
-    try {
-      localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
-    } catch (e) {
-      setStatus('계약여부를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
-      return;
-    }
-    syncLocalSaved(id, recNext);
-    var nm = v.name || '고객';
-    render();
-    focusToggle(id);
-    setStatus(nm + '님 계약여부를 ' + (next === 'Y' ? '계약 Y로' : '미계약 N으로') + ' 바꿨습니다.');
-  }
-
-  function focusToggle(id) {
-    try {
-      var c = $('list').querySelector('.visit[data-id="' + id + '"]');
-      if (!c) return;
-      var b = c.querySelector('[data-toggle]');
-      if (b) b.focus({ preventScroll: true });
-    } catch (e) {}
-  }
   function focusDone(id) {
     try {
       var c = $('list').querySelector('.visit[data-id="' + id + '"]');
@@ -3574,12 +3555,6 @@
       var copyBtn = t.closest('[data-copy-phone]');
       if (copyBtn) {
         copyPhone(copyBtn, copyBtn.getAttribute('data-copy-phone'));
-        return;
-      }
-      var toggle = t.closest('[data-toggle]');
-      if (toggle) {
-        var card = toggle.closest('.visit');
-        if (card) toggleContract(card.getAttribute('data-id'));
         return;
       }
       var doneToggle = t.closest('[data-done-toggle]');
