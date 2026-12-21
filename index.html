@@ -558,6 +558,37 @@
     font-size: 13px; line-height: 1.45; text-align: center; pointer-events: none;
   }
   .mapnote { margin: 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .mapmiss { display: flex; flex-direction: column; gap: 6px; }
+  .mapmiss-title { margin: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .mapmiss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .mapmiss-row {
+    display: flex; align-items: center; gap: 6px; padding: 8px 9px 8px 11px;
+    border-radius: 12px; background: var(--fill);
+  }
+  .mapmiss-info { flex: 1 1 auto; min-width: 0; }
+  .mapmiss-name { display: block; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--text); }
+  .mapmiss-addr { display: block; font-size: 12px; line-height: 1.35; color: var(--quiet); overflow-wrap: anywhere; }
+  .mapmiss-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    min-height: 44px; padding: 0 9px; border: 0; border-radius: 10px;
+    background: var(--key); color: var(--on-key);
+    font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mapmiss-btn .glyph { width: 15px; height: 15px; }
+  .mapmiss-btn.ghost { background: var(--card); color: var(--text); }
+  .mapmiss-btn:active { transform: scale(.97); }
+  .mapmiss-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .mappick {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px;
+    background: var(--key); color: var(--on-key);
+  }
+  .mappick-msg { flex: 1 1 auto; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .mappick-cancel {
+    flex: none; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+    background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .map.picking { cursor: crosshair; }
 
   /* Leaflet skin to match the app */
   .leaflet-container { font: inherit; background: var(--fill); }
@@ -591,6 +622,8 @@
   .mpop-approx { margin: 4px 0 0; font-size: 11.5px; color: var(--quiet); }
   .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
+  .mpop-acts2 { margin-top: 6px; }
+  .mpop-pick { border: 0; cursor: pointer; }
   .mpop-btn {
     flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     min-height: 40px; padding: 0 8px; border-radius: 10px;
@@ -764,6 +797,14 @@
       <p class="maploading" id="mapLoading" hidden>위치를 찾는 중…</p>
     </div>
     <p class="mapnote" id="mapNote" hidden></p>
+    <div class="mappick" id="mapPickBar" hidden>
+      <p class="mappick-msg" id="mapPickMsg"></p>
+      <button type="button" class="mappick-cancel" id="mapPickCancel">취소</button>
+    </div>
+    <div class="mapmiss" id="mapMissing" hidden>
+      <p class="mapmiss-title">위치를 찾지 못한 주소</p>
+      <ul class="mapmiss-list" id="mapMissingList"></ul>
+    </div>
   </section>
 
   <section aria-labelledby="listTitle">
@@ -783,7 +824,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 상단의 '지도'를 누르면 같은 조건의 일정이 한 지도에 번호 핀과 시간순 동선으로 모입니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드의 계약 Y/N·완료 버튼을 누르면 계약여부와 방문 완료가 바로 바뀝니다. 상단의 '지도'를 누르면 같은 조건의 일정이 한 지도에 번호 핀과 시간순 동선으로 모입니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -886,7 +927,9 @@
     mapGroup: null,
     posSig: '',
     geoInflight: {},
-    geoErrors: {}
+    geoErrors: {},
+    pickAddr: '',
+    pickName: ''
   };
   var statusTimer = null;
 
@@ -1139,18 +1182,166 @@
     } catch (e) {}
   }
 
-  /* ---------- geocoding (Nominatim JSONP + Photon fallback, localStorage cache) ---------- */
-  var GEO_KEY = 'geo_';
+  /* ---------- geocoding (Kakao JS SDK if key set, else Nominatim JSONP + Photon, localStorage cache) ---------- */
+  // 카카오디벨로퍼스 JavaScript 키(지도 Web SDK 하루 30만 건 무료)를 넣으면 카카오 공식 주소 DB로
+  // 도로명·지번 모두 정확히 변환한다. 비워 두면 무료 OpenStreetMap 기반(Nominatim + Photon)으로 동작한다.
+  var KAKAO_JS_KEY = '';
+  var KAKAO_KEY_STORE = 'kakao_js_key';
+  var GEO_KEY = 'geo_v2_';
   var GEO_GAP = 1100;
-  var NOM_URL = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&q=';
-  var PHOTON_URL = 'https://photon.komoot.io/api/?limit=1&q=';
+  var NOM_URL = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=kr&accept-language=ko&addressdetails=1&q=';
+  var PHOTON_URL = 'https://photon.komoot.io/api/?limit=3&q=';
   var JEJU_CENTER = [33.4996, 126.5312];
+  // 지역 표기가 없는 짧은 주소는 지호님의 기본 지역(제주)으로 간주하고, 결과도 제주 안일 때만 인정한다
+  var DEFAULT_REGION = '제주특별자치도 제주시';
+  var JEJU_BBOX = { minLat: 33.10, maxLat: 33.62, minLon: 126.10, maxLon: 126.95 };
+  var ROAD_TYPE_RE = /^(road|residential|secondary|tertiary|primary|primary_link|secondary_link|tertiary_link|trunk|trunk_link|motorway|service|unclassified|living_street|pedestrian|track)$/;
   var geoQueue = [];
   var geoBusy = false;
   var geoCbSeq = 0;
 
   function cleanAddr(s) { return str(s).replace(/\s+/g, ' ').trim(); }
-  function geoCacheKey(addr) { return GEO_KEY + addr; }
+
+  // 띄어쓰기 없이 입력된 한국 주소를 지오코딩용으로만 정규화한다(저장·표시용 주소는 그대로 둔다).
+  //  김녕남2길17 -> 김녕남2길 17, 김녕리3737-1 -> 김녕리 3737-1, 김녕로14길6 -> 김녕로14길 6
+  function normalizeAddr(raw) {
+    var a = cleanAddr(raw).replace(/[，,]/g, ' ');
+    a = cleanAddr(a);
+    a = a.replace(/([가-힣A-Za-z0-9]+(?:로|길))(\d+(?:-\d+)?)(?=\s|$)/g, '$1 $2');
+    a = a.replace(/([가-힣]+(?:리|동))(\d+(?:-\d+)?)(?=\s|$)/g, '$1 $2');
+    return cleanAddr(a);
+  }
+
+  // 주소에서 도로명·지번·번지와 지역 범위를 뽑아낸다
+  function addrInfo(raw) {
+    var a = normalizeAddr(raw).replace(/^대한민국\s*/, '');
+    var toks = a.split(' ');
+    var road = '', roadNum = '', lot = '', lotNum = '';
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (!road && /(로|길)$/.test(t) && t.length > 1) {
+        road = t;
+        if (i + 1 < toks.length && /^\d+(-\d+)?$/.test(toks[i + 1])) roadNum = toks[i + 1];
+      }
+      if (!lot && /(리|동)$/.test(t) && /^[가-힣]+$/.test(t) && t.length > 1) {
+        lot = t;
+        if (i + 1 < toks.length && /^\d+(-\d+)?$/.test(toks[i + 1])) lotNum = toks[i + 1];
+      }
+    }
+    var hasJeju = /제주/.test(a);
+    var hasOtherProv = /(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남)/.test(a);
+    return {
+      norm: a,
+      road: road, roadNum: roadNum,
+      lot: lot, lotNum: lotNum,
+      jejuOnly: hasJeju || !hasOtherProv,
+      hasNumber: !!(roadNum || lotNum)
+    };
+  }
+
+  function geoQueries(raw) {
+    var info = addrInfo(raw);
+    var out = [];
+    function add(q) {
+      q = cleanAddr(q);
+      if (!q) return;
+      for (var i = 0; i < out.length; i++) if (out[i] === q) return;
+      out.push(q);
+    }
+    var norm = info.norm;
+    add(norm);
+    add(norm.replace(/^제주특별자치도\s*/, ''));
+    if (info.jejuOnly && !/제주/.test(norm)) {
+      add(norm + ' 제주');
+      add(norm + ' ' + DEFAULT_REGION);
+    } else if (/^제주특별자치도\s+/.test(norm)) {
+      add('제주 ' + norm.replace(/^제주특별자치도\s+/, ''));
+    }
+    return out.length ? out : [info.norm];
+  }
+
+  function inJejuRegion(lat, lon) {
+    return lat >= JEJU_BBOX.minLat && lat <= JEJU_BBOX.maxLat && lon >= JEJU_BBOX.minLon && lon <= JEJU_BBOX.maxLon;
+  }
+
+  // Nominatim 결과가 요청한 주소와 실제로 같은 도로/지번인지 검증한다.
+  // 무관한 퍼지 매치(예: 김녕남2길 17 -> 제주시 동문로 17)나 번지까지 요청했는데 동·리 중심만 돌아온 결과는 버린다.
+  function checkNominatimRow(row, info) {
+    if (!row || typeof row !== 'object') return null;
+    var lat = parseFloat(row.lat), lon = parseFloat(row.lon);
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    if (info.jejuOnly && !inJejuRegion(lat, lon)) return null;
+    var addr = (row.address && typeof row.address === 'object') ? row.address : {};
+    if (addr.country_code && str(addr.country_code).toLowerCase() !== 'kr') return null;
+    var name = cleanAddr(row.name);
+    var disp = cleanAddr(row.display_name);
+    var parts = [];
+    var rawParts = disp.split(',');
+    for (var i = 0; i < rawParts.length; i++) {
+      var pt = cleanAddr(rawParts[i]);
+      if (pt) parts.push(pt);
+    }
+    function inParts(x) { return !!x && parts.indexOf(x) !== -1; }
+    var rowRoad = cleanAddr(addr.road);
+    var rowHouse = cleanAddr(addr.house_number);
+    var isRoad = row.category === 'highway' || ROAD_TYPE_RE.test(str(row.addresstype)) || ROAD_TYPE_RE.test(str(row.type));
+    if (info.road) {
+      if (!(name === info.road || rowRoad === info.road || inParts(info.road))) return null;
+      if (info.roadNum) {
+        if (rowHouse === info.roadNum || inParts(info.roadNum)) return { lat: lat, lon: lon, exact: true };
+        if (isRoad) return { lat: lat, lon: lon, exact: false, kind: 'road' };
+        return null;
+      }
+      return isRoad ? { lat: lat, lon: lon, exact: false, kind: 'road' } : { lat: lat, lon: lon, exact: true };
+    }
+    if (info.lot) {
+      var lotArea = name === info.lot || cleanAddr(addr.village) === info.lot || cleanAddr(addr.quarter) === info.lot || cleanAddr(addr.suburb) === info.lot || cleanAddr(addr.city_district) === info.lot;
+      if (info.lotNum) {
+        if (lotArea && (rowHouse === info.lotNum || inParts(info.lotNum))) return { lat: lat, lon: lon, exact: true };
+        return null;
+      }
+      if (lotArea) return { lat: lat, lon: lon, exact: false, kind: 'area' };
+      return null;
+    }
+    return { lat: lat, lon: lon, exact: false, kind: 'area' };
+  }
+
+  // Photon 결과도 도로명/지번이 요청 주소와 정확히 같을 때만 인정한다
+  function checkPhotonFeature(f, info) {
+    if (!f || typeof f !== 'object') return null;
+    var c = f.geometry && f.geometry.coordinates ? f.geometry.coordinates : null;
+    if (!c || c.length < 2) return null;
+    var lon = Number(c[0]), lat = Number(c[1]);
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    if (info.jejuOnly && !inJejuRegion(lat, lon)) return null;
+    var p = (f.properties && typeof f.properties === 'object') ? f.properties : {};
+    var cc = str(p.countrycode).toUpperCase();
+    if (cc && cc !== 'KR') return null;
+    var street = cleanAddr(p.street), name = cleanAddr(p.name), hn = cleanAddr(p.housenumber);
+    var district = cleanAddr(p.district), locality = cleanAddr(p.locality), county = cleanAddr(p.county);
+    var isRoad = p.osm_key === 'highway' || p.type === 'street' || p.type === 'road';
+    if (info.road) {
+      if (!(street === info.road || name === info.road)) return null;
+      if (info.roadNum) {
+        if (hn === info.roadNum) return { lat: lat, lon: lon, exact: true };
+        if (isRoad && !hn) return { lat: lat, lon: lon, exact: false, kind: 'road' };
+        return null;
+      }
+      return isRoad ? { lat: lat, lon: lon, exact: false, kind: 'road' } : { lat: lat, lon: lon, exact: true };
+    }
+    if (info.lot) {
+      var lotArea = street === info.lot || district === info.lot || locality === info.lot || name === info.lot || county === info.lot;
+      if (info.lotNum) {
+        if (lotArea && hn === info.lotNum) return { lat: lat, lon: lon, exact: true };
+        return null;
+      }
+      if (lotArea) return { lat: lat, lon: lon, exact: false, kind: 'area' };
+      return null;
+    }
+    return { lat: lat, lon: lon, exact: false, kind: 'area' };
+  }
+
+  function geoCacheKey(addr) { return GEO_KEY + cleanAddr(addr); }
   function readGeoCache(addr) {
     try {
       var raw = localStorage.getItem(geoCacheKey(addr));
@@ -1159,7 +1350,7 @@
       if (!o || typeof o !== 'object') return null;
       if (o.fail) return { fail: true };
       if (typeof o.lat === 'number' && typeof o.lon === 'number' && isFinite(o.lat) && isFinite(o.lon)) {
-        return { lat: o.lat, lon: o.lon, approx: !!o.approx };
+        return { lat: o.lat, lon: o.lon, approx: !!o.approx, kind: str(o.kind), manual: !!o.manual };
       }
     } catch (e) {}
     return null;
@@ -1167,38 +1358,69 @@
   function writeGeoCache(addr, val) {
     try { localStorage.setItem(geoCacheKey(addr), JSON.stringify(val)); } catch (e) {}
   }
-
-  function addrVariants(addr) {
+  function setManualGeo(addr, lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon)) return;
     var a = cleanAddr(addr);
-    var out = [];
-    function add(x, approx) {
-      x = cleanAddr(x);
-      if (!x) return;
-      for (var i = 0; i < out.length; i++) if (out[i].q === x) return;
-      out.push({ q: x, approx: !!approx });
-    }
-    add(a, false);
-    add(a.replace(/^대한민국\s*/, '').replace(/^제주특별자치도\s*/, '').replace(/^제주도\s*/, ''), false);
-    var toks = a.split(' ');
-    var region = [];
-    for (var t = 0; t < toks.length; t++) {
-      if (/(읍|면|리|동)$/.test(toks[t]) && !/^\d/.test(toks[t])) region.push(toks[t]);
-    }
-    if (region.length) add('제주 ' + region.slice(0, 2).join(' '), true);
-    return out;
+    writeGeoCache(a, { lat: lat, lon: lon, approx: false, kind: '', manual: true });
+    delete state.geoErrors[a];
+    delete state.geoInflight[a];
   }
 
-  function photonQuery(addr) {
-    var a = cleanAddr(addr).replace(/^대한민국\s*/, '').replace(/^제주특별자치도\s*/, '').replace(/^제주도\s*/, '');
-    var toks = a.split(' ');
-    for (var i = 0; i < toks.length; i++) {
-      if (/(로|길)$/.test(toks[i])) {
-        var road = toks[i];
-        if (i + 1 < toks.length && /^\d+(-\d+)?$/.test(toks[i + 1])) road += ' ' + toks[i + 1];
-        return road + ' 제주';
+  function getKakaoKey() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        var k = localStorage.getItem(KAKAO_KEY_STORE);
+        if (k && k.trim()) return k.trim();
       }
-    }
-    return a + ' 제주';
+    } catch (e) {}
+    return KAKAO_JS_KEY;
+  }
+  function kakaoReady() {
+    try {
+      return !!(window && window.kakao && window.kakao.maps && window.kakao.maps.services && typeof window.kakao.maps.services.Geocoder === 'function');
+    } catch (e) { return false; }
+  }
+  function loadKakao(cb) {
+    if (kakaoReady()) { cb(true); return; }
+    var key = getKakaoKey();
+    if (!key) { cb(false); return; }
+    try {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?libraries=services&appkey=' + encodeURIComponent(key);
+      s.onload = function () { cb(kakaoReady()); };
+      s.onerror = function () { cb(false); };
+      (document.head || document.body).appendChild(s);
+    } catch (e) { cb(false); }
+  }
+  function kakaoGeocode(queries, info, cb) {
+    if (!getKakaoKey()) { cb(null); return; }
+    loadKakao(function (ok) {
+      if (!ok) { cb(null); return; }
+      var geocoder = null;
+      try { geocoder = new window.kakao.maps.services.Geocoder(); } catch (e) { cb(null); return; }
+      var qi = 0;
+      function tryNext() {
+        if (qi >= queries.length) { cb(null); return; }
+        var q = queries[qi++];
+        try {
+          geocoder.addressSearch(q, function (result, status) {
+            var st = window.kakao && window.kakao.maps && window.kakao.maps.services && window.kakao.maps.services.Status;
+            var OK = st && st.OK !== undefined ? st.OK : 'OK';
+            if (status === OK && result && result.length) {
+              var r0 = result[0];
+              var lat = Number(r0.y), lon = Number(r0.x);
+              if (isFinite(lat) && isFinite(lon) && (!info.jejuOnly || inJejuRegion(lat, lon))) {
+                cb({ lat: lat, lon: lon, approx: false, kind: '' });
+                return;
+              }
+            }
+            tryNext();
+          });
+        } catch (e) { tryNext(); }
+      }
+      tryNext();
+    });
   }
 
   // Nominatim openstreetmap.org는 캐시 응답에 CORS 헤더가 빠질 때가 있어 JSONP로 받는다
@@ -1263,64 +1485,134 @@
   }
 
   function geocodeAddr(addr, cb) {
-    var variants = addrVariants(addr);
-    var vi = 0;
-    var netErr = false;
+    var info = addrInfo(addr);
+    var queries = geoQueries(addr);
     var settled = false;
     function finish(res, err) {
       if (settled) return;
       settled = true;
       cb(res, err || null);
     }
-    function tryPhoton() {
-      fetchPhoton(photonQuery(addr), function (data, err) {
-        if (err) netErr = true;
-        var feats = data && data.features ? data.features : null;
-        if (feats && feats.length) {
-          var c = feats[0] && feats[0].geometry ? feats[0].geometry.coordinates : null;
-          if (c && c.length >= 2) {
-            var lat = Number(c[1]), lon = Number(c[0]);
-            if (isFinite(lat) && isFinite(lon)) { finish({ lat: lat, lon: lon }); return; }
-          }
+    function keyless() {
+      var netErr = false;
+      function tryPhoton() {
+        var pqs = [];
+        for (var i = 0; i < queries.length; i++) {
+          var pq = /제주/.test(queries[i]) ? queries[i] : queries[i] + ' 제주';
+          if (pqs.indexOf(pq) === -1) pqs.push(pq);
         }
-        if (netErr) finish(null, new Error('network'));
-        else finish({ fail: true });
-      });
-    }
-    function tryNext() {
-      if (vi >= variants.length) { tryPhoton(); return; }
-      var entry = variants[vi++];
-      geoEnqueue(function (next) {
-        jsonpGet(NOM_URL + encodeURIComponent(entry.q), function (rows, err) {
-          next();
-          if (err) netErr = true;
-          if (rows && rows.length) {
-            var r = rows[0];
-            var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
-            if (isFinite(lat) && isFinite(lon)) {
-              finish(entry.approx ? { lat: lat, lon: lon, approx: true } : { lat: lat, lon: lon });
-              return;
-            }
+        var pi = 0;
+        function photonNext() {
+          if (pi >= pqs.length) {
+            if (netErr) finish(null, new Error('network'));
+            else finish({ fail: true });
+            return;
           }
-          tryNext();
-        });
+          fetchPhoton(pqs[pi++], function (data, err) {
+            if (err) netErr = true;
+            var feats = data && data.features ? data.features : null;
+            if (feats && feats.length) {
+              for (var k = 0; k < feats.length; k++) {
+                var fm = checkPhotonFeature(feats[k], info);
+                if (fm) {
+                  finish(fm.exact ? { lat: fm.lat, lon: fm.lon, approx: false }
+                                  : { lat: fm.lat, lon: fm.lon, approx: true, kind: fm.kind || 'area' });
+                  return;
+                }
+              }
+            }
+            photonNext();
+          });
+        }
+        photonNext();
+      }
+      // 한 주소의 Nominatim 후보 질의들은 한 작업으로 묶어 GEO_GAP 간격으로 순서대로 보낸다
+      geoEnqueue(function (next) {
+        var qi = 0;
+        function step() {
+          if (qi >= queries.length) { next(); tryPhoton(); return; }
+          var q = queries[qi++];
+          jsonpGet(NOM_URL + encodeURIComponent(q), function (rows, err) {
+            if (err) netErr = true;
+            if (rows && rows.length) {
+              for (var i = 0; i < rows.length; i++) {
+                var rm = checkNominatimRow(rows[i], info);
+                if (rm) {
+                  next();
+                  finish(rm.exact ? { lat: rm.lat, lon: rm.lon, approx: false }
+                                  : { lat: rm.lat, lon: rm.lon, approx: true, kind: rm.kind || 'area' });
+                  return;
+                }
+              }
+            }
+            if (qi < queries.length) setTimeout(step, GEO_GAP);
+            else { next(); tryPhoton(); }
+          });
+        }
+        step();
       });
     }
-    tryNext();
+    kakaoGeocode(queries, info, function (res) {
+      if (res) finish(res);
+      else keyless();
+    });
   }
 
   function startGeo(addr) {
-    geocodeAddr(addr, function (res, err) {
-      delete state.geoInflight[addr];
+    var a = cleanAddr(addr);
+    geocodeAddr(a, function (res, err) {
+      delete state.geoInflight[a];
       if (res && typeof res.lat === 'number' && typeof res.lon === 'number' && isFinite(res.lat) && isFinite(res.lon)) {
-        writeGeoCache(addr, res.approx ? { lat: res.lat, lon: res.lon, approx: true } : { lat: res.lat, lon: res.lon });
+        writeGeoCache(a, { lat: res.lat, lon: res.lon, approx: !!res.approx, kind: res.kind || '', manual: false });
       } else if (res && res.fail) {
-        writeGeoCache(addr, { fail: true });
+        writeGeoCache(a, { fail: true });
       } else {
-        state.geoErrors[addr] = true;
+        state.geoErrors[a] = true;
       }
       if (state.view === 'map') render();
     });
+  }
+
+  /* ---------- manual pin placement (위치 찍기 / 현재 위치) ---------- */
+  function startPick(addr, name) {
+    state.pickAddr = cleanAddr(addr);
+    state.pickName = name || '고객';
+    render();
+  }
+  function cancelPick() {
+    state.pickAddr = '';
+    state.pickName = '';
+    render();
+  }
+  function applyPick(latlng) {
+    if (!state.pickAddr || !latlng) return;
+    var addr = state.pickAddr, nm = state.pickName;
+    state.pickAddr = '';
+    state.pickName = '';
+    setManualGeo(addr, Number(latlng.lat), Number(latlng.lng));
+    render();
+    setStatus((nm || '고객') + '님 위치를 지정했습니다.');
+  }
+  function useCurrentLocation(addr, name) {
+    var geo = null;
+    try { geo = (typeof navigator !== 'undefined' && navigator) ? navigator.geolocation : null; } catch (e) { geo = null; }
+    if (!geo || typeof geo.getCurrentPosition !== 'function') {
+      setStatus('현재 위치를 가져올 수 없어요. 지도를 직접 눌러 위치를 지정해 주세요.');
+      return;
+    }
+    setStatus('현재 위치를 확인하는 중…');
+    try {
+      geo.getCurrentPosition(function (pos) {
+        if (!pos || !pos.coords) { setStatus('현재 위치를 가져오지 못했어요.'); return; }
+        setManualGeo(addr, Number(pos.coords.latitude), Number(pos.coords.longitude));
+        render();
+        setStatus((name || '고객') + '님 위치를 현재 위치로 지정했습니다.');
+      }, function () {
+        setStatus('현재 위치를 가져오지 못했어요. 위치 권한을 허용하거나 지도를 직접 눌러 주세요.');
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    } catch (e) {
+      setStatus('현재 위치를 가져오지 못했어요. 지도를 직접 눌러 위치를 지정해 주세요.');
+    }
   }
 
   /* ---------- map ---------- */
@@ -1345,6 +1637,14 @@
       }).addTo(map);
       state.map = map;
       state.mapGroup = L.layerGroup().addTo(map);
+      if (typeof map.on === 'function') {
+        map.on('click', function (ev) {
+          if (!state.pickAddr) return;
+          var t = ev && ev.originalEvent ? ev.originalEvent.target : null;
+          if (t && t.closest && t.closest('.leaflet-popup')) return;
+          if (ev && ev.latlng) applyPick(ev.latlng);
+        });
+      }
       setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 0);
       return map;
     } catch (e) { state.map = null; state.mapGroup = null; return null; }
@@ -1359,7 +1659,7 @@
     });
   }
 
-  function buildPopupHtml(v, num, approx) {
+  function buildPopupHtml(v, num, approx, kind, manual) {
     var isY = v.contract === 'Y';
     var isDone = !!v.done;
     var who = v.name || '고객';
@@ -1371,7 +1671,8 @@
     html += '<p class="mpop-when">' + esc(fmtWhen(v)) + '</p>';
     if (v.product) html += '<p class="mpop-line"><b>' + esc(v.product) + '</b></p>';
     if (v.address) html += '<p class="mpop-line">' + esc(v.address) + '</p>';
-    if (approx) html += '<p class="mpop-approx">* 동·리 위치 기준 대략적인 자리예요</p>';
+    if (manual) html += '<p class="mpop-approx">직접 지정한 위치예요</p>';
+    else if (approx) html += '<p class="mpop-approx">* ' + (kind === 'road' ? '도로 위치 기준 대략적인 자리예요' : '동·리 위치 기준 대략적인 자리예요') + '</p>';
     if (v.memo) html += '<p class="mpop-line mpop-memo">' + esc(v.memo) + '</p>';
     html += '<p class="mpop-status">' + (isY ? '계약 Y' : '미계약 N') + ' · ' + (isDone ? '완료' : '진행 전') + '</p>';
     html += '<div class="mpop-acts">';
@@ -1381,8 +1682,22 @@
       var dirHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address);
       html += '<a class="mpop-btn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</a>';
     }
-    html += '</div></div>';
+    html += '</div>';
+    if (v.address) {
+      html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-pick" data-map-pick-addr="' + esc(v.address) + '" data-map-pick-name="' + esc(who) + '" aria-label="' + esc(who + ' 위치 보정') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>위치 보정</button></div>';
+    }
+    html += '</div>';
     return html;
+  }
+
+  function buildMissingRow(v, addr) {
+    var li = document.createElement('li');
+    li.className = 'mapmiss-row';
+    var nm = v.name || '고객';
+    li.innerHTML = '<span class="mapmiss-info"><span class="mapmiss-name">' + esc(v.name || '이름 없음') + '</span><span class="mapmiss-addr">' + esc(addr) + '</span></span>' +
+      '<button type="button" class="mapmiss-btn" data-pick-addr="' + esc(addr) + '" data-pick-name="' + esc(nm) + '" aria-label="' + esc(nm + ' 위치를 지도에서 찍기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>찍기</button>' +
+      '<button type="button" class="mapmiss-btn ghost" data-pick-now="1" data-pick-addr="' + esc(addr) + '" data-pick-name="' + esc(nm) + '" aria-label="' + esc(nm + ' 위치를 현재 위치로 지정') + '">현재 위치</button>';
+    return li;
   }
 
   function renderMapPanel(filtered, scopedCount) {
@@ -1397,22 +1712,25 @@
       $('mapLoading').hidden = true;
       $('mapNote').hidden = false;
       $('mapNote').textContent = '지도를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.';
+      $('mapPickBar').hidden = true;
+      $('mapMissing').hidden = true;
       return;
     }
 
     var entries = [];
+    var missing = [];
     var noAddr = 0, unresolved = 0, pending = 0;
     for (var i = 0; i < filtered.length; i++) {
       var v = filtered[i];
       var addr = cleanAddr(v.address);
       if (!addr) { noAddr++; continue; }
       var c = readGeoCache(addr);
-      if (c && c.fail) { unresolved++; continue; }
+      if (c && c.fail) { unresolved++; missing.push({ v: v, addr: addr }); continue; }
       if (c && typeof c.lat === 'number') {
-        entries.push({ v: v, lat: c.lat, lon: c.lon, approx: !!c.approx });
+        entries.push({ v: v, lat: c.lat, lon: c.lon, approx: !!c.approx, kind: c.kind || '', manual: !!c.manual });
         continue;
       }
-      if (state.geoErrors[addr]) { unresolved++; continue; }
+      if (state.geoErrors[addr]) { unresolved++; missing.push({ v: v, addr: addr }); continue; }
       pending++;
       if (!state.geoInflight[addr]) {
         state.geoInflight[addr] = true;
@@ -1437,6 +1755,17 @@
     }
     $('mapLoading').hidden = !(entries.length === 0 && pending > 0);
 
+    var picking = !!state.pickAddr;
+    $('mapPickBar').hidden = !picking;
+    $('mapPickMsg').textContent = picking ? '지도를 눌러 ' + (state.pickName || '고객') + '님 위치를 지정하세요' : '';
+    if (picking) $('map').classList.add('picking'); else $('map').classList.remove('picking');
+    var ml = $('mapMissingList');
+    if (ml) {
+      ml.textContent = '';
+      for (var mi = 0; mi < missing.length; mi++) ml.appendChild(buildMissingRow(missing[mi].v, missing[mi].addr));
+    }
+    $('mapMissing').hidden = missing.length === 0;
+
     var map = ensureMap();
     if (!map || !state.mapGroup) return;
     state.mapGroup.clearLayers();
@@ -1451,7 +1780,7 @@
         title: num + '. ' + (e.v.name || '고객') + ' · ' + e.v.type,
         keyboard: true
       });
-      mk.bindPopup(buildPopupHtml(e.v, num, e.approx), { maxWidth: 280, minWidth: 210, autoPan: true });
+      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
     }
     if (state.showRoute && latlngs.length >= 2) {
@@ -1480,6 +1809,9 @@
       $('emptyAll').hidden = true;
       $('emptyFilter').hidden = true;
       if (state.map) setTimeout(function () { try { state.map.invalidateSize(); } catch (e) {} }, 0);
+    } else {
+      $('mapPickBar').hidden = true;
+      if ($('map')) $('map').classList.remove('picking');
     }
   }
 
@@ -1771,17 +2103,26 @@
     }
   }
 
+  var renderBusy = false;
+  var renderAgain = false;
   function render() {
-    state.visits = readAll();
-    var scoped = scopeVisits(state.visits);
-    renderSummary(scoped);
-    renderDateBar();
-    renderFilters(state.visits.length);
-    renderHeadLabels();
-    var filtered = filterVisits(scoped);
-    renderList(filtered, scoped.length);
-    renderMapPanel(filtered, scoped.length);
-    applyView();
+    if (renderBusy) { renderAgain = true; return; }
+    renderBusy = true;
+    try {
+      state.visits = readAll();
+      var scoped = scopeVisits(state.visits);
+      renderSummary(scoped);
+      renderDateBar();
+      renderFilters(state.visits.length);
+      renderHeadLabels();
+      var filtered = filterVisits(scoped);
+      renderList(filtered, scoped.length);
+      renderMapPanel(filtered, scoped.length);
+      applyView();
+    } finally {
+      renderBusy = false;
+      if (renderAgain) { renderAgain = false; render(); }
+    }
   }
 
   function setStatus(msg) {
@@ -2171,11 +2512,29 @@
       if (state.view === next) return;
       state.view = next;
       if (next === 'map') state.geoErrors = {};
+      else { state.pickAddr = ''; state.pickName = ''; }
       render();
     });
     $('routeToggle').addEventListener('click', function () {
       state.showRoute = !state.showRoute;
       render();
+    });
+    $('mapPickCancel').addEventListener('click', cancelPick);
+    $('mapMissingList').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      var addr = b.getAttribute('data-pick-addr');
+      var nm = b.getAttribute('data-pick-name');
+      if (b.getAttribute('data-pick-now') === '1') useCurrentLocation(addr, nm);
+      else startPick(addr, nm);
+    });
+    // 핀 팝업 안의 '위치 보정' 버튼 (Leaflet 팝업은 #map 안에 그려진다)
+    $('map').addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var b = e.target.closest('[data-map-pick-addr]');
+      if (!b) return;
+      if (e.stopPropagation) e.stopPropagation();
+      startPick(b.getAttribute('data-map-pick-addr'), b.getAttribute('data-map-pick-name'));
     });
 
     $('q').addEventListener('input', function () {
