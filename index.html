@@ -36,6 +36,7 @@
     --t-moveremove: #ea580c;
     --t-relocate: #db2777;
     --t-service: #16a34a;
+    --t-hold: #d97706;
     --line: #e2e8f0;
     --shadow: 0 8px 28px rgb(15 23 42 / .10);
   }
@@ -69,6 +70,7 @@
   .dot.moveremove { background: var(--t-moveremove); }
   .dot.relocate { background: var(--t-relocate); }
   .dot.service { background: var(--t-service); }
+  .dot.hold { background: var(--t-hold); }
 
   .wrap {
     max-width: 640px;
@@ -176,8 +178,16 @@
     font-weight: 600;
     color: #475569;
   }
-  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 11px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 11px; }
   .tile { min-width: 0; background: rgb(255 255 255 / .74); border: 1px solid #dbeafe; border-radius: 12px; padding: 8px 7px 7px; }
+  .tile[role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease-out, background 140ms ease-out, border-color 140ms ease-out;
+  }
+  .tile[role="button"]:active { transform: scale(.97); }
+  .tile[role="button"]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .tile[aria-pressed="true"] { background: #fef3c7; border-color: #fcd34d; }
   .tile .tl {
     display: flex; align-items: center; gap: 3px;
     font-size: 10.5px; line-height: 1.3; color: #475569;
@@ -760,7 +770,7 @@
     .hero { padding: 22px 24px 20px; border-radius: 24px; }
     .hero-cap { font-size: 14px; }
     .hero-big { font-size: 42px; }
-    .tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+    .tiles { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
     .tile { padding: 8px 6px 7px; }
     .tile .tl { font-size: 12px; gap: 3px; }
     .tile .tv { font-size: 18px; }
@@ -830,33 +840,37 @@
     <p class="hero-cap" id="heroCap">전체 방문 일정</p>
     <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
     <div class="tiles">
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="재렌탈" aria-pressed="false" aria-label="재렌탈 0건, 누르면 재렌탈 일정만 보기">
         <div class="tl"><i class="dot rerental"></i>재렌탈</div>
         <b class="tv" id="sumRerental">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="신규" aria-pressed="false" aria-label="신규 0건, 누르면 신규 일정만 보기">
         <div class="tl"><i class="dot new"></i>신규</div>
         <b class="tv" id="sumNew">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="철거" aria-pressed="false" aria-label="철거 0건, 누르면 철거 일정만 보기">
         <div class="tl"><i class="dot remove"></i>철거</div>
         <b class="tv" id="sumRemove">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="이전설치" aria-pressed="false" aria-label="이전설치 0건, 누르면 이전설치 일정만 보기">
         <div class="tl"><i class="dot moveinstall"></i>이전설치</div>
         <b class="tv" id="sumMoveInstall">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="이전철거" aria-pressed="false" aria-label="이전철거 0건, 누르면 이전철거 일정만 보기">
         <div class="tl"><i class="dot moveremove"></i>이전철거</div>
         <b class="tv" id="sumMoveRemove">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="위치변경" aria-pressed="false" aria-label="위치변경 0건, 누르면 위치변경 일정만 보기">
         <div class="tl"><i class="dot relocate"></i>위치변경</div>
         <b class="tv" id="sumRelocate">0</b>
       </div>
-      <div class="tile">
+      <div class="tile" role="button" tabindex="0" data-filter="서비스" aria-pressed="false" aria-label="서비스 0건, 누르면 서비스 일정만 보기">
         <div class="tl"><i class="dot service"></i>서비스</div>
         <b class="tv" id="sumService">0</b>
+      </div>
+      <div class="tile" role="button" tabindex="0" id="tileHold" data-filter="보류" aria-pressed="false" aria-label="보류 0건, 누르면 보류 일정만 보기">
+        <div class="tl"><i class="dot hold"></i>보류</div>
+        <b class="tv" id="sumHold">0</b>
       </div>
       <div class="tile">
         <div class="tl"><i class="dot y"></i>완료</div>
@@ -882,6 +896,7 @@
         <button type="button" class="chip" data-type="이전철거" aria-pressed="false">이전철거</button>
         <button type="button" class="chip" data-type="위치변경" aria-pressed="false">위치변경</button>
         <button type="button" class="chip" data-type="서비스" aria-pressed="false">서비스</button>
+        <button type="button" class="chip" data-type="보류" aria-pressed="false">보류</button>
       </div>
     </div>
     <div class="frow">
@@ -2849,22 +2864,35 @@
   function renderSummary(visits) {
     var counts = {};
     var nDone = 0;
+    var nHold = 0;
     for (var i = 0; i < TYPES.length; i++) counts[TYPES[i]] = 0;
     for (var j = 0; j < visits.length; j++) {
       var v = visits[j];
       if (Object.prototype.hasOwnProperty.call(counts, v.type)) counts[v.type]++;
       if (v.done === true) nDone++;
+      if (v.hold === true) nHold++;
     }
     $('sumTotal').textContent = String(visits.length);
     for (var k = 0; k < TYPES.length; k++) {
       var el = $(TYPE_SUM_ID[TYPES[k]]);
       if (el) el.textContent = String(counts[TYPES[k]]);
     }
+    $('sumHold').textContent = String(nHold);
     $('sumDone').textContent = String(nDone);
+    // 요약 타일을 누르면 같은 이름의 구분 필터로 바로 걸 수 있게 눌림 상태·라벨을 맞춘다
+    var tileEls = document.querySelectorAll('.tiles .tile[data-filter]');
+    for (var t = 0; t < tileEls.length; t++) {
+      var f = tileEls[t].getAttribute('data-filter');
+      var cnt = f === '보류' ? nHold : (counts[f] || 0);
+      tileEls[t].setAttribute('aria-pressed', state.filterType === f ? 'true' : 'false');
+      tileEls[t].setAttribute('aria-label', f + ' ' + cnt + '건, 누르면 ' + f + ' 일정만 보기');
+    }
   }
 
   function matchesFilters(v, tokens) {
-    if (state.filterType !== 'all' && v.type !== state.filterType) return false;
+    if (state.filterType === '보류') {
+      if (v.hold !== true) return false; // 구분 '보류' 필터: 원래 구분(신규/철거 등)은 유지한 채 보류 일정만 모은다
+    } else if (state.filterType !== 'all' && v.type !== state.filterType) return false;
     if (state.filterContract !== 'all' && v.contract !== state.filterContract) return false;
     if (tokens.length) {
       var hay = [v.name, v.product, v.address, v.memo, v.phone, digitsOf(v.phone)].join(' ').toLowerCase();
@@ -3615,6 +3643,23 @@
       state.filterContract = b.getAttribute('data-contract') || 'all';
       render();
     });
+
+    // 상단 요약 타일을 누르면 같은 구분 필터(보류 포함)로 바로 걸린다
+    var tilesWrap = document.querySelector('.tiles');
+    if (tilesWrap) {
+      var onTileActivate = function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('.tile[data-filter]') : null;
+        if (!t) return;
+        var f = t.getAttribute('data-filter') || 'all';
+        if (state.filterType !== f) { state.filterType = f; render(); }
+      };
+      tilesWrap.addEventListener('click', onTileActivate);
+      tilesWrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        e.preventDefault();
+        onTileActivate(e);
+      });
+    }
 
     $('list').addEventListener('click', function (e) {
       var t = e.target;
