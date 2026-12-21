@@ -562,7 +562,7 @@
   .mapmiss-title { margin: 0 2px; font-size: 12.5px; font-weight: 700; color: var(--text); }
   .mapmiss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .mapmiss-row {
-    display: flex; align-items: center; gap: 6px; padding: 8px 9px 8px 11px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 9px 8px 11px;
     border-radius: 12px; background: var(--fill);
   }
   .mapmiss-info { flex: 1 1 auto; min-width: 0; }
@@ -1384,6 +1384,16 @@
     delete state.geoErrors[a];
     delete state.geoInflight[a];
   }
+  function clearGeoCache(addr) {
+    var a = cleanAddr(addr);
+    try { localStorage.removeItem(geoCacheKey(a)); } catch (e) {}
+    delete state.geoErrors[a];
+    delete state.geoInflight[a];
+  }
+  function retryGeo(addr) {
+    clearGeoCache(addr);
+    render();
+  }
 
   function getKakaoKey() {
     try {
@@ -1742,7 +1752,8 @@
     var nm = v.name || '고객';
     li.innerHTML = '<span class="mapmiss-info"><span class="mapmiss-name">' + esc(v.name || '이름 없음') + '</span><span class="mapmiss-addr">' + esc(addr) + '</span></span>' +
       '<button type="button" class="mapmiss-btn" data-pick-addr="' + esc(addr) + '" data-pick-name="' + esc(nm) + '" aria-label="' + esc(nm + ' 위치를 지도에서 찍기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>찍기</button>' +
-      '<button type="button" class="mapmiss-btn ghost" data-pick-now="1" data-pick-addr="' + esc(addr) + '" data-pick-name="' + esc(nm) + '" aria-label="' + esc(nm + ' 위치를 현재 위치로 지정') + '">현재 위치</button>';
+      '<button type="button" class="mapmiss-btn ghost" data-pick-now="1" data-pick-addr="' + esc(addr) + '" data-pick-name="' + esc(nm) + '" aria-label="' + esc(nm + ' 위치를 현재 위치로 지정') + '">현재 위치</button>' +
+      '<button type="button" class="mapmiss-btn ghost" data-geo-retry-addr="' + esc(addr) + '" aria-label="' + esc(nm + ' 주소로 위치 다시 찾기') + '">다시 찾기</button>';
     return li;
   }
 
@@ -2570,6 +2581,8 @@
     $('mapMissingList').addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('button') : null;
       if (!b) return;
+      var retryAddr = b.getAttribute('data-geo-retry-addr');
+      if (retryAddr) { retryGeo(retryAddr); return; }
       var addr = b.getAttribute('data-pick-addr');
       var nm = b.getAttribute('data-pick-name');
       if (b.getAttribute('data-pick-now') === '1') useCurrentLocation(addr, nm);
