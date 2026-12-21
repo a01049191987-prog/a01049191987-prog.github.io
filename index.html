@@ -756,6 +756,12 @@
     .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
     .actbtn .glyph { width: 16px; height: 16px; }
   }
+  /* 5-per-row hero tiles on 346–389px phones: tighter side padding so 4-char labels fit */
+  @media (max-width: 389px) {
+    .tile { padding-left: 2px; padding-right: 2px; }
+    .tile .tl { gap: 1px; }
+    .tile .tl .dot { width: 5px; height: 5px; }
+  }
 
   /* ---------- wider phones, tablets, desktop ---------- */
   @media (min-width: 390px) {
