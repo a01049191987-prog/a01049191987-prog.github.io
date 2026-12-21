@@ -211,38 +211,39 @@
   /* ---------- cards ---------- */
   .card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 12px; }
 
-  .filters { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+  .filters { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; }
   .searchbox {
-    display: flex; align-items: center; gap: 8px;
-    min-height: 48px; padding: 0 4px 0 12px;
-    border-radius: 12px; background: var(--fill); color: var(--quiet);
+    display: flex; align-items: center; gap: 6px;
+    min-height: 34px; padding: 0 2px 0 10px;
+    border-radius: 10px; background: var(--fill); color: var(--quiet);
   }
   .searchbox:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .searchbox .glyph { width: 16px; height: 16px; }
   .searchbox input {
-    flex: 1 1 auto; min-width: 0; height: 48px; padding: 0;
+    flex: 1 1 auto; min-width: 0; height: 34px; padding: 0;
     border: 0; outline: none; background: transparent;
-    color: var(--text); font: inherit; font-size: 15px;
+    color: var(--text); font: inherit; font-size: 13px;
     -webkit-appearance: none; appearance: none;
   }
   .searchbox input::placeholder { color: var(--faint); }
   .qclear {
-    flex: none; width: 44px; height: 44px;
+    flex: none; width: 32px; height: 32px;
     display: inline-flex; align-items: center; justify-content: center;
     border: 0; border-radius: 999px; background: transparent; color: var(--quiet);
     cursor: pointer; transition: transform 120ms ease-out;
     -webkit-tap-highlight-color: transparent;
   }
-  .qclear .glyph { width: 18px; height: 18px; }
+  .qclear .glyph { width: 14px; height: 14px; }
   .qclear:active { transform: scale(.97); }
   .qclear:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
-  .frow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .frow { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .frow-wrap { align-items: flex-start; }
-  .frow-wrap .flabel { padding-top: 13px; }
-  .flabel { flex: none; width: 34px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1 1 auto; }
-  #typeChips { gap: 5px; }
-  #typeChips .chip { padding: 0 8px; font-size: 13px; }
+  .frow-wrap .flabel { padding-top: 7px; }
+  .flabel { flex: none; width: 30px; font-size: 11.5px; font-weight: 600; line-height: 1.2; color: var(--quiet); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; flex: 1 1 auto; }
+  #typeChips { gap: 4px; }
+  #typeChips .chip { padding: 3px 8px; font-size: 12px; }
 
   .chip {
     display: inline-flex; align-items: center; justify-content: center;
@@ -257,6 +258,8 @@
   .chip:active { transform: scale(.97); }
   .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); font-weight: 700; }
   .chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* slim search/type/contract filter chips (date + modal chips keep their larger tap size) */
+  .filters .chip { min-height: 28px; padding: 3px 9px; font-size: 12px; line-height: 1.15; }
 
   /* ---------- list ---------- */
   .listhead {
@@ -754,8 +757,8 @@
     .tile .tl { font-size: 9.5px; gap: 1px; }
     .tile .tl .dot { width: 4.5px; height: 4.5px; }
     .tile .tv { font-size: 12px; }
-    .filters .chip { padding: 0 10px; }
-    #typeChips .chip { padding: 0 7px; font-size: 12.5px; }
+    .filters .chip { padding: 3px 6px; font-size: 11.5px; }
+    #typeChips .chip { padding: 3px 6px; font-size: 11.5px; }
     .fchips.fchips-types .chip { padding: 0 2px; font-size: 12px; }
     .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
     .actbtn .glyph { width: 16px; height: 16px; }
@@ -763,6 +766,7 @@
   /* ---------- wider phones, tablets, desktop ---------- */
   @media (min-width: 390px) {
     .card { padding: 16px 16px 14px; }
+    .card.filters { padding: 8px 10px; }
     .card.datebar { padding: 12px; }
     .visit { padding: 13px 16px 14px; }
   }
@@ -791,7 +795,7 @@
     .tile .tv { margin-top: 1px; font-size: 16px; line-height: 1.05; }
     .card, .visit, .empty { border-radius: 24px; }
     .card.datebar { padding: 14px 16px; }
-    .filters { padding: 16px; }
+    .card.filters { padding: 8px 10px; }
     .visit { padding: 14px 18px 14px; }
     .vname { font-size: 18px; }
     .dcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
