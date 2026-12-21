@@ -1751,6 +1751,7 @@
     if (entries.length === 0 && pending === 0) {
       if (scopedCount === 0) $('mapEmpty').textContent = '표시할 방문 일정이 없어요.';
       else if (filtered.length === 0) $('mapEmpty').textContent = '조건에 맞는 방문 일정이 없어요.';
+      else if (unresolved > 0) $('mapEmpty').textContent = '주소는 있지만 위치를 찾지 못했어요. 아래에서 직접 위치를 찍어 주세요.';
       else $('mapEmpty').textContent = '지도에 표시할 주소가 없어요. 일정에 주소를 넣으면 여기에 핀으로 표시됩니다.';
     }
     $('mapLoading').hidden = !(entries.length === 0 && pending > 0);
