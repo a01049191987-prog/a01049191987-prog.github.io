@@ -604,6 +604,7 @@
   .maptitle { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
   .maphint { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
   .mappanel.collapsed { gap: 0; padding-bottom: 10px; }
+  .mappanel.collapsed .mapdatepick,
   .mappanel.collapsed .mapdatebar,
   .mappanel.collapsed .maphint,
   .mappanel.collapsed #routeToggle,
@@ -612,14 +613,25 @@
   .mappanel.collapsed .mapnote,
   .mappanel.collapsed .mappick,
   .mappanel.collapsed .mapmiss { display: none; }
-  /* 지도 날짜 칩: 한 줄 가로 스크롤, 필터 칩과 같은 28px 높이 */
-  .mapdatebar {
-    display: flex; gap: 6px; min-width: 0; max-width: 100%;
-    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    padding: 1px 0 2px;
+  /* 지도 날짜 바: [ 달력 칸 ] [ 날짜 미정 ] [ 전체 ] 한 줄 (높이 36px) — 오늘·내일·모레 칩 없음 */
+  .mapdatepick { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+  .mdpick {
+    flex: 1 1 auto;
+    display: flex; align-items: center; justify-content: center;
+    min-width: 0; min-height: 36px; padding: 0 10px;
+    border-radius: 12px; background: var(--fill);
   }
-  .mapdatebar::-webkit-scrollbar { display: none; }
-  .mapdatebar .chip { flex: none; min-height: 28px; padding: 3px 7px; font-size: 12px; line-height: 1.15; }
+  .mdpick:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .mdpick input[type="date"] {
+    width: 100%; min-width: 0; height: 36px; padding: 0; border: 0; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+    text-align: center; -webkit-appearance: none; appearance: none;
+    font-variant-numeric: tabular-nums; cursor: pointer;
+  }
+  .mdpick input[type="date"]::-webkit-date-and-time-value { text-align: center; }
+  .mdpick input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+  .mapdatebar { display: flex; flex: none; align-items: center; gap: 6px; min-width: 0; }
+  .mapdatebar .chip { flex: none; min-height: 36px; padding: 0 10px; font-size: 12.5px; line-height: 1.15; white-space: nowrap; }
   .mdchip .cnt { margin-left: 3px; font-size: 11px; font-weight: 700; opacity: .62; }
   .mdchip[aria-pressed="true"] .cnt { opacity: .85; }
   .maptog {
@@ -961,7 +973,10 @@
   </section>
 
   <section class="card mappanel" id="mapPanel" aria-label="방문 지도">
-    <div class="mapdatebar" id="mapDateChips" role="group" aria-label="지도 날짜 선택"></div>
+    <div class="mapdatepick" id="mapDatePick">
+      <div class="mdpick"><input type="date" id="mapDatePicker" aria-label="지도 날짜 선택"></div>
+      <div class="mapdatebar" id="mapDateChips" role="group" aria-label="지도 날짜 선택"></div>
+    </div>
     <div class="maphead">
       <div class="maphead-main">
         <h3 class="maptitle" id="mapTitle">방문 지도</h3>
@@ -1015,7 +1030,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 날짜 칩(오늘·내일·모레·일정이 있는 날·날짜 미정·전체)을 누르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -1282,19 +1297,6 @@
   }
   function dayScopeLabel() {
     return dayScopeLabelOf(state.selectedDate);
-  }
-  // 지도 날짜 칩용 짧은 표기: 12/26(토), 해가 다르면 2027/1/5(화)
-  function mapDateShort(ymd) {
-    var d = parseYMD(ymd);
-    if (!d) return '';
-    var now = new Date();
-    var wd = '일월화수목금토'.charAt(d.getDay());
-    if (d.getFullYear() !== now.getFullYear()) return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + '(' + wd + ')';
-    return (d.getMonth() + 1) + '/' + d.getDate() + '(' + wd + ')';
-  }
-  function mapDateMd(ymd) {
-    var d = parseYMD(ymd);
-    return d ? (d.getMonth() + 1) + '/' + d.getDate() : '';
   }
   function fullAddress(v) {
     var a = str(v && v.address).trim();
@@ -3150,43 +3152,34 @@
     if (state.mapDate && state.mapDate !== 'all') return '선택한 날짜에 표시할 일정이 없어요.';
     return '표시할 방문 일정이 없어요.';
   }
+  // 지도 달력 입력칸에 보일 날짜: 실제 날짜면 YYYY-MM-DD, 전체·날짜 미정이면 빈칸
+  function mapDatePickerValue() {
+    if (state.mapDate && state.mapDate !== 'all' && state.mapDate !== 'undated' && parseYMD(state.mapDate)) return state.mapDate;
+    return '';
+  }
+  function syncMapDatePicker() {
+    var el = $('mapDatePicker');
+    if (!el) return;
+    var v = mapDatePickerValue();
+    if (el.value !== v) { try { el.value = v; } catch (e) {} }
+  }
+  // 지도 날짜 칩은 '날짜 미정'(있을 때만)과 '전체' 둘만 둔다. 날짜는 위 달력 칸으로 직접 고른다.
   function renderMapDateBar() {
     var wrap = $('mapDateChips');
     if (!wrap) return;
-    var today = todayYMD(), d1 = addDaysYMD(1), d2 = addDaysYMD(2);
     // 날짜 수는 구분·계약·검색 필터만 적용한 일정에서 센다 (보류는 지도에 안 보이므로 제외)
     var pool = filterVisits(state.visits);
-    var counts = {}, undated = 0, total = 0;
+    var undated = 0, total = 0;
     for (var i = 0; i < pool.length; i++) {
       var v = pool[i];
       if (v.hold === true) continue;
       total++;
-      if (!v.date) { undated++; continue; }
-      counts[v.date] = (counts[v.date] || 0) + 1;
+      if (!v.date) undated++;
     }
-    var items = [
-      { key: today, label: '오늘 (' + mapDateMd(today) + ')', n: counts[today] || 0 },
-      { key: d1, label: '내일 (' + mapDateMd(d1) + ')', n: counts[d1] || 0 },
-      { key: d2, label: '모레 (' + mapDateMd(d2) + ')', n: counts[d2] || 0 }
-    ];
-    var others = [];
-    for (var dk in counts) {
-      if (!Object.prototype.hasOwnProperty.call(counts, dk)) continue;
-      if (dk === today || dk === d1 || dk === d2) continue;
-      others.push(dk);
-    }
-    // 고른 날짜의 일정이 없어졌어도 칩을 남겨 지금 어느 날짜를 보고 있는지 보이게 한다
-    if (state.mapDate && state.mapDate !== 'all' && state.mapDate !== 'undated' && parseYMD(state.mapDate) &&
-        state.mapDate !== today && state.mapDate !== d1 && state.mapDate !== d2 && others.indexOf(state.mapDate) === -1) {
-      others.push(state.mapDate);
-    }
-    others.sort();
-    for (var j = 0; j < others.length; j++) items.push({ key: others[j], label: mapDateShort(others[j]), n: counts[others[j]] || 0 });
+    var items = [];
     if (undated > 0 || state.mapDate === 'undated') items.push({ key: 'undated', label: '날짜 미정', n: undated });
     items.push({ key: 'all', label: '전체', n: total });
 
-    var keepScroll = 0;
-    try { keepScroll = wrap.scrollLeft || 0; } catch (e) { keepScroll = 0; }
     wrap.textContent = '';
     for (var k = 0; k < items.length; k++) {
       var it = items[k];
@@ -3203,7 +3196,7 @@
       b.appendChild(c);
       wrap.appendChild(b);
     }
-    try { wrap.scrollLeft = keepScroll; } catch (e) {}
+    syncMapDatePicker();
   }
 
   function renderDateBar() {
@@ -3809,6 +3802,11 @@
       if (!b) return;
       var key = b.getAttribute('data-map-date') || '';
       if (key) selectMapDate(key);
+    });
+    $('mapDatePicker').addEventListener('change', function () {
+      var v = this.value;
+      selectMapDate((v && parseYMD(v)) ? v : 'all');
+      syncMapDatePicker();
     });
 
     $('addBtn').addEventListener('click', function () { openSheet(null); });
