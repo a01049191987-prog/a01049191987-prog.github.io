@@ -527,8 +527,24 @@
   .fchips.fchips-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .fchips.fchips-types .chip { width: 100%; min-width: 0; padding: 0 4px; font-size: 13px; }
 
-  .dtrow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+  .dtrow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px; }
   .dtbox { min-width: 0; padding: 0 10px; }
+  .dtbox.is-disabled { opacity: .5; }
+  .dtbox.is-disabled input { cursor: not-allowed; color: var(--faint); -webkit-text-fill-color: var(--faint); }
+  .undeftile {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 48px; padding: 0 10px; margin: 0;
+    border-radius: 12px; background: var(--fill); color: var(--text);
+    font-size: 13.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .undeftile input[type="checkbox"] {
+    flex: none; width: 18px; height: 18px; margin: 0;
+    accent-color: var(--key); cursor: pointer;
+  }
+  .undeftile.is-on { background: var(--key); color: var(--on-key); }
+  .undeftile.is-on input[type="checkbox"] { accent-color: #FFFFFF; }
+  .undeftile:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
   .fhint { margin: 6px 2px 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
   .addrsug {
     list-style: none; margin: 6px 0 0; padding: 4px;
@@ -760,6 +776,9 @@
     .filters .chip { padding: 3px 6px; font-size: 11.5px; }
     #typeChips .chip { padding: 3px 6px; font-size: 11.5px; }
     .fchips.fchips-types .chip { padding: 0 2px; font-size: 12px; }
+    .dtrow { gap: 6px; }
+    .dtbox { padding: 0 8px; }
+    .undeftile { padding: 0 7px; font-size: 12.5px; }
     .actbtn { padding: 0 4px; gap: 3px; font-size: 12.5px; }
     .actbtn .glyph { width: 16px; height: 16px; }
   }
@@ -984,7 +1003,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -992,7 +1011,7 @@
     <div class="shead">
       <div class="stitle">
         <h2 id="sheetTitle">일정 추가</h2>
-        <p class="shint" id="sheetHint">고객명과 시간은 꼭 넣어 주세요</p>
+        <p class="shint" id="sheetHint">고객명과 시간(또는 미정)을 꼭 넣어 주세요</p>
       </div>
       <button type="button" class="xbtn" id="closeBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
     </div>
@@ -1053,12 +1072,17 @@
         <p class="fhint">주소를 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 지도 위치까지 정확히 잡힙니다. 직접 입력해도 되고, 주소를 넣으면 카드에 길찾기 버튼이 생깁니다.</p>
       </div>
       <div class="field">
+        <label for="fAddressDetail">상세 주소</label>
+        <div class="inbox"><input id="fAddressDetail" type="text" maxlength="60" placeholder="동·호수, 층, 건물명 등 (선택)" enterkeyhint="next" autocomplete="off"></div>
+      </div>
+      <div class="field">
         <span class="flabel-form" id="flabelWhen">날짜 · 시간</span>
         <div class="dtrow" role="group" aria-labelledby="flabelWhen">
           <div class="inbox dtbox"><input id="fDate" type="date" aria-label="방문 날짜 (선택)"></div>
-          <div class="inbox dtbox"><input id="fTime" type="time" aria-label="방문 시간 (필수)"></div>
+          <div class="inbox dtbox" id="fTimeBox"><input id="fTime" type="time" aria-label="방문 시간 (필수)"></div>
+          <label class="undeftile" id="fTimeUndecidedWrap" for="fTimeUndecided"><input id="fTimeUndecided" type="checkbox" aria-label="방문 시간 미정"><span>미정</span></label>
         </div>
-        <p class="fhint">시간은 꼭 넣어 주세요. 날짜는 비워도 되고, 날짜를 비우면 시간만으로 저장됩니다.</p>
+        <p class="fhint">시간을 넣거나 '미정'을 체크해 주세요. 날짜는 비워도 되고, 날짜를 비우면 시간만으로 저장됩니다.</p>
       </div>
       <div class="field">
         <label for="fMemo">메모</label>
@@ -1242,8 +1266,15 @@
     var rel = relLabelOf(state.selectedDate);
     return rel ? rel + ' · ' + ko : ko;
   }
+  function fullAddress(v) {
+    var a = str(v && v.address).trim();
+    var d = str(v && v.addrDetail).trim();
+    if (a && d) return a + ' ' + d;
+    return a || d;
+  }
   function fmtWhen(v) {
     var t = v.time || '';
+    if (v.timeUndecided) t = '시간 미정';
     if (!v.date) return t ? '날짜 미정 · ' + t : '날짜 미정';
     var d = parseYMD(v.date);
     if (!d) return t;
@@ -1254,7 +1285,7 @@
     if (diff === 1) return ('내일 ' + t).trim();
     var wd = '일월화수목금토'.charAt(d.getDay());
     var yp = d.getFullYear() !== today.getFullYear() ? d.getFullYear() + '년 ' : '';
-    return yp + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ') ' + t;
+    return (yp + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ') ' + t).replace(/\s+$/, '');
   }
 
   /* ---------- storage ---------- */
@@ -1263,6 +1294,9 @@
     var contract = (o.contract === 'Y' || o.contract === 'y' || o.contract === true) ? 'Y' : 'N';
     var date = /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && parseYMD(o.date) ? o.date : '';
     var time = /^\d{2}:\d{2}$/.test(o.time || '') ? o.time : '';
+    var timeUndecided = (o.timeUndecided === true || o.timeUndecided === 'true' || o.timeUndecided === 'Y' || o.timeUndecided === 'y' || o.timeUndecided === 1) ? true : false;
+    if (time) timeUndecided = false; // 시간이 있으면 시간이 정해진 일정으로 본다
+    if (timeUndecided) time = '';
     var done = (o.done === true || o.done === 'true' || o.done === 'Y' || o.done === 'y' || o.done === 1) ? true : false;
     var hold = (o.hold === true || o.hold === 'true' || o.hold === 'Y' || o.hold === 'y' || o.hold === 1) ? true : false;
     if (done) hold = false; // 완료와 보류는 함께 켜지지 않는다 (완료가 우선)
@@ -1273,8 +1307,10 @@
       phone: str(o.phone),
       product: str(o.product),
       address: str(o.address),
+      addrDetail: str(o.addrDetail),
       date: date,
       time: time,
+      timeUndecided: timeUndecided,
       contract: contract,
       done: done,
       hold: hold,
@@ -1282,8 +1318,10 @@
     };
   }
   function sortKey(v) {
-    if (v.date) return '0' + v.date + 'T' + (v.time || '00:00');
-    return '1' + (v.time || '');
+    var t = v.timeUndecided ? '' : (v.time || '');
+    if (v.date) return '0' + v.date + 'T' + (t || '99:59'); // 같은 날짜에서는 시간이 정해진 일정 먼저, 시간 미정은 맨 뒤
+    if (t) return '1' + t;
+    return '2' + (v.timeUndecided ? '0' : '1');
   }
   function compareVisits(a, b) {
     var ka = sortKey(a), kb = sortKey(b);
@@ -1337,8 +1375,10 @@
       phone: v.phone,
       product: v.product,
       address: v.address,
+      addrDetail: v.addrDetail || '',
       date: v.date,
       time: v.time,
+      timeUndecided: !!v.timeUndecided,
       contract: v.contract,
       done: !!v.done,
       hold: !!v.hold,
@@ -2724,12 +2764,13 @@
     var who = v.name || '고객';
     var tel = telHref(v.phone);
     var sms = smsHref(v.phone);
+    var faddr = fullAddress(v);
     var html = '<div class="mpop">';
     html += '<div class="mpop-head"><span class="mpop-num">' + num + '</span><span class="mpop-name">' + esc(v.name || '이름 없음') + '</span>';
     html += '<span class="mpop-tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span></div>';
     html += '<p class="mpop-when">' + esc(fmtWhen(v)) + '</p>';
     if (v.product) html += '<p class="mpop-line"><b>' + esc(v.product) + '</b></p>';
-    if (v.address) html += '<p class="mpop-line">' + esc(v.address) + '</p>';
+    if (faddr) html += '<p class="mpop-line">' + esc(faddr) + '</p>';
     if (manual) html += '<p class="mpop-approx">직접 지정한 위치예요</p>';
     else if (approx) html += '<p class="mpop-approx">* ' + (kind === 'road' ? '도로 위치 기준 대략적인 자리예요' : '동·리 위치 기준 대략적인 자리예요') + '</p>';
     if (v.memo) html += '<p class="mpop-line mpop-memo">' + esc(v.memo) + '</p>';
@@ -2916,7 +2957,7 @@
     } else if (state.filterType !== 'all' && v.type !== state.filterType) return false;
     if (state.filterContract !== 'all' && v.contract !== state.filterContract) return false;
     if (tokens.length) {
-      var hay = [v.name, v.product, v.address, v.memo, v.phone, digitsOf(v.phone)].join(' ').toLowerCase();
+      var hay = [v.name, v.product, v.address, v.addrDetail, v.memo, v.phone, digitsOf(v.phone)].join(' ').toLowerCase();
       for (var i = 0; i < tokens.length; i++) {
         if (hay.indexOf(tokens[i]) === -1) return false;
       }
@@ -2962,6 +3003,7 @@
     el.setAttribute('tabindex', '0');
     el.setAttribute('data-id', v.id);
     var when = fmtWhen(v);
+    var faddr = fullAddress(v);
     var tel = telHref(v.phone);
     var sms = smsHref(v.phone);
     var copyVal = fmtPhone(v.phone) || digitsOf(v.phone);
@@ -2983,7 +3025,7 @@
     if (v.product) html += '<span class="vprod">' + esc(v.product) + '</span>';
     html += '<span class="ctag ' + (isY ? 'y' : 'n') + '" data-contract-badge="' + (isY ? 'Y' : 'N') + '">' + (isY ? '계약 Y' : '미계약 N') + '</span>';
     html += '</div>';
-    if (v.address) html += '<p class="vaddr">' + esc(v.address) + '</p>';
+    if (faddr) html += '<p class="vaddr">' + esc(faddr) + '</p>';
     if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
     if (copyVal) html += '<p class="vphone">' + esc(copyVal) + '</p>';
     html += '<div class="vacts">';
@@ -3415,6 +3457,19 @@
     b.textContent = '이 일정 삭제';
   }
 
+  function syncTimeUndecided() {
+    var chk = $('fTimeUndecided');
+    var on = !!chk.checked;
+    var ti = $('fTime');
+    var box = $('fTimeBox');
+    var tile = $('fTimeUndecidedWrap');
+    ti.disabled = on;
+    if (on) ti.value = '';
+    ti.setAttribute('aria-label', on ? '방문 시간 (미정)' : '방문 시간 (필수)');
+    if (box) { if (on) box.classList.add('is-disabled'); else box.classList.remove('is-disabled'); }
+    if (tile) { if (on) tile.classList.add('is-on'); else tile.classList.remove('is-on'); }
+  }
+
   function openSheet(id, prefillDate) {
     var v = id ? findVisit(id) : null;
     state.sheetId = v ? v.id : null;
@@ -3425,17 +3480,21 @@
       $('sheetHint').textContent = v.name ? v.name + '님 방문 일정' : '방문 일정을 고쳐서 저장하세요';
     } else {
       $('sheetTitle').textContent = '일정 추가';
-      $('sheetHint').textContent = '고객명과 시간은 꼭 넣어 주세요';
+      $('sheetHint').textContent = '고객명과 시간(또는 미정)을 꼭 넣어 주세요';
     }
 
     $('fName').value = v ? v.name : '';
     $('fPhone').value = v ? v.phone : '';
     $('fProduct').value = v ? v.product : '';
     $('fAddress').value = v ? v.address : '';
+    $('fAddressDetail').value = v ? (v.addrDetail || '') : '';
     $('fMemo').value = v ? v.memo : '';
     var prefill = (prefillDate !== undefined) ? prefillDate : ((state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : '');
     $('fDate').value = v ? v.date : prefill;
-    $('fTime').value = v ? v.time : '';
+    var undef = v ? !!v.timeUndecided : false;
+    $('fTimeUndecided').checked = undef;
+    $('fTime').value = (v && !undef) ? (v.time || '') : '';
+    syncTimeUndecided();
     state.acSeq++;
     if (state.acTimer) { clearTimeout(state.acTimer); state.acTimer = null; }
     closeAddrSuggest();
@@ -3500,9 +3559,11 @@
     var phone = fmtPhone($('fPhone').value);
     var product = $('fProduct').value.trim();
     var address = $('fAddress').value.trim();
+    var addrDetail = $('fAddressDetail').value.trim();
     var memo = $('fMemo').value.trim();
     var date = $('fDate').value || '';
-    var time = ($('fTime').value || '').slice(0, 5);
+    var timeUndecided = !!$('fTimeUndecided').checked;
+    var time = timeUndecided ? '' : ($('fTime').value || '').slice(0, 5);
 
     if (!name) {
       showErr('고객명을 입력해 주세요.');
@@ -3514,8 +3575,8 @@
       try { $('fDate').focus(); } catch (err) {}
       return;
     }
-    if (!/^\d{2}:\d{2}$/.test(time)) {
-      showErr('방문 시간을 입력해 주세요. (날짜는 비워도 됩니다)');
+    if (!timeUndecided && !/^\d{2}:\d{2}$/.test(time)) {
+      showErr('방문 시간을 입력해 주세요. (시간이 정해지지 않았으면 미정을 체크하세요)');
       try { $('fTime').focus(); } catch (err) {}
       return;
     }
@@ -3530,8 +3591,10 @@
       phone: phone,
       product: product,
       address: address,
+      addrDetail: addrDetail,
       date: date,
       time: time,
+      timeUndecided: timeUndecided,
       contract: state.fContract === 'Y' ? 'Y' : 'N',
       done: state.fDone === 'Y',
       hold: state.fDone !== 'Y' && state.fHold === 'Y',
@@ -3720,7 +3783,7 @@
       openSheet(card.getAttribute('data-id'));
     });
 
-    var plainIds = ['fName', 'fProduct', 'fAddress', 'fDate', 'fTime', 'fMemo'];
+    var plainIds = ['fName', 'fProduct', 'fAddress', 'fAddressDetail', 'fDate', 'fTime', 'fMemo'];
     for (var i = 0; i < plainIds.length; i++) {
       var onPlain = function () {
         hideErr();
@@ -3743,6 +3806,11 @@
     });
 
     $('fAddress').addEventListener('input', addrAcOnInput);
+    $('fTimeUndecided').addEventListener('change', function () {
+      syncTimeUndecided();
+      hideErr();
+      if (state.deleteArmed) syncDeleteBtn(true);
+    });
     $('fAddress').addEventListener('keydown', function (e) {
       var ul = $('addrSuggest');
       if (!ul || ul.hidden) return;
