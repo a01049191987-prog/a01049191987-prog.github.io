@@ -943,8 +943,8 @@
       <span class="flabel" id="flabelContract">계약</span>
       <div class="chips" id="contractChips" role="group" aria-labelledby="flabelContract">
         <button type="button" class="chip" data-contract="all" aria-pressed="true">전체</button>
-        <button type="button" class="chip" data-contract="Y" aria-pressed="false">계약 Y</button>
-        <button type="button" class="chip" data-contract="N" aria-pressed="false">미계약 N</button>
+        <button type="button" class="chip" data-contract="Y" aria-pressed="false" aria-label="계약 Y" title="계약 Y">Y</button>
+        <button type="button" class="chip" data-contract="N" aria-pressed="false" aria-label="미계약 N" title="미계약 N">N</button>
       </div>
     </div>
   </section>
@@ -1042,8 +1042,8 @@
       <div class="field">
         <span class="flabel-form" id="flabelFContract">계약여부</span>
         <div class="fchips" id="fContractChips" role="group" aria-labelledby="flabelFContract">
-          <button type="button" class="chip" data-fcontract="Y" aria-pressed="false">계약 Y</button>
-          <button type="button" class="chip" data-fcontract="N" aria-pressed="true">미계약 N</button>
+          <button type="button" class="chip" data-fcontract="Y" aria-pressed="false" aria-label="계약 Y" title="계약 Y">Y</button>
+          <button type="button" class="chip" data-fcontract="N" aria-pressed="true" aria-label="미계약 N" title="미계약 N">N</button>
         </div>
       </div>
       <div class="field">
@@ -3023,7 +3023,7 @@
     html += '<div class="vnamerow">';
     html += '<h3 class="vname">' + esc(v.name || '이름 없음') + '</h3>';
     if (v.product) html += '<span class="vprod">' + esc(v.product) + '</span>';
-    html += '<span class="ctag ' + (isY ? 'y' : 'n') + '" data-contract-badge="' + (isY ? 'Y' : 'N') + '">' + (isY ? '계약 Y' : '미계약 N') + '</span>';
+    html += '<span class="ctag ' + (isY ? 'y' : 'n') + '" data-contract-badge="' + (isY ? 'Y' : 'N') + '" title="' + (isY ? '계약 Y' : '미계약 N') + '" aria-label="' + (isY ? '계약 Y' : '미계약 N') + '">' + (isY ? 'Y' : 'N') + '</span>';
     html += '</div>';
     if (faddr) html += '<p class="vaddr">' + esc(faddr) + '</p>';
     if (v.memo) html += '<p class="vmemo">' + esc(v.memo) + '</p>';
