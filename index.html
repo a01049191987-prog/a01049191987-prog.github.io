@@ -406,6 +406,25 @@
   .toggle.h[aria-pressed="true"] { background: #fef3c7; color: #92400e; }
   .toggle:active { transform: scale(.97); }
   .toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  /* 카드 하단 '시간확정' 체크박스: 진행 전·보류 버튼과 같은 줄·같은 높이, 켜면 핀 팝업과 같은 주황 강조 */
+  .vtoggle-confirm {
+    flex: 1 1 0; min-width: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; padding: 0 4px;
+    border: 1px solid transparent; border-radius: 12px;
+    background: var(--fill); color: var(--text);
+    font-size: 13.5px; font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+    white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vtoggle-confirm input {
+    flex: none; width: 17px; height: 17px; margin: 0;
+    accent-color: #EA580C; cursor: pointer;
+  }
+  .vtoggle-confirm input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .vtoggle-confirm.on { background: #FFF7ED; border-color: #EA580C; color: #EA580C; }
+  .vtoggle-confirm:active { transform: scale(.97); }
   .visit.done .vname { color: var(--quiet); }
   .visit.done .vprod { color: var(--faint); background: var(--ground); }
   .tag.donetag { color: var(--ok); font-weight: 700; }
@@ -469,7 +488,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .sheet { animation: none; }
-    .visit, .chip, .toggle, .addmain, .btn, .clear, .qclear, .callbtn, .navbtn, .actbtn, .dayadd, .maptog, .mpop-btn { transition: none; }
+    .visit, .chip, .toggle, .vtoggle-confirm, .addmain, .btn, .clear, .qclear, .callbtn, .navbtn, .actbtn, .dayadd, .maptog, .mpop-btn { transition: none; }
   }
   .shead { display: flex; align-items: flex-start; gap: 10px; }
   .stitle { flex: 1 1 auto; min-width: 0; }
@@ -2895,7 +2914,7 @@
     html += '</div>';
     var confirmed = !!v.scheduleConfirmed;
     html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-edit" data-map-edit-id="' + esc(v.id || '') + '" aria-label="' + esc(who + ' 일정 수정') + '">수정</button>' +
-      '<label class="mpop-confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-map-confirm-id="' + esc(v.id || '') + '"' + (confirmed ? ' checked' : '') + ' aria-label="' + esc(who + ' 시간·날짜 확정') + '"><span>시간·날짜 확정</span></label></div>';
+      '<label class="mpop-confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-map-confirm-id="' + esc(v.id || '') + '"' + (confirmed ? ' checked' : '') + ' aria-label="' + esc(who + ' 시간확정') + '"><span>시간확정</span></label></div>';
     html += '</div>';
     return html;
   }
@@ -3229,6 +3248,8 @@
     html += '<button type="button" class="toggle h" data-hold-toggle="1" aria-pressed="' + (isHold ? 'true' : 'false') + '" aria-label="' + (isHold ? '보류 중, 누르면 보류를 풉니다' : '보류, 누르면 카드를 흐리게 하고 지도에서 숨깁니다') + '">';
     html += '<svg class="glyph" aria-hidden="true"><use href="#glyph-' + (isHold ? 'clock' : 'circle') + '"></use></svg>' + (isHold ? '보류 중' : '보류');
     html += '</button>';
+    var isConf = v.scheduleConfirmed === true;
+    html += '<label class="vtoggle-confirm' + (isConf ? ' on' : '') + '"><input type="checkbox" data-card-confirm-id="' + esc(v.id) + '"' + (isConf ? ' checked' : '') + ' aria-label="' + esc(who + ' 시간확정') + '"><span>시간확정</span></label>';
     html += '</div>';
     html += '</div>';
 
@@ -3611,7 +3632,7 @@
     focusHold(id);
     setStatus(nm + '님 방문을 ' + (next ? '보류로 표시했습니다. 지도에서 숨기고 남은 일정의 번호·동선을 다시 매겼습니다.' : '보류에서 풀었습니다. 지도에 다시 넣고 번호를 다시 매겼습니다.'));
   }
-  // 핀 팝업의 '시간·날짜 확정' 체크박스: 저장(로컬+클라우드) 후 핀 이름 색을 바로 바꾸고 열린 팝업을 그대로 다시 띄운다
+  // 카드·핀 팝업의 '시간확정' 체크박스: 저장(로컬+클라우드) 후 핀 이름 색을 바로 바꾸고, 팝업이 열려 있었으면 그대로 다시 띄운다
   function reopenMapPopup(id) {
     try {
       var mk = state.mapMarkers && state.mapMarkers[id];
@@ -3621,6 +3642,9 @@
   function toggleScheduleConfirmed(id, checked) {
     var v = findVisit(id);
     if (!v) return;
+    var mkPrev = state.mapMarkers && state.mapMarkers[id];
+    var popupWasOpen = false;
+    try { popupWasOpen = !!(mkPrev && typeof mkPrev.isPopupOpen === 'function' && mkPrev.isPopupOpen()); } catch (e) {}
     var next = (checked === undefined) ? !v.scheduleConfirmed : !!checked;
     var recNext = recordOf(v, { scheduleConfirmed: next });
     try {
@@ -3632,8 +3656,8 @@
     syncLocalSaved(id, recNext);
     var nm = v.name || '고객';
     render();
-    reopenMapPopup(id);
-    setStatus(nm + '님 일정을 ' + (next ? '시간·날짜 확정으로 표시했습니다.' : '시간·날짜 확정을 해제했습니다.'));
+    if (popupWasOpen) reopenMapPopup(id);
+    setStatus(nm + '님 일정을 ' + (next ? '시간확정으로 표시했습니다.' : '시간확정을 해제했습니다.'));
   }
 
   /* ---------- copy phone ---------- */
@@ -4025,7 +4049,7 @@
       var editId = b.getAttribute('data-map-edit-id');
       if (editId) openSheet(editId);
     });
-    // 핀 팝업 안의 '시간·날짜 확정' 체크박스 → 저장 후 핀 이름을 주황색으로 바꾸고 팝업을 다시 띄운다
+    // 핀 팝업 안의 '시간확정' 체크박스 → 저장 후 핀 이름을 주황색으로 바꾸고 팝업을 다시 띄운다
     $('map').addEventListener('change', function (e) {
       if (!e.target || !e.target.closest) return;
       var cb = e.target.closest('[data-map-confirm-id]');
@@ -4102,10 +4126,20 @@
         if (hcard) toggleHold(hcard.getAttribute('data-id'));
         return;
       }
+      // 카드의 '시간확정' 체크박스(라벨)는 자체 체크 토글(change)에 맡기고 카드 수정 창은 열지 않는다
+      if (t.closest('.vtoggle-confirm')) return;
       if (t.closest('a')) return;
       if (t.closest('button')) return;
       var card2 = t.closest('.visit');
       if (card2) openSheet(card2.getAttribute('data-id'));
+    });
+    // 목록 카드의 '시간확정' 체크박스 → 핀 팝업의 '시간확정' 체크박스와 같은 상태 (양방향)
+    $('list').addEventListener('change', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var cb = e.target.closest('[data-card-confirm-id]');
+      if (!cb) return;
+      var confirmId = cb.getAttribute('data-card-confirm-id');
+      if (confirmId) toggleScheduleConfirmed(confirmId, !!cb.checked);
     });
     $('list').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
