@@ -3557,6 +3557,7 @@
       var mapFiltered = filterVisits(mapRaw);
       renderMapPanel(mapFiltered, mapRaw.length);
       pushWidgetData();
+      if (pendingEditId) { try { flushPendingEdit(); } catch (e) {} }
     } finally {
       renderBusy = false;
       if (renderAgain) { renderAgain = false; render(); }
@@ -3649,6 +3650,113 @@
       widgetLastSig = sig;
       bridge.updateTodayVisits(JSON.stringify(payload));
     } catch (e) {}
+    try { pushAllVisitsData(); } catch (e) {}
+  }
+
+  /* ---------- Android 홈 화면 위젯 브리지 (v1.2+): 날짜별 고객 목록 ---------- */
+  // AndroidWidgetBridge.updateAllVisits(json)로 전체 방문 일정(보류 포함)을 넘긴다.
+  // 브리지가 없거나 updateAllVisits가 없는 앱(v1.1 이하)·일반 브라우저에서는 아무 일도 하지 않는다.
+  var widgetAllLastSig = '';
+  var ALL_VISITS_LIMIT = 500;
+  function widgetAllBridge() {
+    try {
+      if (window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.updateAllVisits === 'function') return window.AndroidWidgetBridge;
+    } catch (e) {}
+    return null;
+  }
+  function buildAllVisitsPayload() {
+    var visits = (state.visits || []).slice();
+    var today = todayYMD();
+    // 최근~다가오는 일정 우선으로 골라 최대 500건만 남긴다 (위젯 전달 크기 제한 대비)
+    function rank(v) {
+      var d = v && v.date ? str(v.date) : '';
+      if (!d) return 2;
+      return d >= today ? 0 : 1;
+    }
+    visits.sort(function (a, b) {
+      var ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      var da = a && a.date ? str(a.date) : '', db = b && b.date ? str(b.date) : '';
+      if (da !== db) {
+        if (ra === 0) return da < db ? -1 : 1; // 오늘·다가오는 날은 가까운 날부터
+        if (ra === 1) return da > db ? -1 : 1; // 지난 날은 최근 날부터
+        return da < db ? -1 : 1;
+      }
+      var ka = sortKey(a), kb = sortKey(b);
+      if (ka !== kb) return ka < kb ? -1 : 1;
+      return 0;
+    });
+    if (visits.length > ALL_VISITS_LIMIT) visits = visits.slice(0, ALL_VISITS_LIMIT);
+    // 넘길 때는 날짜·시간순으로 정리한다
+    visits.sort(compareVisits);
+    var out = [];
+    for (var i = 0; i < visits.length; i++) {
+      var v = visits[i];
+      var item = {
+        id: str(v.id),
+        date: v.date ? str(v.date) : '',
+        time: v.timeUndecided ? '' : str(v.time),
+        timeUndecided: !!v.timeUndecided,
+        name: str(v.name),
+        phone: str(v.phone),
+        address: str(v.address),
+        addrDetail: str(v.addrDetail),
+        type: str(v.type),
+        contract: v.contract === 'Y' ? 'Y' : 'N',
+        done: !!v.done,
+        hold: !!v.hold,
+        scheduleConfirmed: !!v.scheduleConfirmed
+      };
+      var c = widgetCoordOf(v);
+      if (c) { item.lat = c.lat; item.lon = c.lon; }
+      out.push(item);
+    }
+    return { updatedAt: widgetNowStamp(), visits: out };
+  }
+  function pushAllVisitsData() {
+    try {
+      var bridge = widgetAllBridge();
+      if (!bridge) return;
+      var payload = buildAllVisitsPayload();
+      var sig = JSON.stringify(payload.visits);
+      if (sig === widgetAllLastSig) return;
+      widgetAllLastSig = sig;
+      bridge.updateAllVisits(JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  /* ---------- 위젯 '수정' 딥링크: ?open=edit&id=<id> 또는 #edit=<id> ---------- */
+  var pendingEditId = '';
+  function safeDecodeURI(s) {
+    try { return decodeURIComponent(s); } catch (e) { return String(s == null ? '' : s); }
+  }
+  function deepLinkEditId() {
+    try {
+      var h = String(location.hash || '');
+      var mh = /^#edit=(.+)$/.exec(h);
+      if (mh) return safeDecodeURI(mh[1]);
+      var q = String(location.search || '');
+      if (!/(?:^|[?&])open=edit(?:&|$)/.test(q)) return '';
+      var mi = /(?:^|[?&])id=([^&]+)/.exec(q);
+      return mi ? safeDecodeURI(mi[1]) : '';
+    } catch (e) { return ''; }
+  }
+  function flushPendingEdit() {
+    if (!pendingEditId) return false;
+    var v = findVisit(pendingEditId);
+    if (!v) return false;
+    pendingEditId = '';
+    openSheet(v.id);
+    return true;
+  }
+  function openEditFromUrl() {
+    var id = deepLinkEditId();
+    if (!id) return false;
+    pendingEditId = id;
+    return flushPendingEdit();
+  }
+  function wantsEditView() {
+    return deepLinkEditId() !== '';
   }
 
   /* ---------- 위젯 탭으로 열기: ?view=map 또는 #map ---------- */
@@ -4415,7 +4523,10 @@
     });
 
     // 위젯 탭으로 열렸을 때(?view=map·#map) 지도 패널을 펼쳐 그 위치로 스크롤
-    window.addEventListener('hashchange', function () { if (wantsMapView()) openMapViewFromUrl(); });
+    window.addEventListener('hashchange', function () {
+      if (wantsMapView()) openMapViewFromUrl();
+      if (wantsEditView()) openEditFromUrl();
+    });
     document.addEventListener('visibilitychange', function () {
       try { if (!document.hidden) pushWidgetData(); } catch (e) {}
     });
@@ -4423,6 +4534,7 @@
     updateSyncBar();
     render();
     openMapViewFromUrl();
+    openEditFromUrl();
     setTimeout(function () { openMapViewFromUrl(); }, 120);
 
     // Firebase SDK는 첫 화면 표시를 막지 않도록 뒤에서 조용히 불러 둔다 (실패해도 로컬 저장 모드는 그대로 동작)
