@@ -7,14 +7,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="설치기사 방문 일정">
-<meta name="application-name" content="설치기사 방문 일정">
-<meta name="description" content="설치기사 방문 일정 관리 — 고객명·전화·제품·주소·시간·계약·구분">
+<meta name="apple-mobile-web-app-title" content="OnTap">
+<meta name="application-name" content="OnTap">
+<meta name="description" content="OnTap — 설치기사 방문 일정 관리 (고객명·전화·제품·주소·시간·계약·구분)">
 <meta name="theme-color" content="#f8fafc">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23111827'/%3E%3Crect%20x='14'%20y='17'%20width='36'%20height='33'%20rx='6'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M14%2027h36'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M23%2013v7M41%2013v7'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'/%3E%3Cpath%20d='M24%2037l6%206%2011-12'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<title>설치기사 방문 일정</title>
+<title>OnTap</title>
 <style>
   :root {
     color-scheme: light;
@@ -75,23 +75,12 @@
   .wrap {
     max-width: 640px;
     margin: 0 auto;
-    padding: calc(14px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
   .wrap > * { min-width: 0; }
-
-  /* ---------- header ---------- */
-  .head { padding: 2px 2px 0; }
-  h1 {
-    margin: 0;
-    font-size: clamp(19px, 5.4vw, 24px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
 
   /* ---------- main add button ---------- */
   .addmain {
@@ -880,7 +869,6 @@
       padding: calc(24px + env(safe-area-inset-top)) 24px calc(56px + env(safe-area-inset-bottom));
       gap: 16px;
     }
-    h1 { font-size: 28px; }
     .addmain { min-height: 56px; font-size: 17px; }
     .hero { padding: 11px 22px 10px; border-radius: 22px; }
     .hero-head { display: block; }
@@ -933,10 +921,6 @@
     </span>
     <span class="syncnote" id="syncNote" role="status" aria-live="polite" hidden></span>
   </div>
-
-  <header class="head">
-    <h1>설치기사 방문 일정</h1>
-  </header>
 
   <section class="card datebar" aria-label="날짜 선택">
     <div class="dnave">
