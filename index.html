@@ -3556,9 +3556,121 @@
       var mapRaw = mapScopeVisits(state.visits);
       var mapFiltered = filterVisits(mapRaw);
       renderMapPanel(mapFiltered, mapRaw.length);
+      pushWidgetData();
     } finally {
       renderBusy = false;
       if (renderAgain) { renderAgain = false; render(); }
+    }
+  }
+
+  /* ---------- Android 홈 화면 위젯 브리지 (v1.1+) ---------- */
+  // Android 앱 WebView에 연결된 AndroidWidgetBridge.updateTodayVisits(json)로 오늘 방문 지도 데이터를 넘긴다.
+  // 브리지가 없는 일반 브라우저·피클 미니앱에서는 아무 일도 하지 않는다.
+  var widgetLastSig = '';
+  function widgetBridge() {
+    try {
+      if (window.AndroidWidgetBridge && typeof window.AndroidWidgetBridge.updateTodayVisits === 'function') return window.AndroidWidgetBridge;
+    } catch (e) {}
+    return null;
+  }
+  function widgetNowStamp() {
+    var d = new Date();
+    return ymdOf(d) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  function widgetCoordOf(v) {
+    try {
+      var addr = cleanAddr(v && v.address);
+      if (!addr) return null;
+      var c = readGeoCache(addr);
+      if (c && !c.fail && typeof c.lat === 'number' && typeof c.lon === 'number' && isFinite(c.lat) && isFinite(c.lon)) return c;
+    } catch (e) {}
+    return null;
+  }
+  function buildWidgetPayload() {
+    var today = todayYMD();
+    var visits = state.visits || [];
+    function collect(dateStr) {
+      var list = [];
+      for (var i = 0; i < visits.length; i++) {
+        if (visits[i].date === dateStr) list.push(visits[i]);
+      }
+      return list;
+    }
+    var dayVisits = collect(today);
+    var date = today;
+    // 오늘 일정이 0건이면 가장 가까운 다가오는 날의 일정을 대신 넘긴다 (제목의 날짜로 어느 날인지 표시됨)
+    if (!dayVisits.length) {
+      var next = '';
+      for (var j = 0; j < visits.length; j++) {
+        var dd = visits[j].date;
+        if (dd && dd > today && (!next || dd < next)) next = dd;
+      }
+      if (next) { date = next; dayVisits = collect(next); }
+    }
+    var total = dayVisits.length, active = 0, confirmed = 0, done = 0, hold = 0;
+    var outVisits = [];
+    for (var k = 0; k < dayVisits.length; k++) {
+      var v = dayVisits[k];
+      if (v.hold === true) { hold++; continue; } // 보류는 핀·동선에서 빠지고 요약의 보류 건수로만 센다
+      active++;
+      if (v.scheduleConfirmed === true) confirmed++;
+      if (v.done === true) done++;
+      var c = widgetCoordOf(v);
+      if (!c) continue; // 좌표를 찾은 방문만 번호(order)를 매겨 넘긴다
+      outVisits.push({
+        id: str(v.id),
+        order: outVisits.length + 1,
+        name: str(v.name),
+        type: str(v.type),
+        lat: c.lat,
+        lon: c.lon,
+        time: v.timeUndecided ? '' : str(v.time),
+        timeUndecided: !!v.timeUndecided,
+        done: !!v.done,
+        hold: false,
+        scheduleConfirmed: !!v.scheduleConfirmed
+      });
+    }
+    return {
+      date: date,
+      updatedAt: widgetNowStamp(),
+      summary: { total: total, active: active, confirmed: confirmed, done: done, hold: hold },
+      visits: outVisits
+    };
+  }
+  function pushWidgetData() {
+    try {
+      var bridge = widgetBridge();
+      if (!bridge) return;
+      var payload = buildWidgetPayload();
+      // updatedAt을 뺀 값이 이전 전송과 같으면 브리지를 다시 부르지 않는다
+      var sig = JSON.stringify([payload.date, payload.summary, payload.visits]);
+      if (sig === widgetLastSig) return;
+      widgetLastSig = sig;
+      bridge.updateTodayVisits(JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  /* ---------- 위젯 탭으로 열기: ?view=map 또는 #map ---------- */
+  function wantsMapView() {
+    try {
+      var h = String(location.hash || '');
+      if (h === '#map' || h === '#/map') return true;
+      var q = String(location.search || '');
+      return /(?:^|[?&])view=map(?:&|$)/.test(q);
+    } catch (e) { return false; }
+  }
+  function openMapViewFromUrl() {
+    if (!wantsMapView()) return;
+    var wasCollapsed = !!state.mapCollapsed;
+    state.mapCollapsed = false;
+    if (wasCollapsed) render();
+    var panel = $('mapPanel');
+    if (!panel) return;
+    try { panel.scrollIntoView({ block: 'start' }); } catch (e) { try { panel.scrollIntoView(true); } catch (e2) {} }
+    if (state.map) {
+      try { state.map.invalidateSize(); } catch (e) {}
+      try { refitMapView(); } catch (e) {}
     }
   }
 
@@ -4302,8 +4414,16 @@
       if (e.key === null || (e.key && e.key.indexOf(PREFIX) === 0) || e.key === INIT_KEY) render();
     });
 
+    // 위젯 탭으로 열렸을 때(?view=map·#map) 지도 패널을 펼쳐 그 위치로 스크롤
+    window.addEventListener('hashchange', function () { if (wantsMapView()) openMapViewFromUrl(); });
+    document.addEventListener('visibilitychange', function () {
+      try { if (!document.hidden) pushWidgetData(); } catch (e) {}
+    });
+
     updateSyncBar();
     render();
+    openMapViewFromUrl();
+    setTimeout(function () { openMapViewFromUrl(); }, 120);
 
     // Firebase SDK는 첫 화면 표시를 막지 않도록 뒤에서 조용히 불러 둔다 (실패해도 로컬 저장 모드는 그대로 동작)
     fbInit(function () {});
