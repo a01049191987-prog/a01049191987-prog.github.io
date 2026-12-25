@@ -768,7 +768,6 @@
   .mpop-line b { font-weight: 600; color: var(--text); }
   .mpop-memo { white-space: pre-wrap; }
   .mpop-approx { margin: 4px 0 0; font-size: 11.5px; color: var(--quiet); }
-  .mpop-same { margin: 4px 0 0; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
   .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
   .mpop-acts2 { margin-top: 6px; }
@@ -2854,7 +2853,7 @@
     return out;
   }
 
-  function buildPopupHtml(v, num, approx, kind, manual, sameCount) {
+  function buildPopupHtml(v, num, approx, kind, manual) {
     var isY = v.contract === 'Y';
     var isDone = !!v.done;
     var who = v.name || '고객';
@@ -2865,7 +2864,6 @@
     html += '<div class="mpop-head"><span class="mpop-num">' + num + '</span><span class="mpop-name">' + esc(v.name || '이름 없음') + '</span>';
     html += '<span class="mpop-tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span></div>';
     html += '<p class="mpop-when">' + esc(fmtWhen(v)) + '</p>';
-    if (sameCount >= 2) html += '<p class="mpop-same">같은 위치 ' + sameCount + '건 · 번호 순서대로 위에서부터</p>';
     if (v.product) html += '<p class="mpop-line"><b>' + esc(v.product) + '</b></p>';
     if (faddr) html += '<p class="mpop-line">' + esc(faddr) + '</p>';
     if (manual) html += '<p class="mpop-approx">직접 지정한 위치예요</p>';
@@ -2999,7 +2997,7 @@
         keyboard: true,
         zIndexOffset: (entries.length - j) * 1000 // 핀이 겹쳐도 앞 번호가 뒤 번호에 가리지 않게 앞 번호를 위에 그린다
       });
-      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual, sameCount), { maxWidth: 280, minWidth: 210, autoPan: true });
+      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
     }
     state.mapLatLngs = latlngs;
