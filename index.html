@@ -768,6 +768,7 @@
   .mpop-line b { font-weight: 600; color: var(--text); }
   .mpop-memo { white-space: pre-wrap; }
   .mpop-approx { margin: 4px 0 0; font-size: 11.5px; color: var(--quiet); }
+  .mpop-same { margin: 4px 0 0; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
   .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
   .mpop-acts2 { margin-top: 6px; }
@@ -1008,7 +1009,7 @@
     <div class="maphead">
       <div class="maphead-main">
         <h3 class="maptitle" id="mapTitle">방문 지도</h3>
-        <p class="maphint">번호는 방문 순서 · 보류한 일정은 빠지고 남은 순서대로 다시 번호를 매겨요 · 핀을 누르면 전화·문자·길찾기·수정이 열려요</p>
+        <p class="maphint">번호는 방문 순서 · 보류한 일정은 빠지고 남은 순서대로 다시 번호를 매겨요 · 핀을 누르면 전화·문자·길찾기·수정이 열려요 · 같은 위치 핀은 위아래로 쌓여요</p>
       </div>
       <div class="maphead-acts">
         <button type="button" class="maptog" id="routeToggle" aria-pressed="true" aria-label="방문 동선 표시"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>동선</button>
@@ -1060,7 +1061,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -2788,6 +2789,8 @@
   // 핀 배지: "번호 · 고객명" 알약형. 긴 이름은 CSS 말줄임(max-width)과 배지 폭 상한으로 지도에서 길어지지 않게 한다.
   var PIN_BADGE_H = 26;
   var PIN_NAME_MAX_W = 72; // 12px 한글 약 6자
+  var PIN_STACK_GAP = 34; // 같은 위치 핀을 위·아래로 쌓는 간격 (배지 26px + 여유 8px)
+  var PIN_NEAR_DEG = 0.00018; // 위도·경도 차이가 이 값 이하면 같은 위치로 묶는다 (약 15~20m)
   function pinTextWidth(s) {
     var w = 0;
     s = String(s == null ? '' : s);
@@ -2809,20 +2812,49 @@
     var w = Math.ceil(chrome + numW + nameW) + 1;
     return { w: w, h: PIN_BADGE_H };
   }
-  function pinIcon(L, v, num) {
+  function pinIcon(L, v, num, stackUp) {
     var cls = 'mpin ' + typeClass(v.type) + (v.done ? ' done' : '');
     var name = str(v.name).trim() || '고객';
     var size = pinBadgeSize(num, name);
+    // stackUp: 화면 픽셀 기준으로 배지 중심을 실제 좌표에서 얼마나 위로 올릴지 (+위, -아래). 기본 0.
+    var up = Number(stackUp) || 0;
     return L.divIcon({
       className: 'mpin-icon',
       html: '<span class="' + cls + '"><span class="mpin-num">' + esc(String(num)) + '</span><span class="mpin-sep" aria-hidden="true">·</span><span class="mpin-name">' + esc(name) + '</span></span>',
       iconSize: [size.w, size.h],
-      iconAnchor: [size.w / 2, size.h / 2],
-      popupAnchor: [0, -(size.h / 2 + 2)]
+      iconAnchor: [size.w / 2, size.h / 2 + up],
+      popupAnchor: [0, -(size.h / 2 + 2 + up)]
     });
   }
 
-  function buildPopupHtml(v, num, approx, kind, manual) {
+  // 좌표가 같거나 아주 가까운(약 15~20m 이내) 핀끼리 묶는다. 지도 배율과 상관없이 화면 픽셀 간격으로 위·아래로 쌓아 겹치지 않게 그리기 위함.
+  function groupNearPins(entries) {
+    var n = entries.length;
+    var parent = [];
+    for (var i = 0; i < n; i++) parent.push(i);
+    function root(x) {
+      while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+      return x;
+    }
+    for (var a = 0; a < n; a++) {
+      for (var b = a + 1; b < n; b++) {
+        if (Math.abs(entries[a].lat - entries[b].lat) <= PIN_NEAR_DEG && Math.abs(entries[a].lon - entries[b].lon) <= PIN_NEAR_DEG) {
+          var ra = root(a), rb = root(b);
+          if (ra !== rb) parent[rb] = ra;
+        }
+      }
+    }
+    var byRoot = {};
+    var out = [];
+    for (var k = 0; k < n; k++) {
+      var r = root(k);
+      if (!byRoot[r]) { byRoot[r] = []; out.push(byRoot[r]); }
+      byRoot[r].push(k);
+    }
+    return out;
+  }
+
+  function buildPopupHtml(v, num, approx, kind, manual, sameCount) {
     var isY = v.contract === 'Y';
     var isDone = !!v.done;
     var who = v.name || '고객';
@@ -2833,6 +2865,7 @@
     html += '<div class="mpop-head"><span class="mpop-num">' + num + '</span><span class="mpop-name">' + esc(v.name || '이름 없음') + '</span>';
     html += '<span class="mpop-tag"><i class="dot ' + typeClass(v.type) + '"></i>' + esc(v.type) + '</span></div>';
     html += '<p class="mpop-when">' + esc(fmtWhen(v)) + '</p>';
+    if (sameCount >= 2) html += '<p class="mpop-same">같은 위치 ' + sameCount + '건 · 번호 순서대로 위에서부터</p>';
     if (v.product) html += '<p class="mpop-line"><b>' + esc(v.product) + '</b></p>';
     if (faddr) html += '<p class="mpop-line">' + esc(faddr) + '</p>';
     if (manual) html += '<p class="mpop-approx">직접 지정한 위치예요</p>';
@@ -2937,6 +2970,18 @@
     var map = ensureMap();
     if (!map || !state.mapGroup) return;
     state.mapGroup.clearLayers();
+    // 같은 위치(같은 건물·아파트 등) 핀은 서로 가리지 않게 화면 픽셀 기준으로 위·아래로 쌓는다. 실제 좌표와 동선은 그대로.
+    var nearGroups = groupNearPins(entries);
+    var stackPos = [];
+    var maxStackCount = 1;
+    for (var gi = 0; gi < nearGroups.length; gi++) {
+      var grp = nearGroups[gi];
+      if (grp.length > maxStackCount) maxStackCount = grp.length;
+      for (var pi = 0; pi < grp.length; pi++) stackPos[grp[pi]] = { idx: pi, count: grp.length };
+    }
+    // 쌓인 핀이 지도 가장자리에서 잘리지 않게 위·아래 여백을 쌓인 높이만큼 늘린다
+    var fitPadY = maxStackCount >= 2 ? Math.max(36, Math.ceil(((maxStackCount - 1) / 2) * PIN_STACK_GAP + PIN_BADGE_H / 2 + 4)) : 36;
+    state.mapFitPadY = fitPadY;
     var latlngs = [];
     for (var j = 0; j < entries.length; j++) {
       var e = entries[j];
@@ -2944,13 +2989,17 @@
       var num = j + 1;
       var latlng = [e.lat, e.lon];
       latlngs.push(latlng);
+      var sp = stackPos[j] || { idx: 0, count: 1 };
+      var sameCount = sp.count;
+      // 같은 위치에 핀이 2개 이상이면 앞 번호가 위쪽, 뒷 번호가 아래쪽으로 균등하게 쌓는다 (단일 핀은 0 = 기존 그대로)
+      var stackUp = sameCount >= 2 ? ((sameCount - 1) / 2 - sp.idx) * PIN_STACK_GAP : 0;
       var mk = L.marker(latlng, {
-        icon: pinIcon(L, e.v, num),
-        title: num + '. ' + (e.v.name || '고객') + ' · ' + e.v.type,
+        icon: pinIcon(L, e.v, num, stackUp),
+        title: num + '. ' + (e.v.name || '고객') + ' · ' + e.v.type + (sameCount >= 2 ? ' (같은 위치 ' + sameCount + '건)' : ''),
         keyboard: true,
         zIndexOffset: (entries.length - j) * 1000 // 핀이 겹쳐도 앞 번호가 뒤 번호에 가리지 않게 앞 번호를 위에 그린다
       });
-      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
+      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual, sameCount), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
     }
     state.mapLatLngs = latlngs;
@@ -2964,7 +3013,7 @@
     if (sig !== state.posSig) {
       state.posSig = sig;
       if (latlngs.length === 1) map.setView(latlngs[0], 14);
-      else if (latlngs.length > 1) map.fitBounds(L.latLngBounds(latlngs), { padding: [36, 36], maxZoom: 14 });
+      else if (latlngs.length > 1) map.fitBounds(L.latLngBounds(latlngs), { padding: [36, fitPadY], maxZoom: 14 });
       else map.setView(JEJU_CENTER, 9);
     }
   }
@@ -3000,7 +3049,7 @@
         var z = (typeof map.getZoom === 'function') ? map.getZoom() : 14;
         map.setView(pts[0], (z && z >= 3) ? z : 14);
       } else {
-        map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 14 });
+        map.fitBounds(L.latLngBounds(pts), { padding: [36, state.mapFitPadY || 36], maxZoom: 14 });
       }
     } catch (e) {}
   }
