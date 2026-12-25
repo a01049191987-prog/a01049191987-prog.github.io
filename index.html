@@ -3657,7 +3657,7 @@
     var nm = v.name || '고객';
     render();
     if (popupWasOpen) reopenMapPopup(id);
-    setStatus(nm + '님 일정을 ' + (next ? '시간확정으로 표시했습니다.' : '시간확정을 해제했습니다.'));
+    setStatus(next ? nm + '님 일정을 시간확정으로 표시했습니다.' : nm + '님 일정의 시간확정을 해제했습니다.');
   }
 
   /* ---------- copy phone ---------- */
