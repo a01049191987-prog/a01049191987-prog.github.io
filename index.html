@@ -700,19 +700,16 @@
 
   /* 지도 전체화면: 브라우저 전체화면 API 없이 CSS 오버레이로만 (모바일 웹·Android WebView 모두 동작) */
   .mapfull-btn {
-    position: absolute; top: 8px; right: 8px; z-index: 450;
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: 36px; padding: 0 11px;
-    border: 1px solid var(--line); border-radius: 10px;
-    background: rgb(255 255 255 / .95); color: var(--text);
-    font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap;
-    box-shadow: 0 2px 8px rgb(15 23 42 / .14);
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: transform 120ms ease-out;
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 44px; padding: 0 12px;
+    border: 0; border-radius: 999px; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+    -webkit-tap-highlight-color: transparent;
   }
+  .mapfull-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
   .mapfull-btn:active { transform: scale(.97); }
   .mapfull-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  .mapfull-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
   .mappanel.map-fullscreen {
     position: fixed; inset: 0; z-index: 1500;
     width: 100vw; height: 100dvh; max-height: 100dvh;
@@ -720,8 +717,10 @@
     padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
     gap: 8px; background: var(--card); overflow: hidden;
   }
-  .mappanel.map-fullscreen .maphead,
+  .mappanel.map-fullscreen .maphead-main,
+  .mappanel.map-fullscreen #mapCollapseToggle,
   .mappanel.map-fullscreen .maplegend { display: none; }
+  .mappanel.map-fullscreen .maphead { justify-content: flex-end; }
   .mappanel.map-fullscreen .mapbox { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .mappanel.map-fullscreen .map { flex: 1 1 auto; height: auto; min-height: 0; }
   .mappanel.map-fullscreen .mapmiss-list { max-height: 26dvh; overflow-y: auto; }
@@ -1013,6 +1012,7 @@
       <div class="maphead-acts">
         <button type="button" class="maptog" id="routeToggle" aria-pressed="true" aria-label="방문 동선 표시"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>동선</button>
         <button type="button" class="maptog" id="mapCollapseToggle" aria-expanded="true" aria-controls="mapPanel" aria-label="지도 접기"><span id="mapCollapseLabel">지도 접기</span></button>
+        <button type="button" class="mapfull-btn" id="mapFullToggle" aria-pressed="false" aria-label="지도 전체화면으로 보기"><span id="mapFullLabel">전체화면</span></button>
       </div>
     </div>
     <div class="maplegend" aria-hidden="true">
@@ -1029,7 +1029,6 @@
       <div class="map" id="map" role="region" aria-label="방문 위치 지도" tabindex="-1"></div>
       <p class="mapempty" id="mapEmpty" hidden></p>
       <p class="maploading" id="mapLoading" hidden>위치를 찾는 중…</p>
-      <button type="button" class="mapfull-btn" id="mapFullToggle" aria-pressed="false" aria-label="지도 전체화면으로 보기"><span id="mapFullLabel">전체화면</span></button>
     </div>
     <p class="mapnote" id="mapNote" hidden></p>
     <div class="mappick" id="mapPickBar" hidden>
