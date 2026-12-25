@@ -753,6 +753,7 @@
   .mpin.moveremove { background: var(--t-moveremove); }
   .mpin.relocate { background: var(--t-relocate); }
   .mpin.service { background: var(--t-service); }
+  .mpin.confirmed { background: #FFF7ED; color: #EA580C; border-color: #EA580C; }
   .mpin.done { background: var(--faint); opacity: .78; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
   .mpop { min-width: 200px; max-width: 250px; font-size: 13px; }
   .mpop-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -770,8 +771,17 @@
   .mpop-approx { margin: 4px 0 0; font-size: 11.5px; color: var(--quiet); }
   .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
-  .mpop-acts2 { margin-top: 6px; }
-  .mpop-edit { border: 0; cursor: pointer; background: var(--key); color: var(--on-key); }
+  .mpop-acts2 { margin-top: 6px; align-items: stretch; }
+  .mpop-edit { flex: 0 0 auto; min-width: 54px; border: 0; cursor: pointer; background: var(--key); color: var(--on-key); }
+  .mpop-confirm {
+    flex: 1 1 auto; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--fill); color: var(--text);
+    font-size: 12.5px; font-weight: 700; line-height: 1.15; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mpop-confirm input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #EA580C; cursor: pointer; }
+  .mpop-confirm.on { background: #FFF7ED; border-color: #EA580C; color: #EA580C; }
+  .mpop-confirm:active { transform: scale(.97); }
   .mpop-btn {
     flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     min-height: 40px; padding: 0 8px; border-radius: 10px;
@@ -1226,6 +1236,8 @@
     mapCollapsed: false,
     mapFull: false,
     mapLatLngs: null,
+    mapMarkers: null,
+    mapFitPadY: 36,
     showRoute: true,
     mapDate: '',
     mapDatePinned: false,
@@ -1364,6 +1376,7 @@
     var done = (o.done === true || o.done === 'true' || o.done === 'Y' || o.done === 'y' || o.done === 1) ? true : false;
     var hold = (o.hold === true || o.hold === 'true' || o.hold === 'Y' || o.hold === 'y' || o.hold === 1) ? true : false;
     if (done) hold = false; // 완료와 보류는 함께 켜지지 않는다 (완료가 우선)
+    var scheduleConfirmed = (o.scheduleConfirmed === true || o.scheduleConfirmed === 'true' || o.scheduleConfirmed === 'Y' || o.scheduleConfirmed === 'y' || o.scheduleConfirmed === 1) ? true : false;
     return {
       id: id,
       name: str(o.name),
@@ -1378,6 +1391,7 @@
       contract: contract,
       done: done,
       hold: hold,
+      scheduleConfirmed: scheduleConfirmed,
       type: type
     };
   }
@@ -1446,6 +1460,7 @@
       contract: v.contract,
       done: !!v.done,
       hold: !!v.hold,
+      scheduleConfirmed: !!v.scheduleConfirmed,
       type: v.type
     };
     if (over) {
@@ -2812,7 +2827,7 @@
     return { w: w, h: PIN_BADGE_H };
   }
   function pinIcon(L, v, num, stackUp) {
-    var cls = 'mpin ' + typeClass(v.type) + (v.done ? ' done' : '');
+    var cls = 'mpin ' + typeClass(v.type) + (v.done ? ' done' : '') + (v.scheduleConfirmed ? ' confirmed' : '');
     var name = str(v.name).trim() || '고객';
     var size = pinBadgeSize(num, name);
     // stackUp: 화면 픽셀 기준으로 배지 중심을 실제 좌표에서 얼마나 위로 올릴지 (+위, -아래). 기본 0.
@@ -2878,7 +2893,9 @@
       html += '<a class="mpop-btn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</a>';
     }
     html += '</div>';
-    html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-edit" data-map-edit-id="' + esc(v.id || '') + '" aria-label="' + esc(who + ' 일정 수정') + '">수정</button></div>';
+    var confirmed = !!v.scheduleConfirmed;
+    html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-edit" data-map-edit-id="' + esc(v.id || '') + '" aria-label="' + esc(who + ' 일정 수정') + '">수정</button>' +
+      '<label class="mpop-confirm' + (confirmed ? ' on' : '') + '"><input type="checkbox" data-map-confirm-id="' + esc(v.id || '') + '"' + (confirmed ? ' checked' : '') + ' aria-label="' + esc(who + ' 시간·날짜 확정') + '"><span>시간·날짜 확정</span></label></div>';
     html += '</div>';
     return html;
   }
@@ -2981,6 +2998,7 @@
     var fitPadY = maxStackCount >= 2 ? Math.max(36, Math.ceil(((maxStackCount - 1) / 2) * PIN_STACK_GAP + PIN_BADGE_H / 2 + 4)) : 36;
     state.mapFitPadY = fitPadY;
     var latlngs = [];
+    state.mapMarkers = {};
     for (var j = 0; j < entries.length; j++) {
       var e = entries[j];
       // 번호는 지도에 실제로 그려지는 핀(보류·주소 없음·위치 못 찾음 제외)만 1번부터 연속으로 매긴다
@@ -2999,6 +3017,7 @@
       });
       mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
+      if (state.mapMarkers) state.mapMarkers[e.v.id] = mk;
     }
     state.mapLatLngs = latlngs;
     if (state.showRoute && latlngs.length >= 2) {
@@ -3592,6 +3611,30 @@
     focusHold(id);
     setStatus(nm + '님 방문을 ' + (next ? '보류로 표시했습니다. 지도에서 숨기고 남은 일정의 번호·동선을 다시 매겼습니다.' : '보류에서 풀었습니다. 지도에 다시 넣고 번호를 다시 매겼습니다.'));
   }
+  // 핀 팝업의 '시간·날짜 확정' 체크박스: 저장(로컬+클라우드) 후 핀 이름 색을 바로 바꾸고 열린 팝업을 그대로 다시 띄운다
+  function reopenMapPopup(id) {
+    try {
+      var mk = state.mapMarkers && state.mapMarkers[id];
+      if (mk && typeof mk.openPopup === 'function') mk.openPopup();
+    } catch (e) {}
+  }
+  function toggleScheduleConfirmed(id, checked) {
+    var v = findVisit(id);
+    if (!v) return;
+    var next = (checked === undefined) ? !v.scheduleConfirmed : !!checked;
+    var recNext = recordOf(v, { scheduleConfirmed: next });
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(recNext));
+    } catch (e) {
+      setStatus('확정 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    syncLocalSaved(id, recNext);
+    var nm = v.name || '고객';
+    render();
+    reopenMapPopup(id);
+    setStatus(nm + '님 일정을 ' + (next ? '시간·날짜 확정으로 표시했습니다.' : '시간·날짜 확정을 해제했습니다.'));
+  }
 
   /* ---------- copy phone ---------- */
   function legacyCopy(text) {
@@ -3856,6 +3899,7 @@
     var id = state.sheetId;
     var isNew = !id;
     if (isNew) id = newId();
+    var prevVisit = isNew ? null : findVisit(id);
 
     var rec = {
       name: name,
@@ -3870,6 +3914,7 @@
       contract: state.fContract === 'Y' ? 'Y' : 'N',
       done: state.fDone === 'Y',
       hold: state.fDone !== 'Y' && state.fHold === 'Y',
+      scheduleConfirmed: !!(prevVisit && prevVisit.scheduleConfirmed),
       type: TYPES.indexOf(state.fType) !== -1 ? state.fType : '신규'
     };
 
@@ -3979,6 +4024,14 @@
       if (e.stopPropagation) e.stopPropagation();
       var editId = b.getAttribute('data-map-edit-id');
       if (editId) openSheet(editId);
+    });
+    // 핀 팝업 안의 '시간·날짜 확정' 체크박스 → 저장 후 핀 이름을 주황색으로 바꾸고 팝업을 다시 띄운다
+    $('map').addEventListener('change', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var cb = e.target.closest('[data-map-confirm-id]');
+      if (!cb) return;
+      var confirmId = cb.getAttribute('data-map-confirm-id');
+      if (confirmId) toggleScheduleConfirmed(confirmId, !!cb.checked);
     });
 
     $('q').addEventListener('input', function () {
