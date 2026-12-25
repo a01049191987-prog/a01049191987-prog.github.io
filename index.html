@@ -698,6 +698,34 @@
   }
   .map.picking { cursor: crosshair; }
 
+  /* 지도 전체화면: 브라우저 전체화면 API 없이 CSS 오버레이로만 (모바일 웹·Android WebView 모두 동작) */
+  .mapfull-btn {
+    position: absolute; top: 8px; right: 8px; z-index: 450;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 0 11px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: rgb(255 255 255 / .95); color: var(--text);
+    font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1; white-space: nowrap;
+    box-shadow: 0 2px 8px rgb(15 23 42 / .14);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease-out;
+  }
+  .mapfull-btn:active { transform: scale(.97); }
+  .mapfull-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .mapfull-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); border-color: var(--key); }
+  .mappanel.map-fullscreen {
+    position: fixed; inset: 0; z-index: 1500;
+    width: 100vw; height: 100dvh; max-height: 100dvh;
+    margin: 0; border: 0; border-radius: 0;
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
+    gap: 8px; background: var(--card); overflow: hidden;
+  }
+  .mappanel.map-fullscreen .maphead,
+  .mappanel.map-fullscreen .maplegend { display: none; }
+  .mappanel.map-fullscreen .mapbox { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .mappanel.map-fullscreen .map { flex: 1 1 auto; height: auto; min-height: 0; }
+  .mappanel.map-fullscreen .mapmiss-list { max-height: 26dvh; overflow-y: auto; }
+
   /* Leaflet skin to match the app */
   .leaflet-container { font: inherit; background: var(--fill); }
   .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--text); }
@@ -743,7 +771,7 @@
   .mpop-status { margin: 6px 0 0; font-size: 12px; font-weight: 700; color: var(--quiet); }
   .mpop-acts { display: flex; gap: 6px; margin-top: 9px; }
   .mpop-acts2 { margin-top: 6px; }
-  .mpop-pick { border: 0; cursor: pointer; }
+  .mpop-edit { border: 0; cursor: pointer; background: var(--key); color: var(--on-key); }
   .mpop-btn {
     flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     min-height: 40px; padding: 0 8px; border-radius: 10px;
@@ -980,7 +1008,7 @@
     <div class="maphead">
       <div class="maphead-main">
         <h3 class="maptitle" id="mapTitle">방문 지도</h3>
-        <p class="maphint">번호는 방문 순서 · 핀을 누르면 전화·문자·길찾기가 열려요</p>
+        <p class="maphint">번호는 방문 순서 · 핀을 누르면 전화·문자·길찾기·수정이 열려요</p>
       </div>
       <div class="maphead-acts">
         <button type="button" class="maptog" id="routeToggle" aria-pressed="true" aria-label="방문 동선 표시"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>동선</button>
@@ -1001,6 +1029,7 @@
       <div class="map" id="map" role="region" aria-label="방문 위치 지도" tabindex="-1"></div>
       <p class="mapempty" id="mapEmpty" hidden></p>
       <p class="maploading" id="mapLoading" hidden>위치를 찾는 중…</p>
+      <button type="button" class="mapfull-btn" id="mapFullToggle" aria-pressed="false" aria-label="지도 전체화면으로 보기"><span id="mapFullLabel">전체화면</span></button>
     </div>
     <p class="mapnote" id="mapNote" hidden></p>
     <div class="mappick" id="mapPickBar" hidden>
@@ -1030,7 +1059,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'나 핀 팝업의 '위치 보정'으로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -1194,6 +1223,8 @@
     deleteArmed: false,
     lastFocus: null,
     mapCollapsed: false,
+    mapFull: false,
+    mapLatLngs: null,
     showRoute: true,
     mapDate: '',
     mapDatePinned: false,
@@ -2815,9 +2846,7 @@
       html += '<a class="mpop-btn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</a>';
     }
     html += '</div>';
-    if (v.address) {
-      html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-pick" data-map-pick-addr="' + esc(v.address) + '" data-map-pick-name="' + esc(who) + '" aria-label="' + esc(who + ' 위치 보정') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>위치 보정</button></div>';
-    }
+    html += '<div class="mpop-acts mpop-acts2"><button type="button" class="mpop-btn mpop-edit" data-map-edit-id="' + esc(v.id || '') + '" aria-label="' + esc(who + ' 일정 수정') + '">수정</button></div>';
     html += '</div>';
     return html;
   }
@@ -2921,6 +2950,7 @@
       mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
     }
+    state.mapLatLngs = latlngs;
     if (state.showRoute && latlngs.length >= 2) {
       state.mapGroup.addLayer(L.polyline(latlngs, {
         color: '#1D4ED8', weight: 3, opacity: 0.8, dashArray: '4 8', lineCap: 'round'
@@ -2952,6 +2982,58 @@
     if (collapsed) {
       $('mapPickBar').hidden = true;
       if ($('map')) $('map').classList.remove('picking');
+    }
+  }
+
+  /* ---------- map fullscreen (CSS overlay) ---------- */
+  function refitMapView() {
+    var map = state.map;
+    var L = getLeaflet();
+    if (!map || !L) return;
+    var pts = state.mapLatLngs || [];
+    if (!pts.length) return;
+    try {
+      if (pts.length === 1) {
+        var z = (typeof map.getZoom === 'function') ? map.getZoom() : 14;
+        map.setView(pts[0], (z && z >= 3) ? z : 14);
+      } else {
+        map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 14 });
+      }
+    } catch (e) {}
+  }
+  function setMapFullscreen(on) {
+    var panel = $('mapPanel');
+    if (!panel) return;
+    on = !!on;
+    if (on === !!state.mapFull) {
+      if (on) document.documentElement.classList.add('noscroll');
+      return;
+    }
+    state.mapFull = on;
+    if (on) {
+      state.mapCollapsed = false;
+      panel.classList.remove('collapsed');
+      panel.classList.add('map-fullscreen');
+      document.documentElement.classList.add('noscroll');
+    } else {
+      panel.classList.remove('map-fullscreen');
+      if ($('ov').hidden) document.documentElement.classList.remove('noscroll');
+    }
+    var btn = $('mapFullToggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? '지도 전체화면 축소' : '지도 전체화면으로 보기');
+      var lbl = $('mapFullLabel');
+      if (lbl) lbl.textContent = on ? '축소' : '전체화면';
+    }
+    var map = state.map;
+    if (map) {
+      try { map.invalidateSize(); } catch (e) {}
+      refitMapView();
+      setTimeout(function () {
+        try { map.invalidateSize(); } catch (e) {}
+        refitMapView();
+      }, 60);
     }
   }
 
@@ -3661,7 +3743,7 @@
     state.acSeq++;
     if (state.acTimer) { clearTimeout(state.acTimer); state.acTimer = null; }
     closeAddrSuggest();
-    document.documentElement.classList.remove('noscroll');
+    if (!state.mapFull) document.documentElement.classList.remove('noscroll');
     state.sheetId = null;
     state.deleteArmed = false;
     var lf = state.lastFocus;
@@ -3821,6 +3903,9 @@
         setTimeout(function () { try { state.map.invalidateSize(); } catch (e) {} }, 0);
       }
     });
+    $('mapFullToggle').addEventListener('click', function () {
+      setMapFullscreen(!state.mapFull);
+    });
     $('routeToggle').addEventListener('click', function () {
       state.showRoute = !state.showRoute;
       render();
@@ -3836,13 +3921,14 @@
       if (b.getAttribute('data-pick-now') === '1') useCurrentLocation(addr, nm);
       else startPick(addr, nm);
     });
-    // 핀 팝업 안의 '위치 보정' 버튼 (Leaflet 팝업은 #map 안에 그려진다)
+    // 핀 팝업 안의 '수정' 버튼 (Leaflet 팝업은 #map 안에 그려진다) → 기존 일정 수정 창을 연다
     $('map').addEventListener('click', function (e) {
       if (!e.target || !e.target.closest) return;
-      var b = e.target.closest('[data-map-pick-addr]');
+      var b = e.target.closest('[data-map-edit-id]');
       if (!b) return;
       if (e.stopPropagation) e.stopPropagation();
-      startPick(b.getAttribute('data-map-pick-addr'), b.getAttribute('data-map-pick-name'));
+      var editId = b.getAttribute('data-map-edit-id');
+      if (editId) openSheet(editId);
     });
 
     $('q').addEventListener('input', function () {
@@ -4046,12 +4132,16 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      var isEsc = !!(e.key === 'Escape' || e.keyCode === 27);
       if (!$('authOv').hidden) {
-        if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeAuth(); return; }
+        if (isEsc) { e.preventDefault(); closeAuth(); return; }
       }
-      if ($('ov').hidden) return;
-      if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeSheet(); return; }
-      if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
+      if (!$('ov').hidden) {
+        if (isEsc) { e.preventDefault(); closeSheet(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
+        return;
+      }
+      if (state.mapFull && isEsc) { e.preventDefault(); setMapFullscreen(false); return; }
     });
 
     // 클라우드 동기화 바·로그인 모달
