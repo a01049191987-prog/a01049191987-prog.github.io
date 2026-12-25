@@ -649,6 +649,7 @@
   .maplegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; line-height: 1.3; color: var(--quiet); }
   .maplegend .lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .maplegend .lgdone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+  .maplegend .lgr { display: inline-block; width: 16px; height: 0; border-top: 3px dashed #EA580C; border-radius: 2px; }
   .mapbox { position: relative; z-index: 1; isolation: isolate; min-width: 0; }
   .map {
     position: relative; z-index: 0; isolation: isolate;
@@ -1007,7 +1008,7 @@
     <div class="maphead">
       <div class="maphead-main">
         <h3 class="maptitle" id="mapTitle">방문 지도</h3>
-        <p class="maphint">번호는 방문 순서 · 핀을 누르면 전화·문자·길찾기·수정이 열려요</p>
+        <p class="maphint">번호는 방문 순서 · 보류한 일정은 빠지고 남은 순서대로 다시 번호를 매겨요 · 핀을 누르면 전화·문자·길찾기·수정이 열려요</p>
       </div>
       <div class="maphead-acts">
         <button type="button" class="maptog" id="routeToggle" aria-pressed="true" aria-label="방문 동선 표시"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>동선</button>
@@ -1024,6 +1025,7 @@
       <span class="lg"><i class="dot relocate"></i>위치변경</span>
       <span class="lg"><i class="dot service"></i>서비스</span>
       <span class="lg"><i class="lgdone"></i>완료(흐리게)</span>
+      <span class="lg"><i class="lgr"></i>방문 동선</span>
     </div>
     <div class="mapbox">
       <div class="map" id="map" role="region" aria-label="방문 위치 지도" tabindex="-1"></div>
@@ -2938,13 +2940,15 @@
     var latlngs = [];
     for (var j = 0; j < entries.length; j++) {
       var e = entries[j];
+      // 번호는 지도에 실제로 그려지는 핀(보류·주소 없음·위치 못 찾음 제외)만 1번부터 연속으로 매긴다
       var num = j + 1;
       var latlng = [e.lat, e.lon];
       latlngs.push(latlng);
       var mk = L.marker(latlng, {
         icon: pinIcon(L, e.v, num),
         title: num + '. ' + (e.v.name || '고객') + ' · ' + e.v.type,
-        keyboard: true
+        keyboard: true,
+        zIndexOffset: (entries.length - j) * 1000 // 핀이 겹쳐도 앞 번호가 뒤 번호에 가리지 않게 앞 번호를 위에 그린다
       });
       mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
       state.mapGroup.addLayer(mk);
@@ -2952,7 +2956,7 @@
     state.mapLatLngs = latlngs;
     if (state.showRoute && latlngs.length >= 2) {
       state.mapGroup.addLayer(L.polyline(latlngs, {
-        color: '#1D4ED8', weight: 3, opacity: 0.8, dashArray: '4 8', lineCap: 'round'
+        color: '#EA580C', weight: 4, opacity: 0.9, dashArray: '4 8', lineCap: 'round' // 주황 점선: OSM의 파란 배 항로와 구분
       }));
     }
     var sig = '';
@@ -3539,7 +3543,7 @@
     var nm = v.name || '고객';
     render();
     focusHold(id);
-    setStatus(nm + '님 방문을 ' + (next ? '보류로 표시했습니다. 지도에서 숨겼습니다.' : '보류에서 풀었습니다.'));
+    setStatus(nm + '님 방문을 ' + (next ? '보류로 표시했습니다. 지도에서 숨기고 남은 일정의 번호·동선을 다시 매겼습니다.' : '보류에서 풀었습니다. 지도에 다시 넣고 번호를 다시 매겼습니다.'));
   }
 
   /* ---------- copy phone ---------- */
