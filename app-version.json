@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apkUrl": "https://a01049191987-prog.github.io/OnTap-v1.4-debug.apk",
-  "sha256": "e9af15736e4eab069811c520a70f5e836ff2480597efed4a11c5ef56c888350f",
-  "notes": "앱 이름 OnTap 변경, 새 주황 On/Tap 아이콘 적용, 앱 내 업데이트 확인 기능 추가"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://a01049191987-prog.github.io/OnTap-v1.5-debug.apk",
+  "sha256": "f77279fcf3566562d2cd9f8ae88827707e50fdfe9da590dca81a236cd805bcaf",
+  "notes": "새 버전 알림창 자동 표시 추가"
 }
