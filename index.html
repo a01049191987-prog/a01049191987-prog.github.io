@@ -4466,11 +4466,9 @@
       focusAfterDelete();
     });
 
+    // 수정·추가 창은 바깥(배경·지도)을 눌러도 닫히지 않는다 — ×·취소·저장(또는 삭제 완료)으로만 닫힘
     $('closeBtn').addEventListener('click', closeSheet);
     $('cancelBtn').addEventListener('click', closeSheet);
-    $('ov').addEventListener('click', function (e) {
-      if (e.target === $('ov')) closeSheet();
-    });
 
     document.addEventListener('keydown', function (e) {
       var isEsc = !!(e.key === 'Escape' || e.keyCode === 27);
@@ -4478,7 +4476,7 @@
         if (isEsc) { e.preventDefault(); closeAuth(); return; }
       }
       if (!$('ov').hidden) {
-        if (isEsc) { e.preventDefault(); closeSheet(); return; }
+        // ESC 키로도 닫지 않는다 (탭 이동만 가둠)
         if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
         return;
       }
