@@ -3021,7 +3021,7 @@
         keyboard: true,
         zIndexOffset: (entries.length - j) * 1000 // 핀이 겹쳐도 앞 번호가 뒤 번호에 가리지 않게 앞 번호를 위에 그린다
       });
-      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true });
+      mk.bindPopup(buildPopupHtml(e.v, num, e.approx, e.kind, e.manual), { maxWidth: 280, minWidth: 210, autoPan: true, autoClose: true, closeOnClick: false });
       state.mapGroup.addLayer(mk);
       if (state.mapMarkers) state.mapMarkers[e.v.id] = mk;
     }
