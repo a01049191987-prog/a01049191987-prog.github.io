@@ -2783,7 +2783,7 @@
     var el = $('map');
     if (!el) return null;
     try {
-      var map = L.map(el, { scrollWheelZoom: false });
+      var map = L.map(el, { scrollWheelZoom: true });
       map.setView(JEJU_CENTER, 9);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
