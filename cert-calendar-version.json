@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apkUrl": "https://a01049191987-prog.github.io/cert-calendar/cert-dday-calendar-v1.4-debug.apk",
-  "sha256": "883387d5aca003dc9b90534aeb11dbda676fb243f1fe20962be1acbfbecb93b4",
-  "notes": "업데이트 직후 홈 화면 위젯이 빈 칸으로 보이던 문제 수정"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://a01049191987-prog.github.io/cert-calendar/cert-dday-calendar-v1.5-debug.apk",
+  "sha256": "6dce15190642ffb75d52f2c5357178f0eaac582fd4e2e67e49aba447a5bd77e8",
+  "notes": "큐넷 공식 시험일정 연동 — 종목 613종 검색·추가, 2027년(미공고 시 2026년 기준) 공식 일정을 달력·위젯에 반영"
 }
