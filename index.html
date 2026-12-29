@@ -793,7 +793,7 @@
   .mpop-confirm:active { transform: scale(.97); }
   .mpop-btn {
     flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 40px; padding: 0 8px; border-radius: 10px;
+    min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; cursor: pointer;
     background: var(--fill); color: var(--text); text-decoration: none;
     font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
   }
@@ -829,6 +829,63 @@
   .authacts .btn { padding: 0 10px; }
   .authnote { margin: 10px 2px 0; min-height: 1em; font-size: 12px; line-height: 1.4; color: var(--quiet); }
   .authfoot { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
+
+  /* ---------- 길찾기 앱 선택 (T맵 · 카카오내비 · 네이버지도) ---------- */
+  .navov { z-index: 2200; }
+  .navsheet { max-width: 420px; }
+  .navapps { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .navapp {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 58px; padding: 0 14px;
+    border: 0; border-radius: 14px; background: var(--fill); color: var(--text);
+    font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; text-align: left;
+    cursor: pointer; transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .navapp:active { transform: scale(.98); }
+  .navapp:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .navapp-ico {
+    flex: none; width: 34px; height: 34px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; line-height: 1; color: #FFFFFF;
+  }
+  .navapp-ico.tmap { background: #E60012; }
+  .navapp-ico.kakaonavi { background: #FEE500; color: #191919; }
+  .navapp-ico.naver { background: #03C75A; }
+  .navapp-name { flex: 1 1 auto; min-width: 0; }
+  .navapp-go { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .navfoot { margin-top: 14px; }
+  .navremember {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; color: var(--quiet); cursor: pointer;
+  }
+  .navremember input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--key); cursor: pointer; }
+  .navweb {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 6px;
+    margin-top: 12px; font-size: 12.5px; color: var(--quiet);
+  }
+  .navweblink {
+    min-height: 32px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent;
+    color: var(--quiet); font: inherit; font-size: 12.5px; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .navweblink:active { transform: scale(.97); }
+  .navdef { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--quiet); text-align: center; }
+  .navdef .navweblink { min-height: 28px; }
+  .navnote { margin: 10px 0 0; font-size: 12.5px; line-height: 1.4; font-weight: 600; color: var(--warn); text-align: center; }
+  .navtoast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 2300; display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+    padding: 9px 10px 9px 16px; border-radius: 999px; background: var(--key); color: var(--on-key);
+    box-shadow: 0 8px 24px rgb(15 23 42 / .28); font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .navtoast-btn {
+    flex: none; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: rgb(255 255 255 / .16); color: var(--on-key); font: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .navtoast-btn:active { transform: scale(.97); }
 
   /* ---------- narrow phones ---------- */
   @media (max-width: 345px) {
@@ -1198,6 +1255,38 @@
   </div>
 </div>
 
+<div class="ov navov" id="navOv" hidden>
+  <div class="sheet navsheet" id="navSheet" role="dialog" aria-modal="true" aria-labelledby="navTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="navTitle">길찾기</h2>
+        <p class="shint" id="navHint"></p>
+      </div>
+      <button type="button" class="xbtn" id="navCloseBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="navapps" id="navApps" role="group" aria-label="길찾기 앱 선택">
+      <button type="button" class="navapp" data-nav-app="tmap" aria-label="T맵으로 길찾기"><span class="navapp-ico tmap" aria-hidden="true">T</span><span class="navapp-name">T맵</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      <button type="button" class="navapp" data-nav-app="kakaonavi" aria-label="카카오내비로 길찾기"><span class="navapp-ico kakaonavi" aria-hidden="true">K</span><span class="navapp-name">카카오내비</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      <button type="button" class="navapp" data-nav-app="naver" aria-label="네이버지도로 길찾기"><span class="navapp-ico naver" aria-hidden="true">N</span><span class="navapp-name">네이버지도</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+    </div>
+    <div class="navfoot">
+      <label class="navremember"><input type="checkbox" id="navRemember"><span>선택한 앱을 기본으로 기억</span></label>
+    </div>
+    <div class="navweb" id="navWebRow">
+      <span class="navweb-label">웹으로 열기</span>
+      <button type="button" class="navweblink" data-nav-web="kakao">카카오맵(웹)</button>
+      <button type="button" class="navweblink" data-nav-web="naver">네이버지도(웹)</button>
+    </div>
+    <p class="navdef" id="navDefaultRow" hidden><span id="navDefaultLabel"></span><button type="button" class="navweblink" id="navDefaultClear">기본 앱 해제</button></p>
+    <p class="navnote" id="navNote" role="status" aria-live="polite" hidden></p>
+  </div>
+</div>
+
+<div class="navtoast" id="navToast" hidden>
+  <span id="navToastText"></span>
+  <button type="button" class="navtoast-btn" id="navToastChange">변경</button>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -1252,6 +1341,7 @@
     geoErrors: {},
     pickAddr: '',
     pickName: '',
+    navLastFocus: null,
     acItems: [],
     acIndex: -1,
     acSeq: 0,
@@ -2893,8 +2983,7 @@
     if (tel) html += '<a class="mpop-btn" href="' + esc(tel) + '" aria-label="' + esc(who + '에게 전화 걸기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>전화</a>';
     if (sms) html += '<a class="mpop-btn" href="' + esc(sms) + '" aria-label="' + esc(who + '에게 문자 보내기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-message-square"></use></svg>문자</a>';
     if (v.address) {
-      var dirHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address);
-      html += '<a class="mpop-btn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</a>';
+      html += '<button type="button" class="mpop-btn mpop-dir" data-dir-id="' + esc(v.id || '') + '" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>길찾기</button>';
     }
     html += '</div>';
     var confirmed = !!v.scheduleConfirmed;
@@ -3225,8 +3314,7 @@
       html += '<button type="button" class="actbtn actcopy" data-copy-phone="' + esc(copyVal) + '" aria-label="' + esc(copyVal + ' 번호 복사') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg><span class="actlabel">번호복사</span></button>';
     }
     if (v.address) {
-      var dirHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.address);
-      html += '<a class="actbtn dirbtn" href="' + esc(dirHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span class="actlabel">길찾기</span></a>';
+      html += '<button type="button" class="actbtn dirbtn" data-dir-id="' + esc(v.id) + '" aria-label="' + esc(who + ' 주소로 길찾기') + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg><span class="actlabel">길찾기</span></button>';
     }
     html += '<div class="vtoggles">';
     html += '<button type="button" class="toggle ' + (isDone ? 'y' : 'n') + '" data-done-toggle="1" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료, 누르면 진행 전으로 바뀝니다' : '진행 전, 누르면 완료로 바뀝니다') + '">';
@@ -3951,6 +4039,191 @@
     } catch (e) {}
   }
 
+  /* ---------- 길찾기 앱 선택 (T맵 · 카카오내비 · 네이버지도) ---------- */
+  var NAV_KEY = 'nav_default_app';
+  var NAV_APPS = ['tmap', 'kakaonavi', 'naver'];
+  var NAV_APP_LABEL = { tmap: 'T맵', kakaonavi: '카카오내비', naver: '네이버지도' };
+  var navPending = null;
+  var navLastDest = null;
+  var navToastTimer = null;
+  var navFallbackTimer = null;
+
+  function isMobileUa() {
+    try {
+      var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+      return /Android|iPhone|iPad|iPod/i.test(ua);
+    } catch (e) { return false; }
+  }
+  function isInOnTapApp() {
+    try { return !!(window.AndroidAppBridge || window.AndroidWidgetBridge); } catch (e) { return false; }
+  }
+  function getNavDefault() {
+    try {
+      var v = localStorage.getItem(NAV_KEY) || '';
+      return NAV_APPS.indexOf(v) >= 0 ? v : '';
+    } catch (e) { return ''; }
+  }
+  function setNavDefault(app) {
+    try {
+      if (app && NAV_APPS.indexOf(app) >= 0) localStorage.setItem(NAV_KEY, app);
+      else localStorage.removeItem(NAV_KEY);
+    } catch (e) {}
+  }
+  function navDestForVisit(v) {
+    if (!v) return null;
+    var addr = cleanAddr(v.address);
+    if (!addr) return null;
+    var name = str(v.name).replace(/\s+/g, ' ').trim() || '고객';
+    var lat = null, lng = null;
+    var c = readGeoCache(addr);
+    if (c && !c.fail && typeof c.lat === 'number' && typeof c.lon === 'number' && isFinite(c.lat) && isFinite(c.lon)) {
+      lat = c.lat; lng = c.lon;
+    }
+    return { id: str(v.id), name: name, addr: addr, lat: lat, lng: lng };
+  }
+  function navHasCoord(dest) {
+    return !!(dest && typeof dest.lat === 'number' && typeof dest.lng === 'number' && isFinite(dest.lat) && isFinite(dest.lng));
+  }
+  function buildNaviUrls(dest) {
+    var name = encodeURIComponent(dest.name || '고객');
+    var addr = encodeURIComponent(dest.addr || '');
+    var has = navHasCoord(dest);
+    var lat = has ? String(dest.lat) : '';
+    var lng = has ? String(dest.lng) : '';
+    var out = {
+      tmap: { scheme: '', web: '' },
+      kakaonavi: { scheme: '', web: '' },
+      naver: { scheme: '', web: '' },
+      kakaoWeb: '', naverWeb: '', tmapWeb: ''
+    };
+    if (has) {
+      out.tmap.scheme = 'tmap://route?goalname=' + name + '&goalx=' + lng + '&goaly=' + lat;
+      out.kakaonavi.scheme = 'kakaonavi://navigate?name=' + name + '&x=' + lng + '&y=' + lat + '&coord_type=wgs84';
+      out.naver.scheme = 'nmap://navigation?dlat=' + lat + '&dlng=' + lng + '&dname=' + name + '&appname=com.jiho.installerschedule';
+      out.kakaoWeb = 'https://map.kakao.com/link/to/' + name + ',' + lat + ',' + lng;
+      out.naverWeb = 'https://map.naver.com/v5/directions/-/-/-/car?c=' + lng + ',' + lat + ',15,0,0,0,dh';
+    } else {
+      out.tmap.scheme = 'tmap://search?name=' + addr;
+      out.naver.scheme = 'nmap://search?query=' + addr + '&appname=com.jiho.installerschedule';
+      out.kakaoWeb = 'https://map.kakao.com/link/search/' + addr;
+      out.naverWeb = 'https://map.naver.com/p/search/' + addr;
+    }
+    out.tmap.web = out.kakaoWeb;
+    out.tmapWeb = out.kakaoWeb;
+    out.kakaonavi.web = out.kakaoWeb;
+    out.naver.web = out.naverWeb;
+    return out;
+  }
+  function navWebOpen(url) {
+    try {
+      if (typeof window !== 'undefined' && window && typeof window.open === 'function') {
+        var w = window.open(url, '_blank');
+        if (w) { try { w.opener = null; } catch (e) {} return true; }
+      }
+    } catch (e) {}
+    try { window.location.href = url; } catch (e2) {}
+    return false;
+  }
+  function showNavNote(msg) {
+    var el = $('navNote');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function hideNavToast() {
+    var t = $('navToast');
+    if (t) t.hidden = true;
+    if (navToastTimer) { clearTimeout(navToastTimer); navToastTimer = null; }
+  }
+  function showNavToast(app) {
+    var t = $('navToast'), txt = $('navToastText');
+    if (!t || !txt) return;
+    txt.textContent = NAV_APP_LABEL[app] + '로 열었어요';
+    t.hidden = false;
+    if (navToastTimer) clearTimeout(navToastTimer);
+    navToastTimer = setTimeout(function () { t.hidden = true; navToastTimer = null; }, 5000);
+  }
+  function launchNaviApp(app, dest) {
+    if (!dest || NAV_APPS.indexOf(app) === -1) return false;
+    var u = buildNaviUrls(dest);
+    if (!isMobileUa()) {
+      // PC: T맵은 모바일 전용 안내, 카카오내비·네이버지도는 지도 웹으로 새 탭
+      if (app === 'tmap') { showNavNote('T맵 길찾기는 모바일 앱에서만 열려요'); return false; }
+      navWebOpen(app === 'naver' ? u.naverWeb : u.kakaoWeb);
+      closeNav();
+      return true;
+    }
+    var scheme = u[app] ? u[app].scheme : '';
+    var fallback = u[app] && u[app].web ? u[app].web : u.kakaoWeb;
+    if (!scheme) {
+      navWebOpen(fallback);
+      closeNav();
+      return true;
+    }
+    if (navFallbackTimer) { clearTimeout(navFallbackTimer); navFallbackTimer = null; }
+    var switched = false;
+    var onVis = function () { if (document.visibilityState === 'hidden') switched = true; };
+    try { document.addEventListener('visibilitychange', onVis); } catch (e) {}
+    try { window.location.href = scheme; } catch (e) {}
+    navFallbackTimer = setTimeout(function () {
+      navFallbackTimer = null;
+      try { if (document.removeEventListener) document.removeEventListener('visibilitychange', onVis); } catch (e) {}
+      if (switched || document.visibilityState === 'hidden') return;
+      if (isInOnTapApp()) return; // OnTap 앱 안에서는 네이티브가 스토어·지도 웹으로 폴백한다
+      navWebOpen(fallback);
+    }, 1500);
+    closeNav();
+    return true;
+  }
+  function openNavDest(dest) {
+    if (!dest) return;
+    navPending = dest;
+    navLastDest = dest;
+    showNavNote('');
+    $('navHint').textContent = dest.name + (dest.addr ? ' · ' + dest.addr : '');
+    $('navRemember').checked = false;
+    var def = getNavDefault();
+    if (def) {
+      $('navDefaultLabel').textContent = '기본 앱: ' + NAV_APP_LABEL[def];
+      $('navDefaultRow').hidden = false;
+    } else {
+      $('navDefaultRow').hidden = true;
+    }
+    if (!isMobileUa()) showNavNote('PC에서는 카카오·네이버 지도 웹으로 열려요. T맵은 모바일 앱에서만 열려요.');
+    state.navLastFocus = document.activeElement;
+    $('navOv').hidden = false;
+    document.documentElement.classList.add('noscroll');
+    try { $('navSheet').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function openNav(visitId) {
+    var dest = navDestForVisit(findVisit(visitId));
+    if (dest) openNavDest(dest);
+  }
+  function closeNav() {
+    if ($('navOv').hidden) return;
+    $('navOv').hidden = true;
+    navPending = null;
+    showNavNote('');
+    if ($('ov').hidden && !state.mapFull) document.documentElement.classList.remove('noscroll');
+    var lf = state.navLastFocus;
+    state.navLastFocus = null;
+    if (lf && lf.focus) {
+      try { lf.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  function startDirections(visitId) {
+    var dest = navDestForVisit(findVisit(visitId));
+    if (!dest) return;
+    hideNavToast();
+    var def = getNavDefault();
+    if (def && isMobileUa()) {
+      navLastDest = dest;
+      if (launchNaviApp(def, dest)) showNavToast(def);
+      return;
+    }
+    openNavDest(dest);
+  }
+
   /* ---------- sheet ---------- */
   function showErr(msg) {
     var el = $('ferr');
@@ -4079,8 +4352,8 @@
     }
   }
 
-  function trapTab(e) {
-    var sheet = $('sheet');
+  function trapTab(e, root) {
+    var sheet = root || $('sheet');
     var nodes = sheet.querySelectorAll('button, input, select, textarea, a[href]');
     var list = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -4248,9 +4521,16 @@
       if (b.getAttribute('data-pick-now') === '1') useCurrentLocation(addr, nm);
       else startPick(addr, nm);
     });
-    // 핀 팝업 안의 '수정' 버튼 (Leaflet 팝업은 #map 안에 그려진다) → 기존 일정 수정 창을 연다
+    // 핀 팝업 안의 '길찾기' 버튼 → T맵·카카오내비·네이버지도 선택 모달
     $('map').addEventListener('click', function (e) {
       if (!e.target || !e.target.closest) return;
+      var dirb = e.target.closest('[data-dir-id]');
+      if (dirb) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.preventDefault) e.preventDefault();
+        startDirections(dirb.getAttribute('data-dir-id'));
+        return;
+      }
       var b = e.target.closest('[data-map-edit-id]');
       if (!b) return;
       if (e.stopPropagation) e.stopPropagation();
@@ -4271,6 +4551,37 @@
         var holdId = hb.getAttribute('data-map-hold-id');
         if (holdId) toggleHold(holdId, !!hb.checked);
       }
+    });
+
+    // 길찾기 앱 선택 모달 (T맵 · 카카오내비 · 네이버지도)
+    $('navApps').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-nav-app]') : null;
+      if (!b) return;
+      var app = b.getAttribute('data-nav-app');
+      var dest = navPending || navLastDest;
+      if (!dest) return;
+      if ($('navRemember').checked) setNavDefault(app);
+      launchNaviApp(app, dest);
+    });
+    $('navCloseBtn').addEventListener('click', closeNav);
+    $('navOv').addEventListener('click', function (e) { if (e.target === $('navOv')) closeNav(); });
+    $('navWebRow').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-nav-web]') : null;
+      if (!b) return;
+      var dest = navPending || navLastDest;
+      if (!dest) return;
+      var u = buildNaviUrls(dest);
+      navWebOpen(b.getAttribute('data-nav-web') === 'naver' ? u.naverWeb : u.kakaoWeb);
+      closeNav();
+    });
+    $('navDefaultClear').addEventListener('click', function () {
+      setNavDefault('');
+      $('navDefaultRow').hidden = true;
+    });
+    $('navToastChange').addEventListener('click', function () {
+      var dest = navLastDest;
+      hideNavToast();
+      if (dest) openNavDest(dest);
     });
 
     $('q').addEventListener('input', function () {
@@ -4322,6 +4633,12 @@
       var dayAdd = t.closest('[data-add-date]');
       if (dayAdd) {
         openSheet(null, dayAdd.getAttribute('data-add-date') || '');
+        return;
+      }
+      var dirBtn = t.closest('[data-dir-id]');
+      if (dirBtn) {
+        if (e.preventDefault) e.preventDefault();
+        startDirections(dirBtn.getAttribute('data-dir-id'));
         return;
       }
       var copyBtn = t.closest('[data-copy-phone]');
@@ -4485,6 +4802,11 @@
       var isEsc = !!(e.key === 'Escape' || e.keyCode === 27);
       if (!$('authOv').hidden) {
         if (isEsc) { e.preventDefault(); closeAuth(); return; }
+      }
+      if (!$('navOv').hidden) {
+        if (isEsc) { e.preventDefault(); closeNav(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('navSheet'));
+        return;
       }
       if (!$('ov').hidden) {
         // ESC 키로도 닫지 않는다 (탭 이동만 가둠)

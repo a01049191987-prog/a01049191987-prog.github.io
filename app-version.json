@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://a01049191987-prog.github.io/OnTap-v1.5-debug.apk",
-  "sha256": "f77279fcf3566562d2cd9f8ae88827707e50fdfe9da590dca81a236cd805bcaf",
-  "notes": "새 버전 알림창 자동 표시 추가"
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apkUrl": "https://a01049191987-prog.github.io/OnTap-v1.6-debug.apk",
+  "sha256": "de1b762b440adcc61ba4a185dd6594ee521bb995a4ee4c9790bf3c12ba238faa",
+  "notes": "T맵 · 카카오내비 · 네이버지도 길찾기 선택 연동 (앱·위젯)"
 }
