@@ -830,7 +830,7 @@
   .authnote { margin: 10px 2px 0; min-height: 1em; font-size: 12px; line-height: 1.4; color: var(--quiet); }
   .authfoot { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.5; color: var(--quiet); }
 
-  /* ---------- 길찾기 앱 선택 (T맵 · 카카오내비 · 네이버지도) ---------- */
+  /* ---------- 길찾기 앱 선택 (T맵 · 카카오맵(내비) · 네이버지도) ---------- */
   .navov { z-index: 2200; }
   .navsheet { max-width: 420px; }
   .navapps { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -850,10 +850,11 @@
     font-size: 15px; font-weight: 800; line-height: 1; color: #FFFFFF;
   }
   .navapp-ico.tmap { background: #E60012; }
-  .navapp-ico.kakaonavi { background: #FEE500; color: #191919; }
+  .navapp-ico.kakaomap { background: #FEE500; color: #191919; }
   .navapp-ico.naver { background: #03C75A; }
   .navapp-name { flex: 1 1 auto; min-width: 0; }
   .navapp-go { width: 18px; height: 18px; color: var(--faint); flex: none; }
+  .navsub { margin: 9px 2px 0; font-size: 12px; line-height: 1.4; color: var(--quiet); text-align: center; }
   .navfoot { margin-top: 14px; }
   .navremember {
     display: inline-flex; align-items: center; gap: 8px;
@@ -1266,9 +1267,10 @@
     </div>
     <div class="navapps" id="navApps" role="group" aria-label="길찾기 앱 선택">
       <button type="button" class="navapp" data-nav-app="tmap" aria-label="T맵으로 길찾기"><span class="navapp-ico tmap" aria-hidden="true">T</span><span class="navapp-name">T맵</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
-      <button type="button" class="navapp" data-nav-app="kakaonavi" aria-label="카카오내비로 길찾기"><span class="navapp-ico kakaonavi" aria-hidden="true">K</span><span class="navapp-name">카카오내비</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
+      <button type="button" class="navapp" data-nav-app="kakaomap" aria-label="카카오맵으로 길찾기"><span class="navapp-ico kakaomap" aria-hidden="true">K</span><span class="navapp-name">카카오맵(내비)</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
       <button type="button" class="navapp" data-nav-app="naver" aria-label="네이버지도로 길찾기"><span class="navapp-ico naver" aria-hidden="true">N</span><span class="navapp-name">네이버지도</span><svg class="glyph navapp-go" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></button>
     </div>
+    <p class="navsub" id="navSub">카카오맵(내비)은 카카오맵 길찾기에서 ‘내비게이션’을 누르면 카카오내비로 이어져요.</p>
     <div class="navfoot">
       <label class="navremember"><input type="checkbox" id="navRemember"><span>선택한 앱을 기본으로 기억</span></label>
     </div>
@@ -4039,10 +4041,15 @@
     } catch (e) {}
   }
 
-  /* ---------- 길찾기 앱 선택 (T맵 · 카카오내비 · 네이버지도) ---------- */
+  /* ---------- 길찾기 앱 선택 (T맵 · 카카오맵(내비) · 네이버지도) ---------- */
+  // v1.6.1: 카카오내비 전용 스킴은 카카오 공식 지원이 없고 인증 파라미터(appkey 등)가 없으면
+  // 거부돼서, 인증키가 필요 없는 공식 카카오맵 길찾기 스킴(kakaomap://route)으로 바꿨다.
+  // 카카오맵 길찾기 화면에서 '내비게이션'을 누르면 카카오내비로 안내한다. 예전 기본 앱 값('kakaonavi')은 'kakaomap'으로 이어받는다.
   var NAV_KEY = 'nav_default_app';
-  var NAV_APPS = ['tmap', 'kakaonavi', 'naver'];
-  var NAV_APP_LABEL = { tmap: 'T맵', kakaonavi: '카카오내비', naver: '네이버지도' };
+  var NAV_APPS = ['tmap', 'kakaomap', 'naver'];
+  var NAV_LEGACY = { kakaonavi: 'kakaomap' };
+  var NAV_APP_LABEL = { tmap: 'T맵', kakaomap: '카카오맵(내비)', naver: '네이버지도' };
+  var NAV_APP_TOAST = { tmap: 'T맵으로 열었어요', kakaomap: '카카오맵 길찾기로 열었어요', naver: '네이버지도로 열었어요' };
   var navPending = null;
   var navLastDest = null;
   var navToastTimer = null;
@@ -4057,15 +4064,23 @@
   function isInOnTapApp() {
     try { return !!(window.AndroidAppBridge || window.AndroidWidgetBridge); } catch (e) { return false; }
   }
+  function normalizeNavApp(v) {
+    var a = String(v || '');
+    if (NAV_LEGACY[a]) a = NAV_LEGACY[a];
+    return NAV_APPS.indexOf(a) >= 0 ? a : '';
+  }
   function getNavDefault() {
     try {
-      var v = localStorage.getItem(NAV_KEY) || '';
-      return NAV_APPS.indexOf(v) >= 0 ? v : '';
+      var raw = localStorage.getItem(NAV_KEY) || '';
+      var v = normalizeNavApp(raw);
+      if (v && v !== raw) { try { localStorage.setItem(NAV_KEY, v); } catch (e2) {} }
+      return v;
     } catch (e) { return ''; }
   }
   function setNavDefault(app) {
     try {
-      if (app && NAV_APPS.indexOf(app) >= 0) localStorage.setItem(NAV_KEY, app);
+      var a = normalizeNavApp(app);
+      if (a) localStorage.setItem(NAV_KEY, a);
       else localStorage.removeItem(NAV_KEY);
     } catch (e) {}
   }
@@ -4092,13 +4107,14 @@
     var lng = has ? String(dest.lng) : '';
     var out = {
       tmap: { scheme: '', web: '' },
-      kakaonavi: { scheme: '', web: '' },
+      kakaomap: { scheme: '', web: '' },
       naver: { scheme: '', web: '' },
       kakaoWeb: '', naverWeb: '', tmapWeb: ''
     };
     if (has) {
       out.tmap.scheme = 'tmap://route?goalname=' + name + '&goalx=' + lng + '&goaly=' + lat;
-      out.kakaonavi.scheme = 'kakaonavi://navigate?name=' + name + '&x=' + lng + '&y=' + lat + '&coord_type=wgs84';
+      // 카카오맵 공식 길찾기 스킴(인증키 불필요): ep=위도,경도 · by=car(자동차). 출발지를 빼면 현재 위치에서 출발한다.
+      out.kakaomap.scheme = 'kakaomap://route?ep=' + lat + ',' + lng + '&by=car';
       out.naver.scheme = 'nmap://navigation?dlat=' + lat + '&dlng=' + lng + '&dname=' + name + '&appname=com.jiho.installerschedule';
       out.kakaoWeb = 'https://map.kakao.com/link/to/' + name + ',' + lat + ',' + lng;
       out.naverWeb = 'https://map.naver.com/v5/directions/-/-/-/car?c=' + lng + ',' + lat + ',15,0,0,0,dh';
@@ -4110,7 +4126,7 @@
     }
     out.tmap.web = out.kakaoWeb;
     out.tmapWeb = out.kakaoWeb;
-    out.kakaonavi.web = out.kakaoWeb;
+    out.kakaomap.web = out.kakaoWeb;
     out.naver.web = out.naverWeb;
     return out;
   }
@@ -4138,7 +4154,7 @@
   function showNavToast(app) {
     var t = $('navToast'), txt = $('navToastText');
     if (!t || !txt) return;
-    txt.textContent = NAV_APP_LABEL[app] + '로 열었어요';
+    txt.textContent = NAV_APP_TOAST[app] || (NAV_APP_LABEL[app] + '로 열었어요');
     t.hidden = false;
     if (navToastTimer) clearTimeout(navToastTimer);
     navToastTimer = setTimeout(function () { t.hidden = true; navToastTimer = null; }, 5000);
@@ -4147,7 +4163,7 @@
     if (!dest || NAV_APPS.indexOf(app) === -1) return false;
     var u = buildNaviUrls(dest);
     if (!isMobileUa()) {
-      // PC: T맵은 모바일 전용 안내, 카카오내비·네이버지도는 지도 웹으로 새 탭
+      // PC: T맵은 모바일 전용 안내, 카카오맵(내비)·네이버지도는 지도 웹으로 새 탭
       if (app === 'tmap') { showNavNote('T맵 길찾기는 모바일 앱에서만 열려요'); return false; }
       navWebOpen(app === 'naver' ? u.naverWeb : u.kakaoWeb);
       closeNav();
@@ -4521,7 +4537,7 @@
       if (b.getAttribute('data-pick-now') === '1') useCurrentLocation(addr, nm);
       else startPick(addr, nm);
     });
-    // 핀 팝업 안의 '길찾기' 버튼 → T맵·카카오내비·네이버지도 선택 모달
+    // 핀 팝업 안의 '길찾기' 버튼 → T맵·카카오맵(내비)·네이버지도 선택 모달
     $('map').addEventListener('click', function (e) {
       if (!e.target || !e.target.closest) return;
       var dirb = e.target.closest('[data-dir-id]');
@@ -4553,7 +4569,7 @@
       }
     });
 
-    // 길찾기 앱 선택 모달 (T맵 · 카카오내비 · 네이버지도)
+    // 길찾기 앱 선택 모달 (T맵 · 카카오맵(내비) · 네이버지도)
     $('navApps').addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-nav-app]') : null;
       if (!b) return;
