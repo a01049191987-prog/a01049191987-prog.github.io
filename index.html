@@ -257,6 +257,17 @@
   }
   .listhead h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
   .hint { margin: 0; font-size: 12px; line-height: 1.4; color: var(--quiet); }
+  .listhead-meta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+  .pasttoggle {
+    flex: none; border: 0; border-radius: 999px; background: var(--fill); color: var(--quiet);
+    padding: 3px 8px; font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.25;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform 120ms ease-out, color 140ms ease-out;
+  }
+  .pasttoggle:active { transform: scale(.97); }
+  .pasttoggle[aria-pressed="true"] { color: var(--text); }
+  .pasttoggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .pasttoggle[hidden] { display: none; }
   .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
   .dcards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
   .daysection { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -1118,7 +1129,10 @@
   <section aria-labelledby="listTitle">
     <div class="listhead" id="listHead">
       <h2 id="listTitle">방문 목록</h2>
-      <p class="hint" id="listCount">0건 · 시간순</p>
+      <div class="listhead-meta">
+        <button type="button" class="pasttoggle" id="pastToggle" aria-pressed="false" hidden></button>
+        <p class="hint" id="listCount">0건 · 시간순</p>
+      </div>
     </div>
     <div class="list" id="list"></div>
     <div class="empty" id="emptyAll" hidden>
@@ -1132,7 +1146,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 오늘보다 지난 날짜 일정은 기본으로 숨겨지며 방문 목록 오른쪽의 '지난 날짜 보기'를 누르면 다시 보이고(검색 중에는 지난 일정도 함께 찾습니다), 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -1321,6 +1335,7 @@
     filterType: 'all',
     filterContract: 'all',
     query: '',
+    showPast: false,
     sheetId: null,
     fType: '신규',
     fContract: 'N',
@@ -1407,6 +1422,10 @@
   }
   function todayYMD() {
     return ymdOf(new Date());
+  }
+  // 기기 시간대 기준 오늘 날짜 (한국에서 쓰는 폰은 한국 시간)
+  function localToday() {
+    return todayYMD();
   }
   function shiftYMD(ymd, n) {
     var d = parseYMD(ymd);
@@ -3577,16 +3596,50 @@
     }
   }
 
-  function renderList(filtered, scopedCount) {
+  /* ---------- 지난 날짜 숨김 (2026-12-29) ---------- */
+  // 방문 목록은 오늘(localToday)부터 보여 준다. 오늘보다 이전 날짜(date < 오늘)는 기본으로 숨기고
+  // 저장된 일정(localStorage·Firestore)은 그대로 둔다. 날짜를 하나 골라 보거나(단일 날짜 보기)
+  // 검색어로 찾을 때는 지난 일정도 함께 보여 주고, 전체 보기에서는 토글로 펼쳐 볼 수 있다.
+  function isAllDateView() { return state.selectedDate === 'all' || !state.selectedDate; }
+  function hasSearchQuery() { return !!String(state.query || '').trim(); }
+  function isPastDate(ymd) { return !!ymd && ymd < localToday(); }
+  function listHidesPast() { return isAllDateView() && !hasSearchQuery() && !state.showPast; }
+  // 필터·검색을 통과한 일정을 목록에 보일 것과(visible) 숨긴 지난 일정으로 나눈다
+  function splitListVisits(matched) {
+    var isAll = isAllDateView();
+    var hides = listHidesPast();
+    var out = { visible: [], pastTotal: 0, hiddenPast: 0 };
+    for (var i = 0; i < matched.length; i++) {
+      var past = isPastDate(matched[i].date);
+      if (isAll && past) out.pastTotal++;
+      if (hides && past) { out.hiddenPast++; continue; }
+      out.visible.push(matched[i]);
+    }
+    return out;
+  }
+  function renderPastToggle(info, isAll) {
+    var btn = $('pastToggle');
+    if (!btn) return;
+    var show = isAll && !hasSearchQuery() && info.pastTotal > 0;
+    btn.hidden = !show;
+    btn.setAttribute('aria-pressed', (show && state.showPast) ? 'true' : 'false');
+    btn.textContent = show ? (state.showPast ? '지난 날짜 숨기기' : '지난 날짜 보기 (' + info.pastTotal + '건)') : '';
+  }
+
+  function renderList(filtered, scopedCount, info) {
     var list = $('list');
     list.textContent = '';
-    var isAll = state.selectedDate === 'all' || !state.selectedDate;
+    var isAll = isAllDateView();
     var countEl = $('listCount');
-    var filterEmpty = scopedCount > 0 && filtered.length === 0;
+    var hiddenPast = info ? info.hiddenPast : 0;
+    // 지난 날짜가 숨어 목록이 비어 있을 때는 '조건에 맞는 일정 없음' 대신 오늘·내일·모레 칸과 토글을 그대로 보여 준다
+    var filterEmpty = scopedCount > 0 && filtered.length === 0 && hiddenPast === 0;
+    renderPastToggle(info || { pastTotal: 0, hiddenPast: 0 }, isAll);
 
     if (isAll) {
       if (scopedCount === 0) countEl.textContent = '0건 · 날짜별';
       else if (filtered.length === scopedCount) countEl.textContent = scopedCount + '건 · 날짜별';
+      else if (hiddenPast > 0 && filtered.length + hiddenPast === scopedCount) countEl.textContent = filtered.length + '건 · 날짜별';
       else countEl.textContent = filtered.length + '건 · 전체 ' + scopedCount + '건';
     } else {
       if (scopedCount === 0) countEl.textContent = '0건 · 시간순';
@@ -3625,7 +3678,8 @@
       renderFilters(state.visits.length);
       renderHeadLabels();
       var filtered = filterVisits(scoped);
-      renderList(filtered, scoped.length);
+      var listInfo = splitListVisits(filtered);
+      renderList(listInfo.visible, scoped.length, listInfo);
       applyView();
       // 지도는 지도 전용 날짜 선택(state.mapDate)을 따른다. 사용자가 고르기 전에는 기본값(오늘→가까운 예정일→전체)을 유지·갱신한다
       if (!state.mapDatePinned || !state.mapDate) state.mapDate = defaultMapDate(state.visits);
@@ -4463,6 +4517,8 @@
     if (state.selectedDate && state.selectedDate !== 'all' && probe.date !== state.selectedDate) {
       state.selectedDate = probe.date || 'all';
     }
+    // 전체 보기에서 지난 날짜로 저장·수정했는데 지난 날짜가 숨겨진 상태면, 방금 저장한 일정이 보이도록 토글을 켠다
+    if (isAllDateView() && !state.showPast && isPastDate(probe.date)) state.showPast = true;
 
     render();
     setStatus(name + '님 방문 일정을 ' + (isNew ? '추가했습니다.' : '수정했습니다.'));
@@ -4510,6 +4566,10 @@
     $('addBtn').addEventListener('click', function () { openSheet(null); });
     $('emptyAddBtn').addEventListener('click', function () { openSheet(null); });
     $('emptyResetBtn').addEventListener('click', resetFilters);
+    $('pastToggle').addEventListener('click', function () {
+      state.showPast = !state.showPast;
+      render();
+    });
 
     $('mapCollapseToggle').addEventListener('click', function () {
       state.mapCollapsed = !state.mapCollapsed;
