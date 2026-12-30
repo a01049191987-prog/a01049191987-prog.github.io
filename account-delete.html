@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>OnTap 계정 및 데이터 삭제 안내 · 온도컴퍼니</title>
+<style>
+  :root { --ink:#0f172a; --sub:#64748b; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff; --fill:#f1f5f9; --brand:#E9550B; --warn:#b91c1c; --ok:#15803d; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-size:15.5px; line-height:1.65; word-break: keep-all; overflow-wrap: anywhere; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+  header { display:flex; align-items:center; gap:14px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .mark { flex:none; width:56px; height:56px; border-radius:15px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; letter-spacing:-.02em; box-shadow:0 4px 12px rgba(233,85,11,.25); }
+  header h1 { margin:0; font-size: clamp(19px, 4.6vw, 26px); line-height:1.3; letter-spacing:-.02em; }
+  header p { margin: 2px 0 0; font-size: 13.5px; color: var(--sub); }
+  .meta { margin: 16px 0 18px; font-size: 13.5px; color: var(--sub); }
+  .meta span { display:inline-block; margin-right: 14px; }
+  a { color: #b4470e; font-weight:600; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 14px 0; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  h2 { margin: 0 0 10px; font-size: clamp(16.5px, 3.5vw, 19px); letter-spacing:-.01em; }
+  p { margin: 8px 0; }
+  ol.steps { list-style: none; margin: 10px 0 0; padding: 0; display:flex; flex-direction:column; gap:10px; counter-reset: step; }
+  ol.steps li { position:relative; padding: 2px 0 2px 42px; counter-increment: step; min-height: 32px; }
+  ol.steps li::before { content: counter(step); position:absolute; left:0; top:0; width:30px; height:30px; border-radius:999px; background:var(--brand); color:#fff; font-weight:800; font-size:14.5px; display:flex; align-items:center; justify-content:center; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: var(--fill); padding: 1px 6px; border-radius: 6px; font-weight:700; color: var(--ink); }
+  .note { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+  .note strong { color: var(--warn); }
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--fill); font-weight: 700; white-space: nowrap; }
+  td.nowrap { white-space: nowrap; }
+  ul.plain { margin: 8px 0; padding-left: 20px; }
+  ul.plain li { margin: 5px 0; }
+  .pill { display:inline-block; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: var(--ok); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pill.warn { background: #fee2e2; color: var(--warn); }
+  footer { margin-top: 24px; font-size: 13px; color: var(--sub); text-align: center; }
+  @media (max-width: 480px) {
+    .wrap { padding: 20px 13px 44px; }
+    section { padding: 15px 14px; border-radius: 14px; }
+    .mark { width: 50px; height: 50px; border-radius: 13px; font-size: 18px; }
+    table { font-size: 13px; }
+    th, td { padding: 7px 7px; overflow-wrap: anywhere; }
+    th { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" aria-hidden="true">On</div>
+    <div>
+      <h1>OnTap 계정 및 데이터 삭제 안내</h1>
+      <p>온도컴퍼니</p>
+    </div>
+  </header>
+
+  <p class="meta"><span>시행일: 2026-12-30</span><span>운영: 온도컴퍼니</span><span>문의: <a href="mailto:a01049191987@gmail.com">a01049191987@gmail.com</a></span></p>
+
+  <section>
+    <h2>1. 앱에서 직접 삭제하기 (3단계)</h2>
+    <p>OnTap에 이메일로 로그인해 PC·폰 동기화를 쓰고 있다면, 앱 안에서 계정과 모든 데이터를 바로 삭제할 수 있습니다.</p>
+    <ol class="steps">
+      <li>OnTap 앱을 열고, 맨 위 동기화 줄에서 <code>계정 및 데이터 삭제</code>를 누릅니다.</li>
+      <li><code>정말 삭제할까요?</code> 확인 창에서 삭제되는 내용(클라우드에 저장된 방문 일정 · 로그인 계정 · 이 기기에 저장된 일정)을 확인합니다.</li>
+      <li><code>계정 및 데이터 삭제</code>를 한 번 더 누르면 클라우드 일정 → 계정 → 이 기기 데이터 순으로 <strong>즉시 삭제</strong>됩니다.</li>
+    </ol>
+    <p class="note"><strong>다시 로그인을 요청받을 수 있어요.</strong> 보안을 위해 로그인한 지 오래되면 계정 삭제 전에 재로그인을 요구합니다. 이때는 앱에서 <code>로그아웃</code>한 뒤 다시 로그인하고 <code>계정 및 데이터 삭제</code>를 다시 눌러 주세요. (이미 지워진 클라우드 일정은 되살아나지 않습니다.)</p>
+    <p class="note"><strong>로그인하지 않고 사용한 경우</strong>에는 확인 창이 <code>이 기기에 저장된 일정 초기화</code>로 바뀝니다. 클라우드에는 저장된 일정이 없고, 이 기기에만 저장된 방문 일정 · 주소 좌표 캐시 · 동기화 기록만 지워집니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 이메일로 삭제 요청하기</h2>
+    <p>앱을 사용할 수 없거나 직접 삭제가 어렵다면 아래 이메일로 삭제를 요청해 주세요.</p>
+    <ul class="plain">
+      <li>받는 사람: <a href="mailto:a01049191987@gmail.com?subject=OnTap%20%EA%B3%84%EC%A0%95%20%EC%82%AD%EC%A0%9C%20%EC%9A%94%EC%B2%AD">a01049191987@gmail.com</a></li>
+      <li>제목: <code>OnTap 계정 삭제 요청</code></li>
+      <li>내용: OnTap에 가입한 이메일 주소(본인 확인용)</li>
+    </ul>
+    <p>본인 확인 후 <strong>7일 이내</strong>에 계정과 관련 데이터를 삭제하고, 처리 결과를 이메일로 알려 드립니다.</p>
+  </section>
+
+  <section>
+    <h2>3. 삭제되는 데이터</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>구분</th><th>항목</th><th>처리</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="nowrap">계정 정보</td>
+            <td>이메일 주소, 비밀번호(Google Firebase Authentication이 처리하며 회사가 직접 보관하지 않음), 사용자 식별자(UID)</td>
+            <td><span class="pill">즉시 삭제</span></td>
+          </tr>
+          <tr>
+            <td class="nowrap">클라우드 일정</td>
+            <td>Google Firebase Firestore에 저장된 방문 일정 전부 — 고객명, 전화번호, 주소·상세 주소, 제품명, 메모, 방문 날짜·시간(시간 미정 포함), 계약 여부, 구분(신규·재렌탈·철거·이전설치·이전철거·위치변경·서비스), 완료·보류·시간확정 상태</td>
+            <td><span class="pill">즉시 삭제</span></td>
+          </tr>
+          <tr>
+            <td class="nowrap">이 기기 데이터</td>
+            <td>이 기기에 저장된 방문 일정, 주소 좌표 캐시, 동기화 기록</td>
+            <td><span class="pill">즉시 삭제</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">지도·길찾기를 위해 외부 서비스(카카오맵, OpenStreetMap)로 전송된 주소·좌표는 해당 서비스의 보관 정책을 따릅니다. 자세한 내용은 앱의 개인정보처리방침을 확인해 주세요.</p>
+  </section>
+
+  <section>
+    <h2>4. 삭제 시점과 보관</h2>
+    <ul class="plain">
+      <li>앱에서 <code>계정 및 데이터 삭제</code>를 누르면 <strong>즉시</strong> 삭제되며, 삭제된 뒤에는 회사가 <strong>별도로 보관하지 않습니다.</strong></li>
+      <li>이메일로 요청한 경우 본인 확인 후 <strong>7일 이내</strong>에 삭제하고, 처리 후 별도로 보관하지 않습니다.</li>
+      <li>삭제한 데이터는 되돌릴 수 없습니다. (되돌리려면 새로 가입해 다시 입력해야 합니다.)</li>
+      <li>로그인하지 않고 이 기기에만 저장한 일정은 앱의 <code>계정 및 데이터 삭제</code>(기기 일정 초기화)로 지우거나, 기기의 앱 데이터 삭제·앱 제거로 함께 지워집니다.</li>
+      <li>앱을 삭제해도 클라우드에 동기화된 일정·계정은 남아 있으므로, 클라우드 데이터까지 지우려면 위 1번(또는 2번) 방법을 이용해 주세요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>5. 문의</h2>
+    <p>계정·데이터 삭제에 관한 문의: <a href="mailto:a01049191987@gmail.com">a01049191987@gmail.com</a></p>
+  </section>
+
+  <footer>© 온도컴퍼니 · OnTap 계정 및 데이터 삭제 안내</footer>
+</div>
+</body>
+</html>
