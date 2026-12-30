@@ -2407,6 +2407,7 @@
   // 비로그인 상태: 이 기기에 저장된 일정·캐시만 초기화 (클라우드 데이터 없음)
   var accBusy = false;
   var accLastFocus = null;
+  var accEpoch = 0; // 계정·데이터 삭제 때마다 올린다 — 삭제 전에 시작한 지오코딩(주소→좌표) 결과가 삭제 뒤 캐시로 다시 저장되지 않게
 
   function accIsLoggedIn() { return !!(fb.user && fb.user.uid); }
   function accErrorCode(e) {
@@ -2481,6 +2482,10 @@
   // 이 기기의 일정·주소 좌표 캐시·동기화 기록 삭제 (예시 일정이 다시 생기지 않도록 init_done만 남긴다)
   function accClearLocalData() {
     try {
+      accEpoch++;
+      state.geoInflight = {};
+      state.geoErrors = {};
+      try { geoQueue.length = 0; } catch (e0) {}
       var ks = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -3282,8 +3287,10 @@
 
   function startGeo(addr) {
     var a = cleanAddr(addr);
+    var geoEpoch = accEpoch;
     geocodeAddr(a, function (res, err) {
       delete state.geoInflight[a];
+      if (geoEpoch !== accEpoch) return; // 계정·데이터 삭제 직전에 시작한 주소 조회 결과는 삭제 후 저장하지 않는다
       var cur = readGeoCache(a);
       if (cur && cur.manual) { if (!state.mapCollapsed) render(); return; }
       if (res && typeof res.lat === 'number' && typeof res.lon === 'number' && isFinite(res.lat) && isFinite(res.lon)) {
