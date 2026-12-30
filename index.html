@@ -899,6 +899,129 @@
   }
   .navtoast-btn:active { transform: scale(.97); }
 
+  /* ---------- 📋 문자 붙여넣기 → 오프라인 정규식 자동 등록 (2026-12-30 · 1단계) ---------- */
+  .pastentry {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 56px; padding: 9px 12px;
+    border: 1.5px solid #E9550B; border-radius: 14px;
+    background: var(--card); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 2px 10px rgb(233 85 11 / .10);
+    transition: transform 120ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pastentry:active { transform: scale(.98); }
+  .pastentry:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .pastentry .pe-ico {
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #E9550B; color: #fff; font-size: 20px; line-height: 1;
+  }
+  .pastentry .pe-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pastentry .pe-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.25; color: var(--text); }
+  .pastentry .pe-sub { font-size: 11.5px; line-height: 1.35; color: var(--quiet); }
+  .pastentry .pe-go { flex: none; font-size: 13px; font-weight: 800; color: #E9550B; white-space: nowrap; }
+
+  .pasteov { z-index: 2100; }
+  #pasteResOv { z-index: 2200; }
+  #pasteDupOv { z-index: 2300; }
+  .pastesheet { max-width: 520px; }
+  .inbox.pastebox { align-items: stretch; padding: 0 12px; }
+  .inbox.pastebox textarea { min-height: 140px; max-height: 42vh; font-size: 15px; }
+  .pastetools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .toolbtn {
+    min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px;
+    background: var(--fill); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: transform 120ms ease-out; -webkit-tap-highlight-color: transparent;
+  }
+  .toolbtn:active { transform: scale(.97); }
+  .toolbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .psamples { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .psamples .plabel { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .psamples .chip { min-height: 36px; padding: 0 10px; font-size: 12.5px; }
+  .btn.orange { background: #E9550B; color: #fff; }
+
+  .phead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px; }
+  .pconf {
+    display: inline-flex; align-items: center; min-height: 26px; padding: 0 9px;
+    border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.2;
+    background: var(--fill); color: var(--text);
+  }
+  .pconf.high { background: #ecfdf5; color: #047857; }
+  .pconf.mid { background: #fef9c3; color: #a16207; }
+  .pconf.low { background: #fee2e2; color: #b91c1c; }
+  .pengine { font-size: 12px; line-height: 1.35; color: var(--quiet); }
+  .pfields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 8px; margin-top: 10px; }
+  .pfld { min-width: 0; }
+  .pfld.full { grid-column: 1 / -1; }
+  .pfld > label, .pfld > .pfldlab {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin: 0 2px 5px;
+    font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--text);
+  }
+  .pfld .inbox { padding: 0 10px; }
+  .pfld .inbox input, .pfld .inbox textarea, .pfld .inbox select { font-size: 16px; }
+  .pfld .inbox textarea { min-height: 66px; max-height: 160px; }
+  .pfld .inbox.pastearea { align-items: stretch; }
+  .pfld .inbox.pselect { padding: 0 8px; }
+  .pfld .inbox select {
+    flex: 1 1 auto; min-width: 0; width: 100%; height: 48px; padding: 0;
+    border: 0; outline: none; background: transparent; color: var(--text);
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .psrc {
+    display: inline-block; padding: 1px 6px; border-radius: 999px;
+    background: #ecfdf5; color: #047857; font-size: 10.5px; font-weight: 800; line-height: 1.5;
+  }
+  .psrc.edit { background: #eff6ff; color: #1d4ed8; }
+  .psrc[hidden] { display: none; }
+  .pundec {
+    display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin: 6px 0 0 2px;
+    padding: 0 8px; border-radius: 10px; background: var(--fill); color: var(--text);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .pundec input { width: 17px; height: 17px; margin: 0; accent-color: #E9550B; cursor: pointer; }
+  .pundec.on { background: #E9550B; color: #fff; }
+  .pundec.on input { accent-color: #fff; }
+  .pctchips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pctchips .chip { width: 100%; }
+  .praw { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--fill); }
+  .praw summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .praw pre { margin: 8px 0 2px; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+  .pwarn {
+    margin-top: 10px; padding: 9px 12px; border-radius: 12px;
+    background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .pwarn ul { margin: 0; padding-left: 16px; }
+  .pdup-card {
+    display: flex; flex-direction: column; gap: 2px; margin-top: 12px; padding: 12px;
+    border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.4;
+  }
+  .pdup-card b { font-size: 14px; }
+  .pdup-card small { font-size: 12px; color: var(--quiet); }
+  .pdup-tip { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+  .pastetoast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 2600; display: flex; align-items: center; gap: 10px;
+    max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px;
+    border-radius: 999px; background: #0f172a; color: #fff;
+    box-shadow: 0 10px 30px rgb(15 23 42 / .28); font-size: 13.5px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .pastetoast[hidden] { display: none; }
+  .pastetoast button {
+    flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: #E9550B; color: #fff; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  .pastetoast button:active { transform: scale(.97); }
+  .pastetoast button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .pastesheet .sacts {
+    position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom));
+    margin: 14px -16px calc(-14px - env(safe-area-inset-bottom));
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--card); border-top: 1px solid var(--line); border-radius: 0 0 20px 20px;
+  }
+
   /* ---------- narrow phones ---------- */
   @media (max-width: 345px) {
     .wrap { padding-left: 10px; padding-right: 10px; }
@@ -963,6 +1086,7 @@
     .foot { font-size: 12px; }
     .ov { align-items: center; padding: 24px; }
     .sheet { border-radius: 20px; max-width: 560px; padding: 20px 20px 18px; }
+    .pastesheet .sacts { bottom: -18px; margin: 14px -20px -18px; padding: 12px 20px 18px; }
   }
 </style>
 </head>
@@ -1052,6 +1176,8 @@
       </div>
     </div>
   </section>
+
+  <button type="button" class="pastentry" id="pasteBtn" aria-label="📋 문자 붙여넣기 — 배정 문자·카톡을 기기 안에서만 읽어 일정으로 등록"><span class="pe-ico" aria-hidden="true">📋</span><span class="pe-main"><span class="pe-title">문자 붙여넣기</span><span class="pe-sub">기기 안에서만 읽어요 · AI 호출 0원 · 개인정보 밖으로 안 나감</span></span><span class="pe-go" aria-hidden="true">읽기 →</span></button>
 
   <section class="card filters" id="filtersCard" aria-label="검색과 필터" hidden>
     <div class="searchbox">
@@ -1146,7 +1272,7 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 오늘보다 지난 날짜 일정은 기본으로 숨겨지며 방문 목록 오른쪽의 '지난 날짜 보기'를 누르면 다시 보이고(검색 중에는 지난 일정도 함께 찾습니다), 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다.</p>
+  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 오늘보다 지난 날짜 일정은 기본으로 숨겨지며 방문 목록 오른쪽의 '지난 날짜 보기'를 누르면 다시 보이고(검색 중에는 지난 일정도 함께 찾습니다), 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다. 맨 위의 '📋 문자 붙여넣기'를 누르면 배정 문자·카톡 내용을 기기 안에서만 읽어(외부 전송·AI 호출 0원) 고객명·연락처·주소·날짜·시간·구분·계약·제품·메모를 확인 카드에 채워 주고, 확인·수정 후 '일정에 등록'을 누르면 같은 날짜에 같은 연락처(또는 같은 이름·주소)의 기존 일정이 있을 때 중복 경고를 띄우며, 등록 직후 5초 동안 '되돌리기'로 취소할 수 있습니다.</p>
 </div>
 
 <div class="ov" id="ov" hidden>
@@ -1298,6 +1424,80 @@
   </div>
 </div>
 
+<div class="ov pasteov" id="pasteOv" hidden>
+  <div class="sheet pastesheet" id="pasteSheet" role="dialog" aria-modal="true" aria-labelledby="pasteTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="pasteTitle">📋 문자 붙여넣기</h2>
+        <p class="shint" id="pasteHint">기기 안에서만 읽어요 · AI 호출 0원 · 개인정보 밖으로 안 나감</p>
+      </div>
+      <button type="button" class="xbtn" id="pasteCloseBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div class="field">
+      <label for="pasteInput">배정 문자·카톡 내용</label>
+      <div class="inbox pastebox">
+        <textarea id="pasteInput" rows="6" placeholder="여기에 배정 문자나 카톡 내용을 붙여넣으세요.&#10;예) 고객명: 김서윤 / 연락처: 010-0000-1011 / 설치주소: 제주시 … / 방문일시: 내일 오전 10시 30분"></textarea>
+      </div>
+      <div class="pastetools">
+        <button type="button" class="toolbtn" id="pasteClipBtn">📋 클립보드 붙여넣기</button>
+        <button type="button" class="toolbtn" id="pasteClearBtn">지우기</button>
+      </div>
+      <p class="fhint" id="pasteClipNote" role="status" aria-live="polite" hidden></p>
+      <div class="psamples" id="pasteSamples" role="group" aria-label="샘플 문자">
+        <span class="plabel">샘플</span>
+        <button type="button" class="chip pchip" data-sample="0" aria-pressed="false">신규 설치</button>
+        <button type="button" class="chip pchip" data-sample="1" aria-pressed="false">재렌탈 교체</button>
+        <button type="button" class="chip pchip" data-sample="2" aria-pressed="false">카톡 이전설치</button>
+      </div>
+      <p class="fhint">샘플은 가상 데이터예요. 문자에 적힌 고객명·연락처·주소·날짜·시간·구분·계약·제품·메모를 기기 안 정규식만으로 읽고, 밖으로 보내지 않아요.</p>
+    </div>
+    <p class="ferr" id="pasteErr" role="alert" hidden></p>
+    <div class="sacts">
+      <button type="button" class="btn ghost" id="pasteCancelBtn">취소</button>
+      <button type="button" class="btn orange" id="pasteReadBtn">문자 읽기 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov pasteov" id="pasteResOv" hidden>
+  <div class="sheet pastesheet" id="pasteResSheet" role="dialog" aria-modal="true" aria-labelledby="pasteResTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="pasteResTitle">읽은 결과 확인</h2>
+        <p class="shint" id="pasteResHint">기기 안에서만 읽어요 · AI 호출 0원 · 개인정보 밖으로 안 나감</p>
+      </div>
+      <button type="button" class="xbtn" id="pasteResCloseBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <div id="pasteResult"></div>
+    <p class="ferr" id="pasteResErr" role="alert" hidden></p>
+    <div class="sacts">
+      <button type="button" class="btn ghost" id="pasteBackBtn">← 다시 붙여넣기</button>
+      <button type="button" class="btn orange" id="pasteRegisterBtn">일정에 등록</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov pasteov" id="pasteDupOv" hidden>
+  <div class="sheet pastesheet" id="pasteDupSheet" role="dialog" aria-modal="true" aria-labelledby="pasteDupTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="pasteDupTitle">이미 등록된 일정이 있어요</h2>
+        <p class="shint">같은 날짜에 같은 연락처(또는 같은 이름·주소)의 일정이 이미 있어요</p>
+      </div>
+    </div>
+    <div id="pasteDupBody"></div>
+    <div class="sacts">
+      <button type="button" class="btn ghost" id="pasteDupSkipBtn">건너뛰기</button>
+      <button type="button" class="btn orange" id="pasteDupForceBtn">그래도 추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="pastetoast" id="pasteToast" role="status" aria-live="polite" hidden>
+  <span id="pasteToastText"></span>
+  <button type="button" id="pasteUndoBtn">되돌리기</button>
+</div>
+
 <div class="navtoast" id="navToast" hidden>
   <span id="navToastText"></span>
   <button type="button" class="navtoast-btn" id="navToastChange">변경</button>
@@ -1359,6 +1559,11 @@
     pickAddr: '',
     pickName: '',
     navLastFocus: null,
+    pasteItem: null,
+    pastePendingRec: null,
+    pasteUndoId: '',
+    pasteUndoTimer: null,
+    pasteLastFocus: null,
     acItems: [],
     acIndex: -1,
     acSeq: 0,
@@ -4525,6 +4730,904 @@
     focusCard(id);
   }
 
+  /* ---------- 2026-12-30: 📋 문자 붙여넣기 → 오프라인 정규식 자동 등록 (1단계 · API 0원) ---------- */
+  // 붙여넣은 배정 문자·카톡을 기기 안 정규식으로만 읽어 고객명·연락처·주소·날짜·시간·구분·계약·제품·메모를 뽑는다.
+  // 외부 API·서버 호출 0건. 저장은 기존 visit_<id> 레코드의 14개 필드(id는 키에 있음)만 그대로 써서 Firestore 동기화와 100% 호환.
+  var PASTE_SAMPLES = [
+    // ① 문자 — 신규 설치
+    '[쿠쿠정수기 제주지사] 배정 안내\n' +
+    '고객명: 김서윤\n' +
+    '연락처: 010-0000-1011\n' +
+    '설치주소: 제주특별자치도 제주시 구좌읍 김녕로 142 101동 502호\n' +
+    '방문일시: 2026년 12월 31일(목) 오전 10시 30분\n' +
+    '제품: 쿠쿠 인앱정수기 CP-SS101HG\n' +
+    '구분: 신규설치\n' +
+    '계약: 유상\n' +
+    '메모: 신축 입주 설치 · 싱크대 하부 · 주차 사전등록 필요',
+    // ② 문자 — 재렌탈 교체
+    '[쿠쿠렌탈 배정] 12/31(목) 14:00\n' +
+    '박지훈 고객님 010-0000-2022\n' +
+    '주소: 제주시 화북2동 화북로 45 3층 301호\n' +
+    '재렌탈 교체 (기존 정수기 회수)\n' +
+    '제품: 쿠쿠 냉온정수기 CHP-7210N\n' +
+    '계약: Y\n' +
+    '메모: 점심시간 피해서 방문 · 현관 비밀번호 1234*',
+    // ③ 카톡 — 이전설치, 상대 날짜 표현
+    '쿠쿠제주 설치팀입니다~\n' +
+    '내일 오후 2시 이전설치 건 배정드립니다.\n' +
+    '고객: 이하은\n' +
+    '번호: 010-0000-3033\n' +
+    '주소: 제주특별자치도 제주시 조천읍 신촌리 1234-5 2층\n' +
+    '이전 설치 — 기존 냉온정수기 철거 후 새 주소로 옮겨 설치\n' +
+    '모델: 쿠쿠 스스로살균 정수기 CP-V501SW\n' +
+    '계약 여부: 무상\n' +
+    '요청: 계단 4층 엘리베이터 없음, 사다리 필요 없음'
+  ];
+
+  var PASTE_LABEL_DEFS = [
+    ['datetime', /^(?:방문\s*일시|설치\s*일시|예약\s*일시|배정\s*일시|방문\s*일자|방문\s*일|일시|날짜)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['date', /^(?:설치\s*일|시공\s*일|방문\s*날짜)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['time', /^(?:방문\s*시간|시간|시각)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['name', /^(?:고객\s*명|고객|성명|성함|이름|수령인|받는\s*분)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['phone', /^(?:연락처|전화\s*번호|전화|휴대폰|휴대\s*전화|폰\s*번호|번호|TEL|HP|PHONE)\s*(?:[:：]\s*|\s+)(.+)$/i],
+    ['address', /^(?:설치\s*주소|방문\s*주소|주소|설치\s*지|설치\s*장소|위치)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['product', /^(?:제품\s*명|제품|모델\s*명|모델|기종|기기|품목)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['type', /^(?:구분|작업\s*구분|작업|유형|설치\s*구분|서비스\s*구분)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['contract', /^(?:계약\s*여부|계약)\s*(?:[:：]\s*|\s+)(.+)$/],
+    ['memo', /^(?:메모|비고|요청\s*사항|요청|참고|특이\s*사항|전달\s*사항)\s*(?:[:：]\s*|\s+)(.+)$/]
+  ];
+
+  var PASTE_NAME_BLACK = ['쿠쿠', '정수기', '설치', '배정', '고객', '담당', '기사', '팀장', '렌탈', '교체', '철거', '서비스', '신규', '이전', '안내', '예약', '번호', '주소'];
+  var PASTE_BRANDS = ['쿠쿠', '청호나이스', '청호', 'SK매직', 'SK', '코웨이', 'LG', '삼성', '쿠첸', '미디어'];
+  var PASTE_SCORE_W = { phone: 25, address: 25, date: 20, name: 15, type: 10, product: 5 };
+
+  function pasteNormalizeInput(s) {
+    return str(s)
+      .replace(/\u00a0/g, ' ')
+      .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+      .map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); })
+      .filter(function (l) { return !!l; })
+      .join('\n');
+  }
+  function pasteLocalToday() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function pasteMkDate(y, mo, d) {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+    return ymdOf(dt);
+  }
+  function pasteNearestYear(mo, d) {
+    var today = pasteLocalToday();
+    var y = today.getFullYear();
+    var cand = pasteMkDate(y, mo, d);
+    if (!cand) return '';
+    if (parseYMD(cand) < today) cand = pasteMkDate(y + 1, mo, d);
+    return cand;
+  }
+  function pasteNextWeekday(target) {
+    var base = pasteLocalToday();
+    var diff = (target - base.getDay() + 7) % 7;
+    if (diff === 0) diff = 7; // 오늘이 같은 요일이면 다음 주
+    base.setDate(base.getDate() + diff);
+    return ymdOf(base);
+  }
+  function pasteExtractDate(s) {
+    var m;
+    // 1) 2026년 12월 31일 · 2026-12-31 · 2026.12.31
+    m = /(\d{4})\s*[년.\-/]\s*(\d{1,2})\s*[월.\-/]\s*(\d{1,2})\s*일?/.exec(s);
+    if (m) { var r = pasteMkDate(Number(m[1]), Number(m[2]), Number(m[3])); if (r) return r; }
+    // 2) 12월 31일
+    m = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(s);
+    if (m) { var ok = pasteNearestYear(Number(m[1]), Number(m[2])); if (ok) return ok; }
+    // 3) 12/31 · 12.31
+    m = /(?:^|[^\d])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:[^\d]|$)/.exec(s);
+    if (m) {
+      var mo = Number(m[1]), d = Number(m[2]);
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+        var ok2 = pasteNearestYear(mo, d);
+        if (ok2) return ok2;
+      }
+    }
+    // 4) (목) · 목요일
+    m = /\(\s*(월|화|수|목|금|토|일)\s*\)|(월|화|수|목|금|토|일)\s*요일/.exec(s);
+    if (m) return pasteNextWeekday('일월화수목금토'.indexOf(m[1] || m[2]));
+    // 5) 상대 날짜
+    if (/모레/.test(s)) return addDaysYMD(2);
+    if (/내일/.test(s)) return addDaysYMD(1);
+    if (/오늘|금일/.test(s)) return todayYMD();
+    return '';
+  }
+  function pasteExtractTime(s) {
+    var t = str(s);
+    var m = /(오전|오후|AM|PM)?\s*(\d{1,2})\s*:\s*(\d{2})/.exec(t);
+    if (m) {
+      var h = Number(m[2]), mi = Number(m[3]);
+      var ap = (m[1] || '').toUpperCase();
+      if (ap === '오후' || ap === 'PM') { if (h < 12) h += 12; }
+      else if (ap === '오전' || ap === 'AM') { if (h === 12) h = 0; }
+      if (h > 23 || mi > 59) return null;
+      return { time: pad2(h) + ':' + pad2(mi), amb: false };
+    }
+    m = /(오전|오후|AM|PM)?\s*(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/.exec(t);
+    if (m) {
+      var h2 = Number(m[2]), mi2 = m[3] != null ? Number(m[3]) : 0;
+      var ap2 = (m[1] || '').toUpperCase();
+      var amb = false;
+      if (ap2 === '오후' || ap2 === 'PM') { if (h2 < 12) h2 += 12; }
+      else if (ap2 === '오전' || ap2 === 'AM') { if (h2 === 12) h2 = 0; }
+      else if (!ap2 && h2 >= 1 && h2 <= 7) { h2 += 12; amb = true; } // 오전/오후 표기가 없으면 오후로 가정하고 표시
+      if (h2 > 23 || mi2 > 59) return null;
+      return { time: pad2(h2) + ':' + pad2(mi2), amb: amb };
+    }
+    return null;
+  }
+  function pasteExtractPhone(s) {
+    var m = /(01[016789])[\s.\-]?(\d{3,4})[\s.\-]?(\d{4})/.exec(str(s));
+    if (!m) return '';
+    return fmtPhone(m[1] + m[2] + m[3]);
+  }
+  function pasteHasBrand(line) {
+    for (var i = 0; i < PASTE_BRANDS.length; i++) {
+      if (line.indexOf(PASTE_BRANDS[i]) !== -1) return true;
+    }
+    return false;
+  }
+  function pasteSplitAddress(raw) {
+    var s = str(raw).replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[\(\[]\s*/, '').replace(/\s*[\)\]]$/, '');
+    if (/^(제주시|서귀포시)\s/.test(s)) s = '제주특별자치도 ' + s;
+    var base = s, detail = '';
+    var m = /^(.*?(?:로|길)\s*\d+(?:-\d+)?)(?:\s+(.+))?$/.exec(s);
+    if (!m) m = /^(.*?[리]\s*\d+(?:-\d+)?)(?:\s+(.+))?$/.exec(s);
+    if (m) {
+      base = m[1].trim();
+      detail = (m[2] || '').trim();
+    } else {
+      var dm = /^(.*?)\s+((?:\d+동\s*)?\d+호|\d+층.*)$/.exec(s);
+      if (dm) { base = dm[1].trim(); detail = dm[2].trim(); }
+    }
+    detail = detail.replace(/^[\(\[]\s*/, '').replace(/\s*[\)\]]$/, '').trim();
+    return { address: base, addrDetail: detail };
+  }
+  function pasteCleanName(v) {
+    var s = str(v).replace(/\(.*?\)/g, '').replace(/\s*(고객님|고객|님)\s*$/, '');
+    s = s.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim();
+    if (!/^[가-힣]{2,4}$/.test(s)) return '';
+    for (var i = 0; i < PASTE_NAME_BLACK.length; i++) {
+      if (s.indexOf(PASTE_NAME_BLACK[i]) !== -1) return '';
+    }
+    return s;
+  }
+  function pasteNormalizeType(v) {
+    var s0 = str(v);
+    var s = s0.replace(/\s+/g, '');
+    if (/이전\s*철거/.test(s0)) return '이전철거';
+    if (/이전\s*설치/.test(s0)) return '이전설치';
+    if (/위치\s*변경/.test(s0)) return '위치변경';
+    if (/재렌탈/.test(s)) return '재렌탈';
+    if (/서비스|필터|점검|A\/?S/i.test(s)) return '서비스';
+    if (/신규/.test(s)) return '신규';
+    if (/철거/.test(s)) return '철거';
+    return '';
+  }
+  function pasteNormalizeContract(v) {
+    var s = str(v).replace(/\s+/g, '');
+    if (!s) return '';
+    if (/^(Y|YES|O|유상|유료|있음)/i.test(s)) return 'Y';
+    if (/^(N|NO|X|무상|무료|없음)/i.test(s)) return 'N';
+    if (/유상|유료/.test(s)) return 'Y';
+    if (/무상|무료/.test(s)) return 'N';
+    return '';
+  }
+  function pasteParseMessage(raw) {
+    var text = pasteNormalizeInput(raw);
+    var lines = text ? text.split('\n') : [];
+    var labeled = {};
+    var memoParts = [];
+    var plain = [];
+    var i, j;
+    for (i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var hit = false;
+      for (j = 0; j < PASTE_LABEL_DEFS.length; j++) {
+        var def = PASTE_LABEL_DEFS[j];
+        var lm = def[1].exec(line);
+        if (lm) {
+          var lv = lm[1].trim();
+          if (def[0] === 'memo') memoParts.push(lv);
+          else if (!Object.prototype.hasOwnProperty.call(labeled, def[0])) labeled[def[0]] = lv;
+          hit = true;
+          break;
+        }
+      }
+      if (!hit) plain.push(line);
+    }
+    var full = lines.join('\n');
+    var sources = {};
+
+    // 연락처
+    var phone = labeled.phone ? pasteExtractPhone(labeled.phone) : '';
+    if (!phone) phone = pasteExtractPhone(full);
+    if (phone) sources.phone = 'regex';
+
+    // 방문 날짜
+    var date = '';
+    if (labeled.datetime) date = pasteExtractDate(labeled.datetime);
+    if (!date && labeled.date) date = pasteExtractDate(labeled.date);
+    if (!date) date = pasteExtractDate(full);
+    if (date) sources.date = 'regex';
+
+    // 방문 시간
+    var time = '', timeAmb = false, tr = null;
+    if (labeled.time) tr = pasteExtractTime(labeled.time);
+    if (!tr && labeled.datetime) tr = pasteExtractTime(labeled.datetime);
+    if (!tr) tr = pasteExtractTime(full);
+    if (tr) { time = tr.time; timeAmb = tr.amb; }
+    if (time) sources.time = 'regex';
+
+    // 주소 · 상세주소
+    var addrRaw = labeled.address || '';
+    if (!addrRaw) {
+      var am = /((?:제주특별자치도\s+|제주도\s+)?(?:제주시|서귀포시)\s+[^\n]{2,60}?(?:(?:로|길)\s*\d+(?:-\d+)?|리\s*\d+(?:-\d+)?))/.exec(full);
+      if (am) addrRaw = am[1].trim();
+    }
+    var address = '', addrDetail = '';
+    if (addrRaw) {
+      var sp = pasteSplitAddress(addrRaw);
+      address = sp.address;
+      addrDetail = sp.addrDetail;
+    }
+    if (address) sources.address = 'regex';
+    if (addrDetail) sources.addrDetail = 'regex';
+
+    // 고객명
+    var name = labeled.name ? pasteCleanName(labeled.name) : '';
+    if (!name) {
+      var nm = /([가-힣]{2,4})\s*(?:고객님|님)(?=[\s,./]|$)/m.exec(full);
+      if (nm) name = pasteCleanName(nm[1]);
+    }
+    if (!name) {
+      var nm2 = /(?:고객|성함|이름)\s*[:：]?\s*([가-힣]{2,4})/.exec(full);
+      if (nm2) name = pasteCleanName(nm2[1]);
+    }
+    if (name) sources.name = 'regex';
+
+    // 제품 · 모델
+    var product = labeled.product ? labeled.product.replace(/^[\s"'“”]+|[\s"'“”]+$/g, '').trim() : '';
+    if (!product) {
+      var codeRe = /\b[A-Z]{2,5}-[A-Z0-9]{2,8}\b/;
+      for (i = 0; i < lines.length; i++) {
+        if (codeRe.test(lines[i]) && pasteHasBrand(lines[i])) { product = lines[i].trim(); break; }
+      }
+      if (!product) {
+        for (i = 0; i < lines.length; i++) {
+          if (pasteHasBrand(lines[i]) && /정수기|냉온|온냉|얼음|필터/.test(lines[i])) { product = lines[i].trim(); break; }
+        }
+      }
+    }
+    if (product) sources.product = 'regex';
+
+    // 구분
+    var type = labeled.type ? pasteNormalizeType(labeled.type) : '';
+    if (!type) type = pasteNormalizeType(full);
+    if (type) sources.type = 'regex';
+
+    // 계약 여부
+    var contract = labeled.contract ? pasteNormalizeContract(labeled.contract) : '';
+    if (!contract) {
+      var cm = /계약\s*(?:여부)?\s*[:：]?\s*(Y|N|유상|무상)/i.exec(full);
+      if (cm) contract = pasteNormalizeContract(cm[1]);
+    }
+    if (!contract) {
+      if (/무상/.test(full)) contract = 'N';
+      else if (/유상/.test(full)) contract = 'Y';
+    }
+    if (contract) sources.contract = 'regex';
+
+    // 메모 (라벨 메모 + '—'·' - ' 설명 줄)
+    for (i = 0; i < plain.length; i++) {
+      var pl = plain[i];
+      if (/[—–]| - /.test(pl) && pl.length >= 6 && pl.length <= 120) memoParts.push(pl);
+    }
+    var memo = memoParts.join(' · ').slice(0, 200);
+    if (memo) sources.memo = 'regex';
+
+    // 시간이 없으면 '시간 미정'으로 두고 안내한다
+    var timeUndecided = false, autoUndec = false;
+    if (!time) {
+      timeUndecided = true;
+      autoUndec = !/(시간\s*미정|시간\s*협의|미정)/.test(full);
+    }
+
+    return {
+      name: name,
+      phone: phone,
+      address: address,
+      addrDetail: addrDetail,
+      date: date,
+      time: time,
+      timeUndecided: timeUndecided,
+      product: product,
+      type: type || '신규',
+      contract: contract,
+      memo: memo,
+      raw: text,
+      sources: sources,
+      timeAmb: timeAmb,
+      _autoUndec: autoUndec,
+      _typeMatched: !!type,
+      _contractMatched: !!contract,
+      _notes: []
+    };
+  }
+  function pasteScoreOf(it) {
+    var s = 0;
+    if (String(it.phone || '').trim()) s += PASTE_SCORE_W.phone;
+    if (String(it.address || '').trim()) s += PASTE_SCORE_W.address;
+    if (String(it.date || '').trim()) s += PASTE_SCORE_W.date;
+    if (String(it.name || '').trim()) s += PASTE_SCORE_W.name;
+    if (it._typeMatched) s += PASTE_SCORE_W.type;
+    if (String(it.product || '').trim()) s += PASTE_SCORE_W.product;
+    return s;
+  }
+  function pasteNotesOf(it) {
+    var notes = [];
+    if (!String(it.name || '').trim()) notes.push('고객명을 찾지 못했어요. 직접 입력해 주세요.');
+    if (!digitsOf(it.phone || '')) notes.push('연락처를 찾지 못했어요. 직접 입력해 주세요.');
+    if (!String(it.address || '').trim()) notes.push('주소를 찾지 못했어요. 직접 입력해 주세요.');
+    if (!it.date && !it.timeUndecided) notes.push('방문 날짜가 없어요. 날짜를 골라 주세요.');
+    if (it.date && isPastDate(it.date)) notes.push('이미 지난 날짜예요. 확인해 주세요.');
+    if (it.timeAmb) notes.push('오전/오후 표기가 없어 오후로 잡았어요. 시간을 확인해 주세요.');
+    if (!it._typeMatched) notes.push('구분을 찾지 못해 신규로 둘게요.');
+    if (!it._contractMatched) notes.push('계약 여부가 없어 N으로 둘게요.');
+    if (it._autoUndec) notes.push('방문 시간이 없어 시간 미정으로 둘게요.');
+    return notes;
+  }
+  function pasteIsDuplicate(rec, v) {
+    if (!rec.date || rec.date !== (v.date || '')) return false;
+    var d1 = digitsOf(rec.phone), d2 = digitsOf(v.phone);
+    if (d1 && d2 && d1 === d2) return true;
+    var n1 = String(rec.name || '').trim(), n2 = String(v.name || '').trim();
+    var a1 = String(rec.address || '').trim(), a2 = String(v.address || '').trim();
+    if (n1 && a1 && n1 === n2 && a1 === a2) return true;
+    return false;
+  }
+  function pasteBuildRecord(it) {
+    var undec = !!it.timeUndecided;
+    var t = undec ? '' : String(it.time || '').slice(0, 5);
+    return {
+      name: String(it.name || '').trim(),
+      memo: String(it.memo || '').trim().slice(0, 200),
+      phone: fmtPhone(it.phone || ''),
+      product: String(it.product || '').trim(),
+      address: String(it.address || '').trim(),
+      addrDetail: String(it.addrDetail || '').trim(),
+      date: (it.date && parseYMD(it.date)) ? it.date : '',
+      time: t,
+      timeUndecided: undec,
+      contract: it.contract === 'Y' ? 'Y' : 'N',
+      done: false,
+      hold: false,
+      scheduleConfirmed: false,
+      type: TYPES.indexOf(it.type) !== -1 ? it.type : '신규'
+    };
+  }
+
+  /* ---------- 붙여넣기 시트 · 확인 카드 ---------- */
+  function pasteAnyOverlayOpen() {
+    return !$('ov').hidden || !$('authOv').hidden || !$('navOv').hidden || !$('pasteOv').hidden || !$('pasteResOv').hidden || !$('pasteDupOv').hidden;
+  }
+  function pasteSyncNoscroll() {
+    if (pasteAnyOverlayOpen() || state.mapFull) document.documentElement.classList.add('noscroll');
+    else document.documentElement.classList.remove('noscroll');
+  }
+  function pasteFocus(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+  }
+  function openPaste() {
+    state.pasteItem = null;
+    state.pastePendingRec = null;
+    $('pasteInput').value = '';
+    $('pasteErr').textContent = '';
+    $('pasteErr').hidden = true;
+    $('pasteClipNote').textContent = '';
+    $('pasteClipNote').hidden = true;
+    var chips = document.querySelectorAll('#pasteSamples .pchip');
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute('aria-pressed', 'false');
+    state.pasteLastFocus = document.activeElement;
+    pasteHideToast();
+    $('pasteDupOv').hidden = true;
+    $('pasteResOv').hidden = true;
+    $('pasteResult').textContent = '';
+    $('pasteOv').hidden = false;
+    pasteSyncNoscroll();
+    $('pasteSheet').scrollTop = 0;
+    pasteFocus($('pasteInput'));
+  }
+  function pasteCloseAll() {
+    $('pasteDupOv').hidden = true;
+    $('pasteResOv').hidden = true;
+    $('pasteOv').hidden = true;
+    $('pasteResult').textContent = '';
+    state.pasteItem = null;
+    state.pastePendingRec = null;
+    pasteSyncNoscroll();
+    var lf = state.pasteLastFocus;
+    state.pasteLastFocus = null;
+    pasteFocus(lf);
+  }
+  function closePaste() {
+    if ($('pasteOv').hidden && $('pasteResOv').hidden && $('pasteDupOv').hidden) return;
+    pasteCloseAll();
+  }
+  function pasteBackToPaste() {
+    $('pasteDupOv').hidden = true;
+    $('pasteResOv').hidden = true;
+    $('pasteOv').hidden = false;
+    pasteSyncNoscroll();
+    $('pasteSheet').scrollTop = 0;
+    pasteFocus($('pasteInput'));
+  }
+  function pasteLoadSample(i) {
+    var t = PASTE_SAMPLES[i];
+    if (t == null) return;
+    $('pasteInput').value = t;
+    $('pasteErr').textContent = '';
+    $('pasteErr').hidden = true;
+    var chips = document.querySelectorAll('#pasteSamples .pchip');
+    for (var k = 0; k < chips.length; k++) chips[k].setAttribute('aria-pressed', chips[k].getAttribute('data-sample') === String(i) ? 'true' : 'false');
+  }
+  function pasteClearInput() {
+    $('pasteInput').value = '';
+    $('pasteErr').textContent = '';
+    $('pasteErr').hidden = true;
+    var chips = document.querySelectorAll('#pasteSamples .pchip');
+    for (var k = 0; k < chips.length; k++) chips[k].setAttribute('aria-pressed', 'false');
+    pasteFocus($('pasteInput'));
+  }
+  function pasteClipboard() {
+    var note = $('pasteClipNote');
+    function say(msg) { note.textContent = msg; note.hidden = false; }
+    try {
+      if (navigator && navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function (t) {
+          if (t && String(t).trim()) {
+            $('pasteInput').value = String(t);
+            $('pasteErr').hidden = true;
+            var chips = document.querySelectorAll('#pasteSamples .pchip');
+            for (var k = 0; k < chips.length; k++) chips[k].setAttribute('aria-pressed', 'false');
+            say('클립보드에서 붙여넣었어요. 내용을 확인하고 문자 읽기를 눌러 주세요.');
+          } else {
+            say('클립보드가 비어 있어요. 입력칸을 길게 눌러 직접 붙여넣어 주세요.');
+          }
+        }, function () {
+          say('클립보드를 읽지 못했어요. 입력칸을 길게 눌러 직접 붙여넣어 주세요.');
+        });
+      } else {
+        say('이 브라우저에서는 클립보드를 바로 읽지 못해요. 입력칸을 길게 눌러 직접 붙여넣어 주세요.');
+      }
+    } catch (e) {
+      say('입력칸을 길게 눌러 직접 붙여넣어 주세요.');
+    }
+  }
+  function pasteDoRead() {
+    var text = $('pasteInput').value || '';
+    if (!text.trim()) {
+      $('pasteErr').textContent = '배정 문자를 붙여넣거나 샘플을 눌러 주세요.';
+      $('pasteErr').hidden = false;
+      pasteFocus($('pasteInput'));
+      return;
+    }
+    $('pasteErr').hidden = true;
+    state.pasteItem = pasteParseMessage(text);
+    state.pastePendingRec = null;
+    $('pasteResErr').textContent = '';
+    $('pasteResErr').hidden = true;
+    pasteRenderResultCard();
+    $('pasteOv').hidden = true;
+    $('pasteDupOv').hidden = true;
+    $('pasteResOv').hidden = false;
+    pasteSyncNoscroll();
+    $('pasteResSheet').scrollTop = 0;
+  }
+  function pasteMake(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+  function pasteSrcChip(f, it) {
+    var s = (it.sources && it.sources[f]) ? it.sources[f] : '';
+    var sp = pasteMake('span', 'psrc' + (s === 'edit' ? ' edit' : ''), s === 'edit' ? '수정' : '정규식');
+    sp.setAttribute('data-src', f);
+    if (!s) sp.hidden = true;
+    return sp;
+  }
+  function pasteLabel(text, field, forId, it) {
+    var lab = pasteMake('label', '', text + ' ');
+    if (forId) lab.setAttribute('for', forId);
+    lab.appendChild(pasteSrcChip(field, it));
+    return lab;
+  }
+  function pasteGroupLabel(text, field, it) {
+    var lab = pasteMake('span', 'pfldlab', text + ' ');
+    lab.appendChild(pasteSrcChip(field, it));
+    return lab;
+  }
+  function pasteInpBox(field, type, val, attrs) {
+    var box = pasteMake('div', 'inbox');
+    var inp = document.createElement('input');
+    inp.setAttribute('id', 'pf-' + field);
+    inp.setAttribute('type', type || 'text');
+    inp.setAttribute('data-pf', field);
+    inp.setAttribute('autocomplete', 'off');
+    if (attrs) { for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) inp.setAttribute(k, attrs[k]); }
+    inp.value = val == null ? '' : String(val);
+    box.appendChild(inp);
+    return { box: box, input: inp };
+  }
+  function pasteFieldBox(field, labelText, type, val, opts, attrs) {
+    opts = opts || {};
+    var w = pasteMake('div', 'pfld' + (opts.full ? ' full' : ''));
+    w.appendChild(pasteLabel(labelText, field, 'pf-' + field, state.pasteItem));
+    w.appendChild(pasteInpBox(field, type, val, attrs).box);
+    return w;
+  }
+  function pasteEl(field) {
+    return document.querySelector('#pasteResult [data-pf="' + field + '"]');
+  }
+  function pasteCollect() {
+    var it = state.pasteItem;
+    if (!it) return null;
+    var e;
+    e = pasteEl('name'); if (e) it.name = e.value;
+    e = pasteEl('phone'); if (e) it.phone = e.value;
+    e = pasteEl('address'); if (e) it.address = e.value;
+    e = pasteEl('addrDetail'); if (e) it.addrDetail = e.value;
+    e = pasteEl('date'); if (e) it.date = e.value;
+    e = pasteEl('time'); if (e) it.time = e.value;
+    e = pasteEl('type'); if (e && e.value) it.type = e.value;
+    e = pasteEl('product'); if (e) it.product = e.value;
+    e = pasteEl('memo'); if (e) it.memo = e.value;
+    e = pasteEl('undec'); if (e) it.timeUndecided = !!e.checked;
+    if (it.timeUndecided) it.time = '';
+    return it;
+  }
+  function pasteRenderResultCard() {
+    var it = state.pasteItem;
+    var root = $('pasteResult');
+    root.textContent = '';
+    if (!it) return;
+
+    var head = pasteMake('div', 'phead');
+    var badge = pasteMake('span', 'pconf', '');
+    badge.setAttribute('data-role', 'conf');
+    var eng = pasteMake('span', 'pengine', '');
+    eng.setAttribute('data-role', 'engine');
+    head.appendChild(badge);
+    head.appendChild(eng);
+    root.appendChild(head);
+
+    var grid = pasteMake('div', 'pfields');
+    var ib, i;
+
+    grid.appendChild(pasteFieldBox('name', '고객명', 'text', it.name, null, { 'maxlength': '40' }));
+    grid.appendChild(pasteFieldBox('phone', '연락처', 'tel', it.phone, null, { 'inputmode': 'tel', 'maxlength': '17' }));
+    grid.appendChild(pasteFieldBox('address', '주소', 'text', it.address, { full: true }, { 'maxlength': '120' }));
+    grid.appendChild(pasteFieldBox('addrDetail', '상세주소', 'text', it.addrDetail, null, { 'maxlength': '60', 'placeholder': '동·호수' }));
+    grid.appendChild(pasteFieldBox('date', '방문 날짜', 'date', it.date, null, null));
+
+    // 시간 + 시간 미정
+    var tw = pasteMake('div', 'pfld');
+    tw.appendChild(pasteLabel('시간', 'time', 'pf-time', it));
+    ib = pasteInpBox('time', 'time', it.time, null);
+    if (it.timeUndecided) ib.input.disabled = true;
+    tw.appendChild(ib.box);
+    var ul = pasteMake('label', 'pundec' + (it.timeUndecided ? ' on' : ''));
+    ul.setAttribute('data-undec-lbl', '1');
+    var cb = document.createElement('input');
+    cb.setAttribute('type', 'checkbox');
+    cb.setAttribute('id', 'pf-undec');
+    cb.setAttribute('data-pf', 'undec');
+    cb.checked = !!it.timeUndecided;
+    ul.appendChild(cb);
+    ul.appendChild(pasteMake('span', '', '시간 미정'));
+    tw.appendChild(ul);
+    grid.appendChild(tw);
+
+    // 구분
+    var gw = pasteMake('div', 'pfld');
+    gw.appendChild(pasteLabel('구분', 'type', 'pf-type', it));
+    var selbox = pasteMake('div', 'inbox pselect');
+    var sel = document.createElement('select');
+    sel.setAttribute('id', 'pf-type');
+    sel.setAttribute('data-pf', 'type');
+    for (i = 0; i < TYPES.length; i++) {
+      var op = document.createElement('option');
+      op.value = TYPES[i];
+      op.textContent = TYPES[i];
+      sel.appendChild(op);
+    }
+    sel.value = it.type;
+    selbox.appendChild(sel);
+    gw.appendChild(selbox);
+    grid.appendChild(gw);
+
+    // 계약 여부
+    var cw = pasteMake('div', 'pfld full');
+    cw.appendChild(pasteGroupLabel('계약 여부', 'contract', it));
+    var cbox = pasteMake('div', 'fchips pctchips');
+    var cvals = ['Y', 'N'];
+    for (i = 0; i < cvals.length; i++) {
+      var ctv = cvals[i];
+      var cbtn = pasteMake('button', 'chip pctchip', ctv === 'Y' ? 'Y 계약' : 'N 무상·미계약');
+      cbtn.setAttribute('type', 'button');
+      cbtn.setAttribute('data-pct', ctv);
+      cbtn.setAttribute('aria-pressed', (ctv === 'Y' ? it.contract === 'Y' : it.contract !== 'Y') ? 'true' : 'false');
+      cbox.appendChild(cbtn);
+    }
+    cw.appendChild(cbox);
+    grid.appendChild(cw);
+
+    // 제품·모델
+    grid.appendChild(pasteFieldBox('product', '제품·모델', 'text', it.product, { full: true }, { 'maxlength': '60' }));
+
+    // 메모
+    var mw = pasteMake('div', 'pfld full');
+    mw.appendChild(pasteLabel('메모', 'memo', 'pf-memo', it));
+    var mbox = pasteMake('div', 'inbox pastearea');
+    var ta = document.createElement('textarea');
+    ta.setAttribute('id', 'pf-memo');
+    ta.setAttribute('data-pf', 'memo');
+    ta.setAttribute('rows', '2');
+    ta.setAttribute('maxlength', '200');
+    ta.value = it.memo || '';
+    mbox.appendChild(ta);
+    mw.appendChild(mbox);
+    grid.appendChild(mw);
+
+    root.appendChild(grid);
+
+    // 원문 보기
+    var det = pasteMake('details', 'praw');
+    det.appendChild(pasteMake('summary', '', '원문 보기'));
+    det.appendChild(pasteMake('pre', '', it.raw || ''));
+    root.appendChild(det);
+
+    // 경고 박스
+    var warn = pasteMake('div', 'pwarn');
+    warn.setAttribute('data-role', 'warn');
+    warn.hidden = true;
+    root.appendChild(warn);
+
+    pasteRefresh();
+  }
+  function pasteRenderWarn(it) {
+    var box = document.querySelector('#pasteResult [data-role="warn"]');
+    if (!box) return;
+    var notes = pasteNotesOf(it);
+    box.textContent = '';
+    if (!notes.length) { box.hidden = true; return; }
+    var ul = pasteMake('ul');
+    for (var i = 0; i < notes.length; i++) ul.appendChild(pasteMake('li', '', notes[i]));
+    box.appendChild(ul);
+    box.hidden = false;
+  }
+  function pasteRefresh() {
+    var it = state.pasteItem;
+    if (!it) return;
+    var score = pasteScoreOf(it);
+    var badge = document.querySelector('#pasteResult [data-role="conf"]');
+    if (badge) {
+      badge.className = 'pconf ' + (score >= 85 ? 'high' : (score >= 60 ? 'mid' : 'low'));
+      badge.textContent = '신뢰도 ' + (score >= 85 ? '높음' : (score >= 60 ? '확인 권장' : '낮음')) + ' · ' + score + '점';
+    }
+    var eng = document.querySelector('#pasteResult [data-role="engine"]');
+    if (eng) {
+      eng.textContent = score >= 85 ? '정규식 1차 파싱 · AI 호출 0원'
+        : (score >= 60 ? '정규식 1차 파싱 · 빈 칸 확인 필요' : '정규식으로 일부만 읽음 · 빈 칸을 직접 채워 주세요');
+    }
+    pasteRenderWarn(it);
+  }
+  function pasteMarkEdited(field) {
+    var it = state.pasteItem;
+    if (!it) return;
+    if (!it.sources) it.sources = {};
+    it.sources[field] = 'edit';
+    var chip = document.querySelector('#pasteResult [data-src="' + field + '"]');
+    if (chip) { chip.textContent = '수정'; chip.className = 'psrc edit'; chip.hidden = false; }
+  }
+  function pasteSyncUndec() {
+    var it = state.pasteItem;
+    if (!it) return;
+    var tin = pasteEl('time');
+    if (tin) { tin.disabled = !!it.timeUndecided; if (it.timeUndecided) tin.value = ''; }
+    var lbl = document.querySelector('#pasteResult [data-undec-lbl]');
+    if (lbl) lbl.className = 'pundec' + (it.timeUndecided ? ' on' : '');
+  }
+  function pasteOnFieldEvent(e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var f = t.getAttribute('data-pf');
+    if (!f) return;
+    var it = state.pasteItem;
+    if (!it) return;
+    $('pasteResErr').hidden = true;
+    if (f === 'undec') {
+      it.timeUndecided = !!t.checked;
+      it._autoUndec = false;
+      pasteSyncUndec();
+      pasteMarkEdited('time');
+      pasteCollect();
+      pasteRefresh();
+      return;
+    }
+    if (f === 'time') {
+      it._autoUndec = false;
+      if (t.value && it.timeUndecided) {
+        it.timeUndecided = false;
+        var cb = pasteEl('undec');
+        if (cb) cb.checked = false;
+        pasteSyncUndec();
+      }
+    }
+    if (f === 'type') it._typeMatched = true;
+    pasteCollect();
+    pasteMarkEdited(f);
+    pasteRefresh();
+  }
+  function pasteShowResErr(msg) {
+    var el = $('pasteResErr');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function pasteShowDup(v) {
+    var body = $('pasteDupBody');
+    body.textContent = '';
+    var card = pasteMake('div', 'pdup-card');
+    card.appendChild(pasteMake('b', '', v.name + ' · ' + v.type));
+    card.appendChild(pasteMake('small', '', fmtWhen(v)));
+    card.appendChild(pasteMake('small', '', (v.phone || '') + (v.address ? ' · ' + v.address : '')));
+    body.appendChild(card);
+    body.appendChild(pasteMake('p', 'pdup-tip', '같은 날짜에 같은 연락처(또는 같은 이름·주소)의 일정이 이미 있어요. 배정 문자를 두 번 붙여넣은 경우라면 건너뛰어도 돼요.'));
+    $('pasteDupOv').hidden = false;
+    pasteSyncNoscroll();
+  }
+  function pasteTryRegister() {
+    $('pasteResErr').hidden = true;
+    $('pasteResErr').textContent = '';
+    var it = pasteCollect();
+    if (!it) return;
+    var undec = !!it.timeUndecided;
+    var rawTime = String(it.time || '').slice(0, 5);
+    var rec = pasteBuildRecord(it);
+    if (!rec.name) { pasteShowResErr('고객명을 입력해 주세요.'); return; }
+    if (!undec && !rec.date) { pasteShowResErr('방문 날짜를 고르거나 시간 미정을 체크해 주세요.'); return; }
+    if (!undec && !/^\d{2}:\d{2}$/.test(rawTime)) { pasteShowResErr('방문 시간을 넣거나 시간 미정을 체크해 주세요.'); return; }
+    if (!rec.phone && !rec.address) { pasteShowResErr('연락처나 주소 중 하나는 있어야 해요.'); return; }
+    state.pastePendingRec = rec;
+    var all = readAll();
+    var dup = null;
+    for (var i = 0; i < all.length; i++) {
+      if (pasteIsDuplicate(rec, all[i])) { dup = all[i]; break; }
+    }
+    if (dup) { pasteShowDup(dup); return; }
+    pasteDoRegister(rec);
+  }
+  function pasteShowToast(rec, id) {
+    state.pasteUndoId = id;
+    $('pasteToastText').textContent = '일정에 등록됐어요 · ' + rec.name + (rec.date ? ' ' + rec.date.slice(5).replace('-', '/') : '');
+    $('pasteToast').hidden = false;
+    if (state.pasteUndoTimer) { clearTimeout(state.pasteUndoTimer); state.pasteUndoTimer = null; }
+    state.pasteUndoTimer = setTimeout(function () {
+      $('pasteToast').hidden = true;
+      state.pasteUndoId = '';
+      state.pasteUndoTimer = null;
+    }, 5000);
+  }
+  function pasteHideToast() {
+    $('pasteToast').hidden = true;
+    if (state.pasteUndoTimer) { clearTimeout(state.pasteUndoTimer); state.pasteUndoTimer = null; }
+    state.pasteUndoId = '';
+  }
+  function pasteUndo() {
+    var id = state.pasteUndoId;
+    if (!id) return;
+    var v = findVisit(id);
+    pasteHideToast();
+    try { localStorage.removeItem(PREFIX + id); } catch (e) {}
+    syncLocalDeleted(id);
+    render();
+    setStatus((v && v.name ? v.name : '') + '님 방문 일정 등록을 되돌렸습니다.');
+  }
+  function pasteDoRegister(rec) {
+    var id = newId();
+    try {
+      localStorage.setItem(PREFIX + id, JSON.stringify(rec));
+      localStorage.setItem(INIT_KEY, '1');
+    } catch (e) {
+      pasteShowResErr('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return '';
+    }
+    syncLocalSaved(id, rec);
+    pasteCloseAll();
+
+    // 필터·날짜 때문에 방금 등록한 일정이 목록에서 안 보이면 보이도록 맞춰 준다 (직접 등록과 같은 규칙)
+    var probe = normalize(rec, id);
+    var q = state.query.trim().toLowerCase();
+    var tokens = q ? q.split(/\s+/) : [];
+    if (!matchesFilters(probe, tokens)) {
+      state.filterType = 'all';
+      state.filterContract = 'all';
+      state.query = '';
+      $('q').value = '';
+    }
+    if (state.selectedDate && state.selectedDate !== 'all' && probe.date !== state.selectedDate) {
+      state.selectedDate = probe.date || 'all';
+    }
+    // 전체 보기에서 지난 날짜로 등록했는데 지난 날짜가 숨겨진 상태면, 방금 등록한 일정이 보이도록 토글을 켠다
+    if (isAllDateView() && !state.showPast && isPastDate(probe.date)) state.showPast = true;
+
+    render();
+    setStatus(rec.name + '님 방문 일정을 추가했습니다.');
+    focusCard(id);
+    pasteShowToast(rec, id);
+    return id;
+  }
+  function pasteDupSkip() {
+    pasteCloseAll();
+    setStatus('이미 있는 일정이라 등록을 건너뛰었어요.');
+  }
+  function pasteDupForce() {
+    var rec = state.pastePendingRec;
+    $('pasteDupOv').hidden = true;
+    if (!rec) { pasteSyncNoscroll(); return; }
+    pasteDoRegister(rec);
+  }
+
+  function initPaste() {
+    $('pasteBtn').addEventListener('click', openPaste);
+    $('pasteCloseBtn').addEventListener('click', closePaste);
+    $('pasteCancelBtn').addEventListener('click', closePaste);
+    $('pasteReadBtn').addEventListener('click', pasteDoRead);
+    $('pasteClearBtn').addEventListener('click', pasteClearInput);
+    $('pasteClipBtn').addEventListener('click', pasteClipboard);
+    $('pasteSamples').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-sample]') : null;
+      if (!b) return;
+      pasteLoadSample(Number(b.getAttribute('data-sample')));
+    });
+    $('pasteInput').addEventListener('input', function () {
+      $('pasteErr').hidden = true;
+    });
+    $('pasteResCloseBtn').addEventListener('click', closePaste);
+    $('pasteBackBtn').addEventListener('click', pasteBackToPaste);
+    $('pasteRegisterBtn').addEventListener('click', pasteTryRegister);
+    $('pasteDupSkipBtn').addEventListener('click', pasteDupSkip);
+    $('pasteDupForceBtn').addEventListener('click', pasteDupForce);
+    $('pasteUndoBtn').addEventListener('click', pasteUndo);
+    $('pasteResult').addEventListener('input', pasteOnFieldEvent);
+    $('pasteResult').addEventListener('change', pasteOnFieldEvent);
+    $('pasteResult').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-pct]') : null;
+      if (!b) return;
+      var it = state.pasteItem;
+      if (!it) return;
+      it.contract = b.getAttribute('data-pct') === 'Y' ? 'Y' : 'N';
+      it._contractMatched = true;
+      var bs = document.querySelectorAll('#pasteResult [data-pct]');
+      for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-pct') === it.contract ? 'true' : 'false');
+      pasteMarkEdited('contract');
+      pasteRefresh();
+    });
+  }
+
   function init() {
     seedIfNeeded();
     migrateSeedAddresses();
@@ -4884,6 +5987,21 @@
         if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('navSheet'));
         return;
       }
+      if (!$('pasteDupOv').hidden) {
+        if (isEsc) { e.preventDefault(); $('pasteDupOv').hidden = true; pasteSyncNoscroll(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('pasteDupSheet'));
+        return;
+      }
+      if (!$('pasteResOv').hidden) {
+        if (isEsc) { e.preventDefault(); pasteBackToPaste(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('pasteResSheet'));
+        return;
+      }
+      if (!$('pasteOv').hidden) {
+        if (isEsc) { e.preventDefault(); closePaste(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('pasteSheet'));
+        return;
+      }
       if (!$('ov').hidden) {
         // ESC 키로도 닫지 않는다 (탭 이동만 가둠)
         if (e.key === 'Tab' || e.keyCode === 9) trapTab(e);
@@ -4922,6 +6040,7 @@
       try { if (!document.hidden) pushWidgetData(); } catch (e) {}
     });
 
+    initPaste();
     updateSyncBar();
     render();
     openMapViewFromUrl();
