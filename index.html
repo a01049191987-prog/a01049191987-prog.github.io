@@ -2119,10 +2119,12 @@
       for (var j = 0; j < keys.length; j++) {
         var raw = localStorage.getItem(keys[j]);
         if (!raw) continue;
+        var vid = keys[j].slice(PREFIX.length);
+        if (vid === RATES_DOC_ID) continue; // 단가표 동기화 문서는 방문 일정이 아니다
         var o;
         try { o = JSON.parse(raw); } catch (e) { continue; }
         if (!o || typeof o !== 'object') continue;
-        out.push(normalize(o, keys[j].slice(PREFIX.length)));
+        out.push(normalize(o, vid));
       }
     } catch (e) {}
     out.sort(compareVisits);
@@ -2370,6 +2372,8 @@
 
   /* ----- 로그인 상태 ----- */
   function fbOnAuth(user) {
+    fb.syncErrCode = '';
+    ratesSyncErrCode = '';
     if (user) {
       fb.user = { uid: user.uid, email: user.email || '' };
       fb.firstSnap = false;
@@ -2393,8 +2397,13 @@
   function startCloudSync() {
     stopCloudSync();
     if (!fb.db || !fb.user) return;
+    var ep = settle.epoch; // 계정 삭제 전에 시작한 구독 결과는 단가표 동기화에서 무시한다
     try {
-      fb.unsub = fbVisitCol().onSnapshot(function (snap) { fbOnSnapshot(snap); }, function () {
+      fb.unsub = fbVisitCol().onSnapshot(function (snap) { fbOnSnapshot(snap, ep); }, function (err) {
+        var code = '';
+        try { code = (err && err.code) ? String(err.code) : ''; } catch (e0) {}
+        try { console.warn('[OnTap] 방문 일정 동기화 오류' + (code ? ': ' + code : ''), err || ''); } catch (e1) {}
+        fb.syncErrCode = code || 'unknown';
         updateSyncBar();
       });
     } catch (e) { fb.unsub = null; }
@@ -2458,7 +2467,7 @@
 
   /* ----- 실시간 구독: 클라우드 → 이 기기(localStorage) ----- */
   function fbApplyRemote(id, data, ts, meta) {
-    if (!id || isSeedId(id)) return false;
+    if (!id || isSeedId(id) || isRatesDoc(id, data)) return false;
     if (isPendingDelete(id)) return false;
     ts = Number(ts) || 0;
     var localTs = Number(meta[id]) || 0;
@@ -2525,20 +2534,26 @@
     }
     return removed;
   }
-  function fbOnSnapshot(snap) {
+  function fbOnSnapshot(snap, ep) {
     if (!fb.user) return;
+    if (ep === undefined) ep = settle.epoch;
+    fb.syncErrCode = '';
     var first = !fb.firstSnap;
     fb.firstSnap = true;
     var changed = false;
     var docs = (snap && snap.docs) ? snap.docs : [];
     var remote = {};
     var meta = readSyncMeta();
+    var ratesDoc = null;
     for (var i = 0; i < docs.length; i++) {
       var d = docs[i];
       var id = (d && d.id) ? String(d.id) : '';
       if (!id || isSeedId(id)) continue;
       var data = {};
       try { data = (typeof d.data === 'function') ? (d.data() || {}) : (d.data || {}); } catch (e) { data = {}; }
+      // 정산 단가표 문서(visits/ontap_rates)는 방문 일정이 아니다 —
+      // 목록·지도 핀·전체/오늘 건수·정산·CSV·검색 어디에도 넣지 않고 단가표 동기화로만 넘긴다
+      if (isRatesDoc(id, data)) { ratesDoc = d; continue; }
       var ts = Number(data.updatedAt) || 0;
       remote[id] = ts;
       if (fbApplyRemote(id, data, ts, meta)) changed = true;
@@ -2557,6 +2572,10 @@
       }
     }
     fb.remoteIds = remote;
+    // 같은 visits 스냅숏에 실려 온 단가표 문서를 단가표 동기화로 넘긴다(문서가 없으면 빈 스냅숏을 넘겨
+    // 이 기기에만 있는 단가표를 클라우드로 올리게 한다). 전용 리스너를 따로 열지 않으므로 구독은 1개뿐이다.
+    if (ratesDoc) fbOnRatesSnap(ratesDoc, fb.user.uid, ep);
+    else fbOnRatesSnap({ exists: false, id: RATES_DOC_ID, data: function () { return null; } }, fb.user.uid, ep);
     if (first) {
       fbUploadLocalOnly(remote, meta);
       if (fbCleanupSamples(remote)) changed = true;
@@ -2595,6 +2614,9 @@
       if (loggedIn) {
         var pn = pendingCount();
         if (pn > 0) msg = '오프라인 저장 ' + pn + '건 — 연결되면 자동으로 올려요';
+        var rn = ratesSyncNoteText();
+        if (rn) msg = msg ? (msg + ' · ' + rn) : rn;
+        if (!msg && fb.syncErrCode) msg = '⚠️ 동기화 오류 (' + fb.syncErrCode + ')';
       }
       note.textContent = msg;
       note.hidden = !msg;
@@ -2885,19 +2907,22 @@
             else nextDoc();
           } catch (e2) { failed = true; nextDoc(); }
         }
-        // 정산 단가표 문서(users/{uid}/settings/rates)도 함께 지운다 — 하위 문서는 부모 삭제로 지워지지 않는다
+        // 정산 단가표는 visits/ontap_rates 문서라 위 visits 문서 삭제(nextDoc)에 함께 지워진다.
+        // 예전 버전이 쓰던 users/{uid}/settings/rates 는 보안 규칙이 거부하므로(permission-denied) 시도만 하고 실패해도 무시한다.
         var ratesDeleted = false;
-        function afterRates(ok) {
-          if (!ok) failed = true;
+        function afterRates() {
           if (ratesDeleted) return;
           ratesDeleted = true;
           nextDoc();
         }
         try {
           var rp = fb.db.collection('users').doc(uid).collection('settings').doc('rates').delete();
-          if (rp && typeof rp.then === 'function') rp.then(function () { afterRates(true); }, function () { afterRates(false); });
-          else afterRates(true);
-        } catch (e3) { afterRates(false); }
+          if (rp && typeof rp.then === 'function') rp.then(function () { afterRates(); }, function (e3) {
+            try { if (!e3 || e3.code !== 'permission-denied') console.warn('[OnTap] 예전 단가표 경로 삭제 실패 — 무시함', (e3 && e3.code) || e3 || ''); } catch (e4) {}
+            afterRates();
+          });
+          else afterRates();
+        } catch (e3) { afterRates(); }
       }, function () { cb({ code: 'delete/cloud-failed' }); });
     } catch (e) { cb({ code: 'delete/cloud-failed' }); }
   }
@@ -6253,12 +6278,20 @@
   /* =====================================================================
      월간 정산(정산 탭) · 내 단가표 — 2026-12-31
      - 단가표는 사용자 데이터다. 앱 코드에는 어떤 금액도 박지 않는다.
-     - 저장: localStorage[ontap_rates_v1] + 로그인 시 Firestore users/{uid}/settings/rates 실시간 동기화
+     - 저장: localStorage[ontap_rates_v1] + 로그인 시 Firestore users/{uid}/visits/ontap_rates 실시간 동기화
+       (보안 규칙이 visits 컬렉션만 허용하므로 그 안의 전용 문서에 둔다. 이 문서는 fbOnSnapshot이 방문 일정에서 제외하고 fbOnRatesSnap으로만 넘긴다)
      - 단가 적용 순서: 모델코드 일치(code) → 모델코드 앞자리(prefix) → 제품 문구(keyword)·품목명(label)
                        → 유형 기본 단가(typeRates) → 미설정(0원)
      ===================================================================== */
   var RATES_KEY = 'ontap_rates_v1';
   var RATES_PENDING_KEY = 'ontap_rates_pending';
+  // Firestore 문서 ID 제약: '__.*__' 모양은 예약돼 있어 쓸 수 없다 → 단일 밑줄 없는 'ontap_rates'
+  // (방문 일정 id 는 항상 'v…'·'sample-N' 이라 겹치지 않고, _kind 로도 한 번 더 구분한다)
+  var RATES_DOC_ID = 'ontap_rates';
+  var RATES_DOC_KIND = 'ontap_rates';
+  function isRatesDoc(id, data) {
+    return id === RATES_DOC_ID || !!(data && data._kind === RATES_DOC_KIND);
+  }
   var RATES_EXTRA_KEYS = ['불량교환', '설치품철거', '설치품설치'];
   var RATES_ALL_KEYS = TYPES.concat(RATES_EXTRA_KEYS);
   var RATES_MAX_ITEMS = 300;
@@ -6487,7 +6520,40 @@
     } catch (e) {}
   }
   function fbRatesRef() {
-    return fb.db.collection('users').doc(fb.user.uid).collection('settings').doc('rates');
+    // 보안 규칙이 users/{uid}/visits/{visitId}만 허용하므로(settings/*는 permission-denied) 방문 컬렉션 안의 전용 문서를 단가표 저장소로 쓴다.
+    return fb.db.collection('users').doc(fb.user.uid).collection('visits').doc(RATES_DOC_ID);
+  }
+  function ratesWithKind(t) {
+    var data = JSON.parse(JSON.stringify(t));
+    data._kind = RATES_DOC_KIND;
+    return data;
+  }
+  // 단가표 동기화 오류를 조용히 삼키지 않는다 — 콘솔 경고 + 동기화 줄(syncNote)의 작은 상태 문구
+  var ratesSyncErrCode = '';
+  function ratesSyncNoteText() {
+    if (!(fb.user && fb.user.uid)) return '';
+    if (ratesSyncErrCode) {
+      if (ratesSyncErrCode === 'permission-denied') return '⚠️ 단가표 동기화 권한 오류(permission-denied) — 새로고침해 주세요';
+      return '⚠️ 단가표 동기화 오류 (' + ratesSyncErrCode + ')';
+    }
+    try { if (localStorage.getItem(RATES_PENDING_KEY)) return '단가표 저장 대기 중 — 연결되면 자동으로 올려요'; } catch (e) {}
+    return '';
+  }
+  function ratesSyncErr(where, err) {
+    var code = '';
+    try {
+      if (err && err.code) code = String(err.code);
+      else if (err && err.message) code = String(err.message).slice(0, 80);
+      else if (err) code = String(err).slice(0, 80);
+    } catch (e) { code = ''; }
+    ratesSyncErrCode = code || 'unknown';
+    try { console.warn('[OnTap] 단가표 동기화 오류' + (where ? ' (' + where + ')' : '') + (code ? ': ' + code : ''), err || ''); } catch (e) {}
+    updateSyncBar();
+  }
+  function ratesSyncOk() {
+    if (!ratesSyncErrCode) return;
+    ratesSyncErrCode = '';
+    updateSyncBar();
   }
   function settlePushRates(t) {
     if (!(fb.user && fb.user.uid) || !fb.db || !fb.db.collection) {
@@ -6495,12 +6561,12 @@
       return;
     }
     try {
-      var data = JSON.parse(JSON.stringify(t));
+      var data = ratesWithKind(t);
       var p = fbRatesRef().set(data);
       if (p && typeof p.then === 'function') {
-        p.then(function () { clearRatesPending(data.updatedAt); updateSyncBar(); }, function () { setRatesPending(data); updateSyncBar(); });
+        p.then(function () { clearRatesPending(data.updatedAt); ratesSyncOk(); updateSyncBar(); }, function (err) { ratesSyncErr('저장', err); setRatesPending(data); updateSyncBar(); });
       }
-    } catch (e) { setRatesPending(t); updateSyncBar(); }
+    } catch (e) { ratesSyncErr('저장', e); setRatesPending(t); updateSyncBar(); }
   }
   function fbFlushRatesPending() {
     if (!(fb.user && fb.user.uid) || !fb.db || !fb.db.collection) return;
@@ -6511,18 +6577,14 @@
     try { o = JSON.parse(raw); } catch (e) { o = null; }
     if (!o) return;
     try {
-      var p = fbRatesRef().set(o);
-      if (p && typeof p.then === 'function') p.then(function () { clearRatesPending(o.updatedAt); updateSyncBar(); }, function () {});
-    } catch (e) {}
+      var p = fbRatesRef().set(ratesWithKind(o));
+      if (p && typeof p.then === 'function') p.then(function () { clearRatesPending(o.updatedAt); ratesSyncOk(); updateSyncBar(); }, function (err) { ratesSyncErr('재전송', err); });
+    } catch (e) { ratesSyncErr('재전송', e); }
   }
   function startRatesSync() {
+    // 단가표 문서(users/{uid}/visits/ontap_rates)는 방문 일정 컬렉션 스냅숏에 함께 실려 오고,
+    // fbOnSnapshot이 isRatesDoc()로 걸러 fbOnRatesSnap()으로 넘긴다 — 따로 onSnapshot을 열지 않는다(중복 구독·중복 쓰기 방지).
     stopRatesSync();
-    if (!fb.db || !fb.user) return;
-    var uid = fb.user.uid;
-    var ep = settle.epoch;
-    try {
-      settle.unsub = fbRatesRef().onSnapshot(function (snap) { fbOnRatesSnap(snap, uid, ep); }, function () {});
-    } catch (e) { settle.unsub = null; }
   }
   function stopRatesSync() {
     if (settle.unsub) { try { settle.unsub(); } catch (e) {} }
@@ -6532,6 +6594,7 @@
   function fbOnRatesSnap(snap, uid, ep) {
     if (!fb.user || fb.user.uid !== uid) return;
     if (ep !== settle.epoch) return; // 계정 삭제 전에 시작한 구독 결과는 무시
+    if (accBusy) return; // 계정·데이터 삭제 중에는 클라우드 단가표 문서를 다시 만들지 않는다
     settle.firstSnap = true;
     var data = null;
     try {
@@ -6548,11 +6611,21 @@
         settle.loaded = true;
         settleWriteLocal(res.table);
         clearRatesPending(remoteTs);
+        ratesSyncOk();
         settleAfterTableChange();
+      } else {
+        try { console.warn('[OnTap] 클라우드 단가표 형식을 읽지 못했습니다', res.error || ''); } catch (e) {}
+        ratesSyncErr('형식', res.error || 'invalid');
       }
-    } else if (local && localTs > remoteTs) {
-      // 이 기기에 더 최신 단가표가 있으면 클라우드로 올린다
+    } else if (local && (localTs > remoteTs || (!data && !remoteTs))) {
+      // 이 기기에만(또는 더 최신) 단가표가 있으면 클라우드로 올린다 — PC에 있던 단가표가 로그인 직후 자동으로 복구된다
+      if (!(Number(local.updatedAt) > 0)) {
+        local.updatedAt = settleNextTs(0);
+        settleWriteLocal(local);
+      }
       settlePushRates(local);
+    } else if (data && remoteTs === localTs) {
+      ratesSyncOk();
     }
     fbFlushRatesPending();
     updateSyncBar();
