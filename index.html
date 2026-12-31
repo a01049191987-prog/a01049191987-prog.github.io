@@ -75,7 +75,7 @@
   .wrap {
     max-width: 640px;
     margin: 0 auto;
-    padding: calc(12px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(84px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -913,7 +913,7 @@
   .navdef .navweblink { min-height: 28px; }
   .navnote { margin: 10px 0 0; font-size: 12.5px; line-height: 1.4; font-weight: 600; color: var(--quiet); text-align: center; }
   .navtoast {
-    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     z-index: 2300; display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
     padding: 9px 10px 9px 16px; border-radius: 999px; background: var(--key); color: var(--on-key);
     box-shadow: 0 8px 24px rgb(15 23 42 / .28); font-size: 13px; font-weight: 600; white-space: nowrap;
@@ -1027,7 +1027,7 @@
   .pdup-card small { font-size: 12px; color: var(--quiet); }
   .pdup-tip { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
   .pastetoast {
-    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     z-index: 2600; display: flex; align-items: center; gap: 10px;
     max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px;
     border-radius: 999px; background: #0f172a; color: #fff;
@@ -1085,7 +1085,7 @@
   @media (min-width: 840px) {
     .wrap {
       max-width: 880px;
-      padding: calc(24px + env(safe-area-inset-top)) 24px calc(56px + env(safe-area-inset-bottom));
+      padding: calc(24px + env(safe-area-inset-top)) 24px calc(98px + env(safe-area-inset-bottom));
       gap: 16px;
     }
     .addmain { min-height: 56px; font-size: 17px; }
@@ -1114,6 +1114,217 @@
     .sheet { border-radius: 20px; max-width: 560px; padding: 20px 20px 18px; }
     .pastesheet .sacts { bottom: -18px; margin: 14px -20px -18px; padding: 12px 20px 18px; }
   }
+  /* ---------- 하단 탭 (일정 / 정산) · 2026-12-31 ---------- */
+  .tabbar {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+    z-index: 1500; width: 100%; max-width: 640px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / .96); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgb(15 23 42 / .06);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .tabbar .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 48px; border: 0; border-radius: 12px; background: transparent; color: var(--quiet);
+    font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: color 120ms ease-out, background 120ms ease-out;
+  }
+  .tabbar .tab .glyph { width: 22px; height: 22px; }
+  .tabbar .tab.active { color: #E9550B; background: #FFF4EC; }
+  .tabbar .tab:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  body.settle-mode .sched-only { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .tabbar .tab { transition: none; } }
+
+  /* ---------- 월간 정산 (정산 탭) ---------- */
+  .settleview { display: flex; flex-direction: column; gap: 12px; }
+  .st-month { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 6px; }
+  .st-month b { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .st-mnav {
+    width: 40px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: var(--card);
+    color: var(--text); font-size: 20px; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .st-mnav:active { background: var(--fill); }
+  .st-mnav:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .st-hero {
+    background: linear-gradient(140deg, #FFF4EC 0%, #FFFFFF 78%);
+    border: 1px solid #FBD5B5; border-radius: 18px; padding: 12px 14px 11px;
+    box-shadow: 0 6px 18px rgb(233 85 11 / .08);
+  }
+  .st-hero-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: #B4470F; }
+  .st-badge {
+    max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: #E9550B; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .02em;
+    padding: 3px 8px; border-radius: 999px;
+  }
+  .st-badge.off { background: #94a3b8; }
+  .st-amount { font-size: 30px; font-weight: 900; letter-spacing: -0.035em; color: #E9550B; line-height: 1.15; margin: 2px 0 1px; overflow-wrap: anywhere; }
+  .st-sub { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .st-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .st-pill { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 6px 9px; display: flex; flex-direction: column; min-width: 0; }
+  .st-pill small { font-size: 10px; color: var(--faint); font-weight: 700; }
+  .st-pill b { font-size: 12.5px; font-weight: 800; overflow-wrap: anywhere; }
+  .st-pill b em { font-style: normal; color: #E9550B; }
+  .st-empty {
+    border: 1px dashed #FBD5B5; background: #FFF9F4; border-radius: 14px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  }
+  .st-empty p { margin: 0; font-size: 12.5px; line-height: 1.55; color: #7c4a25; }
+  .st-empty .btn { min-height: 42px; padding: 0 14px; font-size: 13px; }
+  .st-sech { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 2px 0; }
+  .st-sech span:first-child { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; }
+  .st-tip { font-size: 10.5px; color: var(--faint); font-weight: 600; }
+  .st-types { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2px 11px; }
+  .st-type { padding: 8px 0; border-top: 1px solid #F1F5F9; }
+  .st-type:first-child { border-top: 0; }
+  .st-trow { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto; align-items: center; gap: 7px; }
+  .st-tname { font-size: 13px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-tname small { font-size: 11px; font-weight: 700; color: var(--quiet); margin-left: 4px; }
+  .st-unit { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--faint); font-weight: 700; }
+  .st-unit-in {
+    width: 78px; height: 32px; border: 1px solid var(--line); border-radius: 9px;
+    background: #F8FAFC; color: var(--text); text-align: right;
+    font-size: 12px; font-weight: 800; padding: 0 5px; outline: none;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+  }
+  .st-unit-in::-webkit-outer-spin-button, .st-unit-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .st-unit-in:focus { border-color: #E9550B; background: #fff; box-shadow: 0 0 0 3px rgb(233 85 11 / .12); }
+  .st-tamt { min-width: 74px; text-align: right; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .st-tmeta { margin: 3px 0 0 15px; font-size: 11px; line-height: 1.4; color: var(--quiet); font-weight: 600; overflow-wrap: anywhere; }
+  .st-tmeta:empty { display: none; }
+  .st-note { margin: 0; padding: 0 2px; font-size: 11.5px; line-height: 1.55; color: var(--quiet); }
+  .st-note:empty { display: none; }
+  .st-regions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .st-rg {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--text);
+  }
+  .st-rg em { font-style: normal; color: #E9550B; font-weight: 800; }
+  .st-rg.none { color: var(--quiet); font-weight: 600; }
+  .st-details { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 0 11px; }
+  .st-details summary {
+    cursor: pointer; padding: 11px 0; font-size: 13px; font-weight: 800;
+    list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .st-details summary::-webkit-details-marker { display: none; }
+  .st-details summary::after { content: '▾'; color: var(--quiet); font-size: 12px; }
+  .st-details[open] summary::after { content: '▴'; }
+  .st-details summary span { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .st-rows { border-top: 1px solid #F1F5F9; padding-bottom: 4px; }
+  .st-row { padding: 8px 0; border-top: 1px solid #F1F5F9; }
+  .st-row:first-child { border-top: 0; }
+  .st-row-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 12px; }
+  .st-rd { font-weight: 800; color: var(--text); }
+  .st-rtime { color: var(--quiet); font-weight: 600; }
+  .st-rname { font-weight: 800; }
+  .st-rtype { color: var(--quiet); font-weight: 700; }
+  .st-ramt { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .st-rstat { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--fill); color: var(--quiet); }
+  .st-rstat.done { background: #ECFDF5; color: var(--ok); }
+  .st-rstat.unset { background: #FEF2F2; color: var(--warn); }
+  .st-row-sub { margin-top: 2px; font-size: 11px; line-height: 1.45; color: var(--quiet); overflow-wrap: anywhere; }
+  .st-rows-empty { padding: 10px 0 12px; font-size: 12px; color: var(--quiet); }
+  .st-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .st-btn {
+    min-height: 46px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .st-btn.primary { background: #E9550B; border-color: #E9550B; color: #fff; }
+  .st-btn:active { transform: scale(.97); }
+  .st-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .st-foot { margin: 0 2px; font-size: 11px; line-height: 1.5; color: var(--quiet); }
+  .settletoast {
+    position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    z-index: 2400; max-width: calc(100vw - 24px); padding: 9px 16px; border-radius: 999px;
+    background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgb(15 23 42 / .28); text-align: center;
+  }
+  .settletoast[hidden] { display: none; }
+
+  /* ---------- 단가표 관리 시트 ---------- */
+  .ratesov { z-index: 2060; }
+  .ratessheet { max-width: 560px; }
+  .rt-current { margin-top: 12px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #F8FAFC; font-size: 12px; line-height: 1.5; color: var(--quiet); overflow-wrap: anywhere; }
+  .rt-current b { display: block; font-size: 14.5px; color: var(--text); font-weight: 800; }
+  .rt-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .rt-chip { padding: 3px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--text); }
+  .rt-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .rt-hrow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .rt-h { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.01em; }
+  .rt-count { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
+  .rt-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rt-filebtn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: 0; }
+  .rt-paste { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .rt-paste textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px;
+    font: inherit; font-size: 12px; line-height: 1.45; resize: vertical; color: var(--text); background: var(--card);
+  }
+  .rt-paste .btn { min-height: 40px; font-size: 13px; }
+  .rt-preview { margin-top: 10px; padding: 11px 12px; border: 1.5px solid #E9550B; border-radius: 14px; background: #FFF9F4; }
+  .rt-preview h4 { margin: 0 0 4px; font-size: 13.5px; font-weight: 800; color: #B4470F; }
+  .rt-preview p { margin: 3px 0 0; font-size: 12px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+  .rt-pv-acts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; margin-top: 10px; }
+  .rt-pv-acts .btn { min-height: 42px; padding: 0 8px; font-size: 13px; }
+  .rt-search { margin-top: 8px; }
+  .rt-search input {
+    width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 11px;
+    padding: 0 10px; font: inherit; font-size: 13px; background: var(--card); color: var(--text); outline: none;
+  }
+  .rt-search input:focus { border-color: #E9550B; }
+  .rt-items { margin-top: 8px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); max-height: 320px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .rt-item { border-top: 1px solid #F1F5F9; }
+  .rt-item:first-child { border-top: 0; }
+  .rt-item-head {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px;
+    border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  }
+  .rt-item-head[aria-expanded="true"] { background: #FFF9F4; }
+  .rt-item-label { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; overflow-wrap: anywhere; }
+  .rt-item-meta { flex: none; font-size: 10.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .rt-item-chev { flex: none; color: var(--quiet); font-size: 11px; }
+  .rt-item-body {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding: 8px 10px 10px;
+    border-top: 1px dashed var(--line); background: #FCFDFE;
+  }
+  .rt-item-body label { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--quiet); min-width: 0; }
+  .rt-item-body input {
+    width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: #fff;
+    color: var(--text); font-size: 12.5px; font-weight: 800; text-align: right; padding: 0 6px; outline: none;
+  }
+  .rt-item-body input:focus { border-color: #E9550B; box-shadow: 0 0 0 3px rgb(233 85 11 / .12); }
+  .rt-item-none { padding: 10px; font-size: 12px; color: var(--quiet); }
+  .rt-models { margin-top: 8px; border: 1px solid var(--line); border-radius: 13px; background: var(--card); max-height: 240px; overflow-y: auto; }
+  .rt-model { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-top: 1px solid #F1F5F9; font-size: 12px; }
+  .rt-model:first-child { border-top: 0; }
+  .rt-mkind { flex: none; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--fill); color: var(--quiet); white-space: nowrap; }
+  .rt-mkind.code { background: #EFF6FF; color: var(--blue); }
+  .rt-mkind.prefix { background: #ECFEFF; color: #0891b2; }
+  .rt-mkind.keyword { background: #F0FDF4; color: var(--ok); }
+  .rt-mtxt { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-weight: 700; color: var(--text); }
+  .rt-mtxt small { display: block; font-weight: 600; color: var(--quiet); font-size: 10.5px; }
+  .rt-mdel {
+    flex: none; min-height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--warn); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .rt-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .rt-add select, .rt-add input {
+    min-width: 0; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px;
+    font: inherit; font-size: 12px; background: var(--card); color: var(--text);
+  }
+  .rt-add .btn { grid-column: 1 / -1; min-height: 42px; font-size: 13px; }
+  .rt-actions { margin-top: 14px; display: flex; gap: 6px; }
+  .rt-actions .btn { flex: 1 1 auto; min-height: 44px; font-size: 13px; }
+  @media (max-width: 345px) {
+    .st-trow { gap: 5px; }
+    .st-unit-in { width: 64px; }
+    .st-tamt { min-width: 62px; font-size: 12px; }
+    .rt-add { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 840px) {
+    .tabbar { max-width: 880px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1131,6 +1342,8 @@
   <symbol id="glyph-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></g></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></symbol>
   <symbol id="glyph-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></g></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="glyph-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V5M19 20v-11"/><path d="M3 20h18"/></g></symbol>
 </svg>
 <div class="wrap">
   <div class="syncbar" id="syncBar" role="region" aria-label="PC·폰 클라우드 동기화">
@@ -1143,7 +1356,7 @@
     <button type="button" class="acclink" id="accountDeleteBtn" aria-label="계정 및 데이터 삭제 — 계정과 이 기기에 저장된 일정을 삭제">계정 및 데이터 삭제</button>
   </div>
 
-  <section class="card datebar" aria-label="날짜 선택">
+  <section class="card datebar sched-only" aria-label="날짜 선택">
     <div class="dnave">
       <button type="button" class="navbtn" id="prevDay" aria-label="이전 날"><svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg></button>
       <div class="dpick"><input id="dayInput" type="date" aria-label="날짜 선택"></div>
@@ -1157,9 +1370,9 @@
     </div>
   </section>
 
-  <button type="button" class="addmain" id="addBtn" aria-label="일정 직접 등록"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="addBtnLabel">일정 직접 등록</span></button>
+  <button type="button" class="addmain sched-only" id="addBtn" aria-label="일정 직접 등록"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="addBtnLabel">일정 직접 등록</span></button>
 
-  <section class="hero" aria-label="방문 일정 요약">
+  <section class="hero sched-only" aria-label="방문 일정 요약">
     <div class="hero-head">
       <p class="hero-cap" id="heroCap">전체 방문 일정</p>
       <p class="hero-big"><span id="sumTotal">0</span><span class="u">건</span></p>
@@ -1204,9 +1417,9 @@
     </div>
   </section>
 
-  <button type="button" class="pastentry" id="pasteBtn" aria-label="📋 문자 붙여넣기 — 배정 문자·카톡을 기기 안에서만 읽어 일정으로 등록"><span class="pe-ico" aria-hidden="true">📋</span><span class="pe-main"><span class="pe-title">문자 붙여넣기</span><span class="pe-sub">기기 안에서만 읽어요 · AI 호출 0원 · 개인정보 밖으로 안 나감</span></span><span class="pe-go" aria-hidden="true">읽기 →</span></button>
+  <button type="button" class="pastentry sched-only" id="pasteBtn" aria-label="📋 문자 붙여넣기 — 배정 문자·카톡을 기기 안에서만 읽어 일정으로 등록"><span class="pe-ico" aria-hidden="true">📋</span><span class="pe-main"><span class="pe-title">문자 붙여넣기</span><span class="pe-sub">기기 안에서만 읽어요 · AI 호출 0원 · 개인정보 밖으로 안 나감</span></span><span class="pe-go" aria-hidden="true">읽기 →</span></button>
 
-  <section class="card filters" id="filtersCard" aria-label="검색과 필터" hidden>
+  <section class="card filters sched-only" id="filtersCard" aria-label="검색과 필터" hidden>
     <div class="searchbox">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
       <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="이름·제품·전화·주소·메모 검색" aria-label="이름, 제품명, 전화번호, 주소, 메모 검색">
@@ -1236,7 +1449,7 @@
     </div>
   </section>
 
-  <section class="card mappanel" id="mapPanel" aria-label="방문 지도">
+  <section class="card mappanel sched-only" id="mapPanel" aria-label="방문 지도">
     <div class="mapdatepick" id="mapDatePick">
       <div class="mdpick"><input type="date" id="mapDatePicker" aria-label="지도 날짜 선택"></div>
       <div class="mapdatebar" id="mapDateChips" role="group" aria-label="지도 날짜 선택"></div>
@@ -1279,7 +1492,7 @@
     </div>
   </section>
 
-  <section aria-labelledby="listTitle">
+  <section class="sched-only" aria-labelledby="listTitle">
     <div class="listhead" id="listHead">
       <h2 id="listTitle">방문 목록</h2>
       <div class="listhead-meta">
@@ -1299,8 +1512,58 @@
     <p class="status" id="statusMsg" role="status" aria-live="polite"></p>
   </section>
 
-  <p class="foot">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 오늘보다 지난 날짜 일정은 기본으로 숨겨지며 방문 목록 오른쪽의 '지난 날짜 보기'를 누르면 다시 보이고(검색 중에는 지난 일정도 함께 찾습니다), 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다. 맨 위의 '📋 문자 붙여넣기'를 누르면 배정 문자·카톡 내용을 기기 안에서만 읽어(외부 전송·AI 호출 0원) 고객명·연락처·주소·날짜·시간·구분·계약·제품·메모를 확인 카드에 채워 주고, 확인·수정 후 '일정에 등록'을 누르면 같은 날짜에 같은 연락처(또는 같은 이름·주소)의 기존 일정이 있을 때 중복 경고를 띄우며, 등록 직후 5초 동안 '되돌리기'로 취소할 수 있습니다. 동기화 로그인을 한 경우 맨 위 동기화 줄의 '계정 및 데이터 삭제'에서 계정과 클라우드·기기 데이터를 모두 지울 수 있고, 로그인하지 않았으면 이 기기에 저장된 일정만 초기화할 수 있습니다.</p>
+  <section class="card settleview" id="settleView" aria-label="월간 정산" hidden>
+    <div class="st-month" role="group" aria-label="정산 월 선택">
+      <button type="button" class="st-mnav" id="settlePrevMonth" aria-label="이전 달">‹</button>
+      <b id="settleMonthLabel">2026년 12월</b>
+      <button type="button" class="st-mnav" id="settleNextMonth" aria-label="다음 달">›</button>
+    </div>
+
+    <div class="st-hero" aria-label="이 달 예상 정산액">
+      <div class="st-hero-cap"><span>예상 정산액</span><span class="st-badge off" id="settleRateBadge">단가표 없음</span></div>
+      <div class="st-amount" id="settleAmount">₩0</div>
+      <div class="st-sub" id="settleSub">완료 0건 기준</div>
+      <div class="st-pills">
+        <div class="st-pill"><small>완료</small><b id="settleDone">0건</b></div>
+        <div class="st-pill"><small>진행 중 (완료 시 추가)</small><b id="settlePending">0건</b></div>
+      </div>
+    </div>
+
+    <div class="st-empty" id="settleEmpty" hidden>
+      <p><b>아직 단가표가 없어요.</b><br>아래 유형별 칸에 기본 단가를 직접 넣어도 되고, 내 단가표(JSON·CSV)를 한 번 불러오면 품목·모델명까지 자동으로 붙어요.</p>
+      <button type="button" class="btn orange" id="settleEmptyOpenBtn">📂 내 단가표 불러오기</button>
+    </div>
+
+    <div class="st-sech"><span>유형별 정산</span><span class="st-tip">단가를 바꾸면 바로 다시 계산</span></div>
+    <div class="st-types" id="settleTypes"></div>
+    <p class="st-note" id="settleNote"></p>
+
+    <div class="st-sech"><span>지역별 완료 건수</span><span class="st-tip" id="settleRegionTip">주소 기준</span></div>
+    <div class="st-regions" id="settleRegions"></div>
+
+    <details class="st-details" id="settleDetails">
+      <summary>건별 내역 <span id="settleDetailsCount">0건</span></summary>
+      <div class="st-rows" id="settleRows"></div>
+    </details>
+
+    <div class="st-actions">
+      <button type="button" class="st-btn primary" id="settleRatesBtn">단가표 관리</button>
+      <button type="button" class="st-btn" id="settleCsvBtn">⬇ CSV 내보내기</button>
+    </div>
+    <p class="st-foot">이 기기 안에서만 계산돼요 · 단가표는 이 기기에 저장되고, 로그인하면 폰·PC에 함께 동기화됩니다.</p>
+  </section>
+
+  <p class="foot sched-only">일정은 저장되어 다음에 열어도 그대로 남고, 시간순으로 정렬됩니다. 기본 보기에서는 오늘·내일·모레와 일정이 있는 날짜가 날짜별 섹션으로 나뉘고, 오늘보다 지난 날짜 일정은 기본으로 숨겨지며 방문 목록 오른쪽의 '지난 날짜 보기'를 누르면 다시 보이고(검색 중에는 지난 일정도 함께 찾습니다), 각 날짜 오른쪽의 '+ 추가'를 누르면 그 날짜가 채워진 채로 추가할 수 있습니다. 맨 위에서 날짜를 하나 고르면 그 날 일정만 보이고, '일정 직접 등록' 버튼을 누르면 선택한 날짜가 자동으로 채워집니다. 카드 하단에서 전화·문자·번호복사·길찾기를 바로 누를 수 있고(전화번호나 주소가 있을 때), 카드를 누르면 수정·삭제할 수 있으며, 카드 상단 이름·모델명 옆에 계약 여부가 표시되고, 카드 하단의 완료 버튼을 누르면 방문 완료가 바로 바뀝니다. 카드 하단의 보류 버튼을 누르면 카드가 흐리게 표시되고 지도 핀·동선에서는 숨겨지며, 목록에는 계속 남아 있어 다시 눌러 풀 수 있습니다. 계약 여부는 카드를 눌러 수정 화면에서 바꿀 수 있습니다. 지도 맨 위의 달력 칸에서 날짜를 고르면 그 날짜의 일정만 지도에 시간순 번호와 동선으로 표시되고, 옆의 '날짜 미정'·'전체' 칩으로 날짜 없는 일정이나 전체 일정을 볼 수 있습니다. 처음에는 오늘 일정(없으면 가장 가까운 예정일)이 먼저 보입니다. 지도 오른쪽 위의 '전체화면'을 누르면 날짜 선택 줄과 지도가 화면 전체를 채우고, '축소'나 ESC 키로 원래대로 돌아옵니다. 핀을 누르면 뜨는 창에서 전화·문자·길찾기와 함께 '수정'을 눌러 그 일정을 바로 고칠 수 있습니다. 날짜·검색·구분·계약 필터 바로 아래의 지도에는 같은 조건의 일정이 번호 핀과 시간순 동선으로 모이고(보류 일정은 지도에서 자동으로 빠집니다), 그 아래 방문 목록도 함께 최신 상태로 바뀝니다. 지도 헤더의 '지도 접기/펼치기'로 필요할 때만 접을 수 있습니다. 주소 입력란에 2글자 이상 입력하면 주소·장소 후보가 나오고, 고르면 위치가 지도에 바로 잡힙니다. 지도에서 위치를 찾지 못했거나 위치가 다르면 지도 아래 주소 목록의 '찍기'·'현재 위치'로 직접 위치를 지정할 수 있습니다. 브라우저 메뉴에서 '홈 화면에 추가'를 누르면 앱처럼 바로 열 수 있습니다. 주소 아래 상세 주소에는 동·호수·층·건물명을 적을 수 있고, 지도 위치·길찾기에는 기본 주소만 쓰입니다. 시간을 '미정'으로 체크하면 시간 없이 저장되고 카드와 지도에 '시간 미정'으로 표시되며, 같은 날짜의 시간이 정해진 일정 뒤에 정렬됩니다. 같은 위치(같은 건물·아파트)의 핀은 번호 순서대로 위·아래로 쌓여 겹치지 않습니다. 맨 위의 '📋 문자 붙여넣기'를 누르면 배정 문자·카톡 내용을 기기 안에서만 읽어(외부 전송·AI 호출 0원) 고객명·연락처·주소·날짜·시간·구분·계약·제품·메모를 확인 카드에 채워 주고, 확인·수정 후 '일정에 등록'을 누르면 같은 날짜에 같은 연락처(또는 같은 이름·주소)의 기존 일정이 있을 때 중복 경고를 띄우며, 등록 직후 5초 동안 '되돌리기'로 취소할 수 있습니다. 동기화 로그인을 한 경우 맨 위 동기화 줄의 '계정 및 데이터 삭제'에서 계정과 클라우드·기기 데이터를 모두 지울 수 있고, 로그인하지 않았으면 이 기기에 저장된 일정만 초기화할 수 있습니다.</p>
 </div>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="화면 전환">
+  <button type="button" class="tab active" id="tabSchedule" data-view="schedule" role="tab" aria-selected="true">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg><span>일정</span>
+  </button>
+  <button type="button" class="tab" id="tabSettle" data-view="settle" role="tab" aria-selected="false">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-chart"></use></svg><span>정산</span>
+  </button>
+</nav>
 
 <div class="ov" id="ov" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
@@ -1436,9 +1699,9 @@
     <p class="accwho" id="accWho"></p>
     <p class="acctext" id="accText"></p>
     <ul class="acclist" id="accList">
-      <li id="accCloudItem">☁️ 클라우드(Firestore)에 저장된 방문 일정 전부</li>
+      <li id="accCloudItem">☁️ 클라우드(Firestore)에 저장된 방문 일정·정산 단가표 전부</li>
       <li id="accAccountItem">👤 로그인 계정(이메일·비밀번호 · Google Firebase Authentication)</li>
-      <li id="accLocalItem">📱 이 기기에 저장된 방문 일정·주소 좌표 캐시·동기화 기록</li>
+      <li id="accLocalItem">📱 이 기기에 저장된 방문 일정·정산 단가표·주소 좌표 캐시·동기화 기록</li>
     </ul>
     <p class="accwarn" id="accWarn">삭제한 데이터는 복구할 수 없고, 어떤 내용도 남지 않습니다.</p>
     <p class="accreauth" id="accReauth" hidden>보안을 위해 삭제 직전에 다시 로그인을 요청할 수 있어요. 그때는 로그아웃 후 다시 로그인해서 다시 시도해 주세요.</p>
@@ -1547,6 +1810,64 @@
     </div>
   </div>
 </div>
+
+<div class="ov ratesov" id="ratesOv" hidden>
+  <div class="sheet ratessheet" id="ratesSheet" role="dialog" aria-modal="true" aria-labelledby="ratesTitle" tabindex="-1">
+    <div class="shead">
+      <div class="stitle">
+        <h2 id="ratesTitle">단가표 관리</h2>
+        <p class="shint">내 단가표는 이 기기에 저장되고, 로그인하면 폰·PC에 함께 동기화돼요</p>
+      </div>
+      <button type="button" class="xbtn" id="ratesCloseBtn" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+
+    <div class="rt-current" id="ratesCurrent"></div>
+
+    <div class="rt-box">
+      <h3 class="rt-h">단가표 불러오기</h3>
+      <p class="fhint">JSON 파일(내 단가표)이나 CSV(구분,단가)를 불러와요. 파일은 기기 안에서만 읽고 밖으로 보내지 않아요.</p>
+      <div class="rt-tools">
+        <label class="toolbtn rt-filebtn" for="ratesFileInput">📂 JSON/CSV 파일 불러오기</label>
+        <input type="file" id="ratesFileInput" accept=".json,.csv,application/json,text/csv" hidden>
+        <button type="button" class="toolbtn" id="ratesPasteToggle">📋 붙여넣기로 불러오기</button>
+      </div>
+      <div class="rt-paste" id="ratesPasteBox" hidden>
+        <textarea id="ratesPasteInput" rows="5" placeholder="단가표 JSON을 그대로 붙여넣거나,&#10;구분,단가 형식의 CSV를 붙여넣으세요." aria-label="단가표 JSON 또는 CSV 붙여넣기"></textarea>
+        <button type="button" class="btn ghost" id="ratesPasteApply">이 내용 읽기</button>
+      </div>
+      <p class="ferr" id="ratesErr" role="alert" hidden></p>
+      <div class="rt-preview" id="ratesPreview" hidden></div>
+    </div>
+
+    <div class="rt-box" id="ratesItemsBox">
+      <div class="rt-hrow"><h3 class="rt-h">품목별 단가</h3><span class="rt-count" id="ratesItemsCount"></span></div>
+      <div class="rt-search" id="ratesSearchBox"><input id="ratesSearch" type="search" placeholder="품목 이름으로 검색" aria-label="품목 검색" autocomplete="off"></div>
+      <div class="rt-items" id="ratesItems"></div>
+    </div>
+
+    <div class="rt-box" id="ratesModelsBox">
+      <div class="rt-hrow"><h3 class="rt-h">모델·키워드 규칙</h3><span class="rt-count" id="ratesModelsCount"></span></div>
+      <p class="fhint">제품명에 모델코드가 맞으면 → 제품 문구가 들어 있으면 → 유형 기본 단가 순서로 금액을 정해요.</p>
+      <div class="rt-models" id="ratesModels"></div>
+      <div class="rt-add">
+        <select id="ratesAddKind" aria-label="규칙 종류">
+          <option value="code">모델코드 정확히</option>
+          <option value="prefix">모델코드 앞자리</option>
+          <option value="keyword">제품 문구 포함</option>
+        </select>
+        <input id="ratesAddMatch" type="text" maxlength="60" placeholder="예) MR-2000 / 스탠드형" aria-label="모델코드 또는 제품 문구" autocomplete="off">
+        <select id="ratesAddItem" aria-label="적용할 품목"></select>
+        <button type="button" class="btn orange" id="ratesAddBtn">규칙 추가</button>
+      </div>
+    </div>
+
+    <div class="rt-actions">
+      <button type="button" class="btn ghost" id="ratesExportBtn">⬇ 단가표 JSON 내보내기</button>
+    </div>
+  </div>
+</div>
+
+<div class="settletoast" id="settleToast" role="status" aria-live="polite" hidden><span id="settleToastText"></span></div>
 
 <div class="pastetoast" id="pasteToast" role="status" aria-live="polite" hidden>
   <span id="pasteToastText"></span>
@@ -2054,9 +2375,11 @@
       fb.firstSnap = false;
       fb.remoteIds = null;
       startCloudSync();
+      startRatesSync();
     } else {
       fb.user = null;
       stopCloudSync();
+      stopRatesSync();
     }
     updateSyncBar();
     render();
@@ -2387,12 +2710,13 @@
     });
   }
   function authLogout() {
-    if (!fb.auth || !fb.user) { fb.user = null; stopCloudSync(); updateSyncBar(); render(); return; }
+    if (!fb.auth || !fb.user) { fb.user = null; stopCloudSync(); stopRatesSync(); updateSyncBar(); render(); return; }
     try {
       var p = fb.auth.signOut();
       function done() {
         fb.user = null;
         stopCloudSync();
+        stopRatesSync();
         updateSyncBar();
         render();
         setStatus('로그아웃했습니다. 이제 이 기기에만 저장됩니다.');
@@ -2438,8 +2762,8 @@
     $('accQuestion').textContent = loggedIn ? '정말 삭제할까요?' : '정말 초기화할까요?';
     $('accWho').textContent = loggedIn ? ('로그인 계정: ' + (fb.user.email || fb.user.uid)) : '로그인하지 않음 — 이 기기에만 저장됨';
     $('accText').textContent = loggedIn
-      ? '지금 로그인한 계정과 클라우드에 저장된 방문 일정, 이 기기에 저장된 일정이 모두 삭제됩니다. 삭제한 데이터는 되돌릴 수 없어요.'
-      : '지금은 로그인하지 않아 클라우드에는 저장된 일정이 없어요. 이 기기에 저장된 방문 일정과 주소 좌표 캐시, 동기화 기록만 지워집니다. 되돌릴 수 없어요.';
+      ? '지금 로그인한 계정과 클라우드에 저장된 방문 일정·정산 단가표, 이 기기에 저장된 일정·단가표가 모두 삭제됩니다. 삭제한 데이터는 되돌릴 수 없어요.'
+      : '지금은 로그인하지 않아 클라우드에는 저장된 일정이 없어요. 이 기기에 저장된 방문 일정·정산 단가표와 주소 좌표 캐시, 동기화 기록만 지워집니다. 되돌릴 수 없어요.';
     $('accCloudItem').hidden = !loggedIn;
     $('accAccountItem').hidden = !loggedIn;
     $('accReauth').hidden = !loggedIn;
@@ -2490,10 +2814,19 @@
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (!k) continue;
-        if (k.indexOf(PREFIX) === 0 || k.indexOf('geo_') === 0 || k === SYNC_META_KEY || k === SYNC_PENDING_KEY) ks.push(k);
+        if (k.indexOf(PREFIX) === 0 || k.indexOf('geo_') === 0 || k === SYNC_META_KEY || k === SYNC_PENDING_KEY || k === RATES_KEY || k === RATES_PENDING_KEY) ks.push(k);
       }
       for (var j = 0; j < ks.length; j++) localStorage.removeItem(ks[j]);
       localStorage.setItem(INIT_KEY, '1');
+      // 정산 단가표도 함께 초기화 — 삭제 전에 시작한 클라우드 구독 결과가 다시 붙지 않도록 epoch를 올린다
+      settle.epoch++;
+      settle.unsub = null;
+      settle.firstSnap = false;
+      settle.table = null;
+      settle.loaded = true;
+      settle.preview = null;
+      settle.openItems = {};
+      if (settle.saveTimer) { clearTimeout(settle.saveTimer); settle.saveTimer = null; }
     } catch (e) {}
   }
   function accResetViewState() {
@@ -2526,6 +2859,7 @@
   // 클라우드(Firestore)의 이 사용자 방문 일정을 전부 지운다. cb(err|null)
   function accDeleteCloudVisits(cb) {
     if (!accIsLoggedIn() || !fb.db || !fb.db.collection) { cb(null); return; }
+    var uid = fb.user.uid;
     try {
       var gp = fbVisitCol().get();
       if (!gp || typeof gp.then !== 'function') { cb(null); return; }
@@ -2538,7 +2872,7 @@
         }
         // 부모 문서(users/{uid})가 남아 있으면 함께 지운다 (visits 하위 컬렉션은 아래에서 하나씩 삭제)
         try {
-          var pp = fb.db.collection('users').doc(fb.user.uid).delete();
+          var pp = fb.db.collection('users').doc(uid).delete();
           if (pp && typeof pp.catch === 'function') pp.catch(function () {});
         } catch (e0) {}
         var idx = 0, failed = false;
@@ -2551,7 +2885,19 @@
             else nextDoc();
           } catch (e2) { failed = true; nextDoc(); }
         }
-        nextDoc();
+        // 정산 단가표 문서(users/{uid}/settings/rates)도 함께 지운다 — 하위 문서는 부모 삭제로 지워지지 않는다
+        var ratesDeleted = false;
+        function afterRates(ok) {
+          if (!ok) failed = true;
+          if (ratesDeleted) return;
+          ratesDeleted = true;
+          nextDoc();
+        }
+        try {
+          var rp = fb.db.collection('users').doc(uid).collection('settings').doc('rates').delete();
+          if (rp && typeof rp.then === 'function') rp.then(function () { afterRates(true); }, function () { afterRates(false); });
+          else afterRates(true);
+        } catch (e3) { afterRates(false); }
       }, function () { cb({ code: 'delete/cloud-failed' }); });
     } catch (e) { cb({ code: 'delete/cloud-failed' }); }
   }
@@ -2614,6 +2960,7 @@
         // 성공: 로그인 상태 해제 + 화면 갱신 (fbOnAuth(null)가 이미 불렸으면 그대로 유지)
         fb.user = null;
         stopCloudSync();
+        stopRatesSync();
         accFinish('계정과 모든 데이터를 삭제했습니다.');
       });
     });
@@ -4168,6 +4515,7 @@
       renderMapPanel(mapFiltered, mapRaw.length);
       pushWidgetData();
       if (pendingEditId) { try { flushPendingEdit(); } catch (e) {} }
+      try { settleOnVisitsChanged(); } catch (e) {}
     } finally {
       renderBusy = false;
       if (renderAgain) { renderAgain = false; render(); }
@@ -5394,7 +5742,7 @@
 
   /* ---------- 붙여넣기 시트 · 확인 카드 ---------- */
   function pasteAnyOverlayOpen() {
-    return !$('ov').hidden || !$('authOv').hidden || !$('navOv').hidden || !$('pasteOv').hidden || !$('pasteResOv').hidden || !$('pasteDupOv').hidden;
+    return !$('ov').hidden || !$('authOv').hidden || !$('navOv').hidden || !$('pasteOv').hidden || !$('pasteResOv').hidden || !$('pasteDupOv').hidden || ($('ratesOv') && !$('ratesOv').hidden);
   }
   function pasteSyncNoscroll() {
     if (pasteAnyOverlayOpen() || state.mapFull) document.documentElement.classList.add('noscroll');
@@ -5902,6 +6250,1180 @@
     });
   }
 
+  /* =====================================================================
+     월간 정산(정산 탭) · 내 단가표 — 2026-12-31
+     - 단가표는 사용자 데이터다. 앱 코드에는 어떤 금액도 박지 않는다.
+     - 저장: localStorage[ontap_rates_v1] + 로그인 시 Firestore users/{uid}/settings/rates 실시간 동기화
+     - 단가 적용 순서: 모델코드 일치(code) → 모델코드 앞자리(prefix) → 제품 문구(keyword)·품목명(label)
+                       → 유형 기본 단가(typeRates) → 미설정(0원)
+     ===================================================================== */
+  var RATES_KEY = 'ontap_rates_v1';
+  var RATES_PENDING_KEY = 'ontap_rates_pending';
+  var RATES_EXTRA_KEYS = ['불량교환', '설치품철거', '설치품설치'];
+  var RATES_ALL_KEYS = TYPES.concat(RATES_EXTRA_KEYS);
+  var RATES_MAX_ITEMS = 300;
+  var RATES_MAX_MODELS = 1500;
+  var RATES_MAX_TEXT = 1000000;
+
+  var settle = {
+    view: 'schedule',
+    month: '',
+    table: null,
+    loaded: false,
+    rep: null,
+    unsub: null,
+    firstSnap: false,
+    epoch: 0,
+    saveTimer: null,
+    lastFocus: null,
+    preview: null,
+    itemQuery: '',
+    openItems: {},
+    toastTimer: null
+  };
+
+  function settleHas(o, k) { return o && Object.prototype.hasOwnProperty.call(o, k); }
+  function settleWon(n) {
+    var v = Math.round(Number(n) || 0);
+    var neg = v < 0;
+    if (neg) v = -v;
+    var s = String(v);
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 === 0) out += ',';
+      out += s.charAt(i);
+    }
+    return (neg ? '-₩' : '₩') + out;
+  }
+  function settleInputValue(v) {
+    var s = String(v == null ? '' : v).replace(/,/g, '').trim();
+    if (s === '') return null;
+    if (!/^\d+$/.test(s)) return null;
+    var n = parseInt(s, 10);
+    if (!isFinite(n) || n < 0) return null;
+    if (n > 100000000) n = 100000000;
+    return n;
+  }
+  function settleRateValue(v) {
+    if (v === null || v === undefined || v === '') return { ok: true, val: null };
+    var n = (typeof v === 'number') ? v : (typeof v === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(v) ? Number(v) : NaN);
+    if (!isFinite(n) || n < 0 || n > 100000000) return { ok: false, val: null };
+    return { ok: true, val: Math.round(n) };
+  }
+  function settleEmptyRateMap() {
+    var m = {};
+    for (var i = 0; i < TYPES.length; i++) m[TYPES[i]] = null;
+    return m;
+  }
+  function settleNormText(s) {
+    return String(s == null ? '' : s).toUpperCase().replace(/[\s()（）\[\]{}_\/\\.,·:+*'"\-]+/g, '');
+  }
+  function settleNormCode(s) {
+    return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+  function settleCloneTable(t) {
+    try { return JSON.parse(JSON.stringify(t)); } catch (e) { return null; }
+  }
+  function settleFindItem(t, id) {
+    if (!t || !t.items || !id) return null;
+    for (var i = 0; i < t.items.length; i++) if (t.items[i].id === id) return t.items[i];
+    return null;
+  }
+
+  /* ---------- 단가표 정규화(가져오기 파일 → 저장용 스키마) ---------- */
+  function normalizeRatesTable(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: '단가표 파일 형식이 아니에요.' };
+    var src = raw;
+    if (!src.typeRates && !src.items && !src.models && src.table && typeof src.table === 'object') src = src.table;
+    var typeRates = settleEmptyRateMap();
+    var hasType = false;
+    var tr = src.typeRates;
+    if (!tr || typeof tr !== 'object' || Array.isArray(tr)) tr = src; // 평평한 { "유형이름": 숫자, ... } 형태도 허용
+    for (var i = 0; i < TYPES.length; i++) {
+      var tk = TYPES[i];
+      if (tr && Object.prototype.hasOwnProperty.call(tr, tk)) {
+        var rv = settleRateValue(tr[tk]);
+        if (!rv.ok) return { ok: false, error: '「' + tk + '」 기본 단가가 숫자가 아니에요.' };
+        typeRates[tk] = rv.val;
+        if (rv.val != null) hasType = true;
+      }
+    }
+    var items = [];
+    var itemsById = {};
+    var rawItems = Array.isArray(src.items) ? src.items : [];
+    if (rawItems.length > RATES_MAX_ITEMS) return { ok: false, error: '품목이 너무 많아요(최대 ' + RATES_MAX_ITEMS + '개).' };
+    for (var j = 0; j < rawItems.length; j++) {
+      var it = rawItems[j];
+      if (!it || typeof it !== 'object') continue;
+      var label = str(it.label != null ? it.label : it.item).replace(/\s+/g, ' ').trim();
+      if (!label) continue;
+      if (label.length > 80) label = label.slice(0, 80);
+      var id = str(it.id || '').replace(/[^\w\-]/g, '').slice(0, 40) || ('it-' + pad2(j + 1));
+      var baseId = id, dup = 2;
+      while (itemsById[id]) { id = baseId + '-' + (dup++); }
+      var rates = {};
+      for (var a = 0; a < RATES_ALL_KEYS.length; a++) rates[RATES_ALL_KEYS[a]] = null;
+      var rit = (it.rates && typeof it.rates === 'object') ? it.rates : it;
+      for (var c = 0; c < RATES_ALL_KEYS.length; c++) {
+        var rk = RATES_ALL_KEYS[c];
+        if (rit && Object.prototype.hasOwnProperty.call(rit, rk)) {
+          var r2 = settleRateValue(rit[rk]);
+          if (!r2.ok) return { ok: false, error: '「' + label + '」 ' + rk + ' 단가가 숫자가 아니에요.' };
+          rates[rk] = r2.val;
+        }
+      }
+      var item = { id: id, label: label, rates: rates };
+      items.push(item);
+      itemsById[id] = item;
+    }
+    var labelToId = {};
+    for (var li = 0; li < items.length; li++) labelToId[settleNormText(items[li].label)] = items[li].id;
+    var models = [];
+    var rawModels = Array.isArray(src.models) ? src.models : [];
+    if (rawModels.length > RATES_MAX_MODELS) return { ok: false, error: '모델 규칙이 너무 많아요(최대 ' + RATES_MAX_MODELS + '개).' };
+    for (var mi = 0; mi < rawModels.length; mi++) {
+      var m = rawModels[mi];
+      if (!m || typeof m !== 'object') continue;
+      var kind = str(m.kind || m.matchKind || '').toLowerCase();
+      if (kind === 'exact') kind = 'code';
+      else if (kind === 'label') kind = 'keyword';
+      if (kind !== 'code' && kind !== 'prefix' && kind !== 'keyword') continue;
+      var match = str(m.match || m.code || m.keyword || '').replace(/\s+/g, ' ').trim();
+      if (!match) continue;
+      match = match.slice(0, 60);
+      var itemId = str(m.itemId || '').trim();
+      if (!itemId || !itemsById[itemId]) {
+        var byLabel = str(m.item || m.itemLabel || '').trim();
+        if (byLabel && labelToId[settleNormText(byLabel)]) itemId = labelToId[settleNormText(byLabel)];
+        else continue;
+      }
+      models.push({ kind: kind, match: match, itemId: itemId, note: str(m.note || '').slice(0, 120) });
+    }
+    if (!hasType && !items.length && !models.length) {
+      return { ok: false, error: '단가표 내용을 찾지 못했어요. (typeRates·items·models가 비어 있어요)' };
+    }
+    var table = {
+      schema: 'ontap-rates/v1',
+      title: str(src.title || '').trim().slice(0, 60) || '내 단가표',
+      currency: 'KRW',
+      source: str(src.source || 'import').slice(0, 30),
+      sourceRef: str(src.sourceRef || '').slice(0, 60),
+      updatedAt: Number(src.updatedAt) || 0,
+      typeRates: typeRates,
+      items: items,
+      models: models
+    };
+    return { ok: true, table: table };
+  }
+
+  /* ---------- 저장·동기화 ---------- */
+  function settleReadTable() {
+    if (settle.loaded) return settle.table;
+    settle.loaded = true;
+    var raw = null;
+    try { raw = localStorage.getItem(RATES_KEY); } catch (e) { raw = null; }
+    if (!raw) { settle.table = null; return null; }
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    var res = normalizeRatesTable(o);
+    settle.table = res.ok ? res.table : null;
+    return settle.table;
+  }
+  function settleWriteLocal(t) {
+    try { localStorage.setItem(RATES_KEY, JSON.stringify(t)); } catch (e) {}
+  }
+  function settleNextTs(prev) {
+    var now = Date.now();
+    return now > prev ? now : prev + 1;
+  }
+  function settleEnsureTable() {
+    var t = settleReadTable();
+    if (t) return t;
+    t = {
+      schema: 'ontap-rates/v1', title: '내 단가표', currency: 'KRW', source: 'manual', sourceRef: '',
+      updatedAt: 0, typeRates: settleEmptyRateMap(), items: [], models: []
+    };
+    settle.table = t;
+    settle.loaded = true;
+    return t;
+  }
+  function settleSaveTable(t, opts) {
+    if (!t) return null;
+    var prev = settleReadTable();
+    var prevTs = Math.max(Number(t.updatedAt) || 0, prev ? (Number(prev.updatedAt) || 0) : 0);
+    t.schema = 'ontap-rates/v1';
+    t.currency = 'KRW';
+    if (opts && opts.source) t.source = opts.source;
+    t.updatedAt = settleNextTs(prevTs);
+    settle.table = t;
+    settle.loaded = true;
+    settleWriteLocal(t);
+    settlePushRates(t);
+    return t;
+  }
+  function settleQueueSave() {
+    if (settle.saveTimer) clearTimeout(settle.saveTimer);
+    settle.saveTimer = setTimeout(function () {
+      settle.saveTimer = null;
+      var t = settleReadTable();
+      if (t) settleSaveTable(t);
+    }, 450);
+  }
+  function settleFlushSave() {
+    if (settle.saveTimer) { clearTimeout(settle.saveTimer); settle.saveTimer = null; }
+    var t = settleReadTable();
+    if (t) settleSaveTable(t);
+  }
+  function setRatesPending(t) {
+    try { localStorage.setItem(RATES_PENDING_KEY, JSON.stringify(t)); } catch (e) {}
+  }
+  function clearRatesPending(ts) {
+    try {
+      var raw = localStorage.getItem(RATES_PENDING_KEY);
+      if (!raw) return;
+      var o = null;
+      try { o = JSON.parse(raw); } catch (e) { o = null; }
+      if (!o || (Number(o.updatedAt) || 0) <= (Number(ts) || 0)) localStorage.removeItem(RATES_PENDING_KEY);
+    } catch (e) {}
+  }
+  function fbRatesRef() {
+    return fb.db.collection('users').doc(fb.user.uid).collection('settings').doc('rates');
+  }
+  function settlePushRates(t) {
+    if (!(fb.user && fb.user.uid) || !fb.db || !fb.db.collection) {
+      try { localStorage.removeItem(RATES_PENDING_KEY); } catch (e) {}
+      return;
+    }
+    try {
+      var data = JSON.parse(JSON.stringify(t));
+      var p = fbRatesRef().set(data);
+      if (p && typeof p.then === 'function') {
+        p.then(function () { clearRatesPending(data.updatedAt); updateSyncBar(); }, function () { setRatesPending(data); updateSyncBar(); });
+      }
+    } catch (e) { setRatesPending(t); updateSyncBar(); }
+  }
+  function fbFlushRatesPending() {
+    if (!(fb.user && fb.user.uid) || !fb.db || !fb.db.collection) return;
+    var raw = null;
+    try { raw = localStorage.getItem(RATES_PENDING_KEY); } catch (e) { raw = null; }
+    if (!raw) return;
+    var o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o) return;
+    try {
+      var p = fbRatesRef().set(o);
+      if (p && typeof p.then === 'function') p.then(function () { clearRatesPending(o.updatedAt); updateSyncBar(); }, function () {});
+    } catch (e) {}
+  }
+  function startRatesSync() {
+    stopRatesSync();
+    if (!fb.db || !fb.user) return;
+    var uid = fb.user.uid;
+    var ep = settle.epoch;
+    try {
+      settle.unsub = fbRatesRef().onSnapshot(function (snap) { fbOnRatesSnap(snap, uid, ep); }, function () {});
+    } catch (e) { settle.unsub = null; }
+  }
+  function stopRatesSync() {
+    if (settle.unsub) { try { settle.unsub(); } catch (e) {} }
+    settle.unsub = null;
+    settle.firstSnap = false;
+  }
+  function fbOnRatesSnap(snap, uid, ep) {
+    if (!fb.user || fb.user.uid !== uid) return;
+    if (ep !== settle.epoch) return; // 계정 삭제 전에 시작한 구독 결과는 무시
+    settle.firstSnap = true;
+    var data = null;
+    try {
+      if (snap && snap.exists !== false && typeof snap.data === 'function') data = snap.data() || null;
+    } catch (e) { data = null; }
+    var remoteTs = data ? (Number(data.updatedAt) || 0) : 0;
+    var local = settleReadTable();
+    var localTs = local ? (Number(local.updatedAt) || 0) : 0;
+    if (data && remoteTs > localTs) {
+      var res = normalizeRatesTable(data);
+      if (res.ok) {
+        res.table.updatedAt = remoteTs;
+        settle.table = res.table;
+        settle.loaded = true;
+        settleWriteLocal(res.table);
+        clearRatesPending(remoteTs);
+        settleAfterTableChange();
+      }
+    } else if (local && localTs > remoteTs) {
+      // 이 기기에 더 최신 단가표가 있으면 클라우드로 올린다
+      settlePushRates(local);
+    }
+    fbFlushRatesPending();
+    updateSyncBar();
+  }
+  function settleAfterTableChange() {
+    if (settle.view === 'settle') { state.visits = readAll(); renderSettle(); }
+    if ($('ratesOv') && !$('ratesOv').hidden) renderRatesManager();
+  }
+
+  /* ---------- 제품·모델 자동 매칭 엔진 ---------- */
+  function settleProductCodes(prod) {
+    var up = String(prod == null ? '' : prod).toUpperCase();
+    var tokens = up.match(/[A-Z0-9]+/g) || [];
+    return { compact: up.replace(/[^A-Z0-9]/g, ''), tokens: tokens, norm: settleNormText(prod) };
+  }
+  function settleMatchItem(t, prod) {
+    if (!t || !prod) return null;
+    var pc = settleProductCodes(prod);
+    var models = t.models || [];
+    var items = t.items || [];
+    var i, best = null, m;
+    // 1) 모델코드 완전 일치 (제품 문자열의 영문·숫자를 붙인 형태에서 찾음)
+    if (pc.compact) {
+      for (i = 0; i < models.length; i++) {
+        m = models[i];
+        if (m.kind !== 'code') continue;
+        var mc = settleNormCode(m.match);
+        if (!mc) continue;
+        if (pc.compact.indexOf(mc) !== -1) {
+          if (!best || mc.length > best.len) best = { itemId: m.itemId, source: 'code', rule: m.match, len: mc.length };
+        }
+      }
+      if (best && settleFindItem(t, best.itemId)) return best;
+    }
+    // 2) 모델코드 앞자리 (예: ABC100XYZ → ABC) — 가장 긴 앞자리부터
+    best = null;
+    for (i = 0; i < models.length; i++) {
+      m = models[i];
+      if (m.kind !== 'prefix') continue;
+      var pfx = settleNormCode(m.match);
+      if (!pfx) continue;
+      for (var ti = 0; ti < pc.tokens.length; ti++) {
+        var tk = pc.tokens[ti];
+        if (tk.length > pfx.length && tk.indexOf(pfx) === 0 && /\d/.test(tk.slice(pfx.length))) {
+          if (!best || pfx.length > best.len) best = { itemId: m.itemId, source: 'prefix', rule: m.match, len: pfx.length };
+        }
+      }
+    }
+    if (best && settleFindItem(t, best.itemId)) return best;
+    // 3) 제품 문구(keyword) + 품목명(label) — 가장 긴 일치부터
+    best = null;
+    var pn = pc.norm;
+    if (pn) {
+      for (i = 0; i < models.length; i++) {
+        m = models[i];
+        if (m.kind !== 'keyword') continue;
+        var mk = settleNormText(m.match);
+        if (mk.length < 2) continue;
+        if (pn.indexOf(mk) !== -1) {
+          if (!best || mk.length > best.len) best = { itemId: m.itemId, source: 'keyword', rule: m.match, len: mk.length };
+        }
+      }
+      for (i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it || !it.label) continue;
+        if (String(it.label).indexOf(',') !== -1) continue;
+        var lk = settleNormText(it.label);
+        if (lk.length < 2) continue;
+        if (pn.indexOf(lk) !== -1) {
+          if (!best || lk.length > best.len) best = { itemId: it.id, source: 'label', rule: it.label, len: lk.length };
+        }
+      }
+    }
+    if (best && settleFindItem(t, best.itemId)) return best;
+    return null;
+  }
+  function settleMatchRate(t, product, type) {
+    var res = { rate: null, source: 'unset', item: null, rule: '' };
+    if (!t) return res;
+    var mi = settleMatchItem(t, product);
+    if (mi) {
+      var item = settleFindItem(t, mi.itemId);
+      res.item = item;
+      res.rule = mi.rule || '';
+      res.source = mi.source;
+      var rv = (item && item.rates && settleHas(item.rates, type)) ? item.rates[type] : null;
+      if (typeof rv === 'number' && isFinite(rv) && rv >= 0) res.rate = rv;
+      else res.source = 'blank'; // 품목은 맞았는데 표에 이 유형 칸이 비어 있음
+      return res;
+    }
+    var tv = (t.typeRates && settleHas(t.typeRates, type)) ? t.typeRates[type] : null;
+    if (typeof tv === 'number' && isFinite(tv) && tv >= 0) { res.rate = tv; res.source = 'default'; return res; }
+    res.source = 'unset';
+    return res;
+  }
+  function settleSourceText(rec) {
+    if (!rec) return '';
+    if (rec.source === 'code') return '모델코드 일치 ' + rec.rule;
+    if (rec.source === 'prefix') return '모델코드 앞자리 ' + rec.rule;
+    if (rec.source === 'keyword') return '제품 문구 "' + rec.rule + '"';
+    if (rec.source === 'label') return '품목명 일치';
+    if (rec.source === 'default') return '유형 기본 단가';
+    if (rec.source === 'blank') return '품목은 맞았는데 이 유형 단가가 표에 없음';
+    return '단가 미설정';
+  }
+
+  /* ---------- 월간 집계 ---------- */
+  function settleMonthOf(v) {
+    var d = str(v && v.date);
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && parseYMD(d) ? d.slice(0, 7) : '';
+  }
+  function settleShiftYM(ym, delta) {
+    var m = /^(\d{4})-(\d{2})$/.exec(ym || '');
+    var now = new Date();
+    var y = m ? Number(m[1]) : now.getFullYear();
+    var mo = m ? Number(m[2]) : (now.getMonth() + 1);
+    var d = new Date(y, mo - 1 + delta, 1);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+  function settleYMLabel(ym) {
+    var m = /^(\d{4})-(\d{2})$/.exec(ym || '');
+    return m ? (Number(m[1]) + '년 ' + Number(m[2]) + '월') : '';
+  }
+  function settleRegionOf(addr) {
+    var a = str(addr).replace(/\s+/g, ' ').trim();
+    if (!a) return '기타';
+    var m = /(제주시|서귀포시)\s+(\S+(?:읍|면|동))/.exec(a);
+    if (m) return m[2];
+    var m2 = /(\S{1,8}(?:읍|면|동))(?:\s|,|$)/.exec(a);
+    return m2 ? m2[1] : '기타';
+  }
+  function settleModelOf(product) {
+    var up = str(product).toUpperCase();
+    var m = /(?:[A-Z]{1,4}-[A-Z0-9]{2,}\d[A-Z0-9]*|[A-Z]{1,5}\d[A-Z0-9]{2,})/.exec(up);
+    return m ? m[0] : '';
+  }
+  function settleCompute(ym) {
+    var visits = state.visits || [];
+    var table = settleReadTable();
+    var rep = {
+      ym: ym, table: table, done: [], pending: [], hold: [], rows: [],
+      undated: 0, total: 0, pendingTotal: 0, contractN: 0,
+      unsetDone: 0, unsetPending: 0, byType: [], regions: []
+    };
+    var i;
+    for (i = 0; i < TYPES.length; i++) {
+      rep.byType.push({ type: TYPES[i], done: 0, amount: 0, pending: 0, pendingAmount: 0, byItem: 0, byDefault: 0, unset: 0, blank: 0 });
+    }
+    var idx = {};
+    for (i = 0; i < rep.byType.length; i++) idx[rep.byType[i].type] = rep.byType[i];
+    for (i = 0; i < visits.length; i++) {
+      var v = visits[i];
+      var vm = settleMonthOf(v);
+      if (!vm) { rep.undated++; continue; }
+      if (vm !== ym) continue;
+      if (v.hold) { rep.hold.push(v); continue; }
+      var mt = settleMatchRate(table, v.product, v.type);
+      var unit = (mt.rate == null) ? 0 : mt.rate;
+      var rec = { v: v, unit: unit, rate: mt.rate, source: mt.source, item: mt.item, rule: mt.rule, model: settleModelOf(v.product) };
+      var row = idx[v.type];
+      if (v.done) {
+        rep.done.push(rec);
+        rep.total += unit;
+        if (v.contract === 'N') rep.contractN++;
+        if (row) {
+          row.done++; row.amount += unit;
+          if (mt.source === 'code' || mt.source === 'prefix' || mt.source === 'keyword' || mt.source === 'label') row.byItem++;
+          else if (mt.source === 'default') row.byDefault++;
+          else if (mt.source === 'blank') row.blank++;
+          else row.unset++;
+        }
+        if (mt.source === 'blank' || mt.source === 'unset') rep.unsetDone++;
+      } else {
+        rep.pending.push(rec);
+        rep.pendingTotal += unit;
+        if (row) { row.pending++; row.pendingAmount += unit; }
+        if (mt.source === 'blank' || mt.source === 'unset') rep.unsetPending++;
+      }
+    }
+    var reg = {};
+    for (i = 0; i < rep.done.length; i++) {
+      var rn = settleRegionOf(rep.done[i].v.address);
+      reg[rn] = (reg[rn] || 0) + 1;
+    }
+    var keys = [];
+    for (var k in reg) if (settleHas(reg, k)) keys.push(k);
+    keys.sort(function (a, b) { return reg[b] - reg[a] || (a < b ? -1 : a > b ? 1 : 0); });
+    for (i = 0; i < keys.length; i++) rep.regions.push({ name: keys[i], count: reg[keys[i]] });
+    function rowSort(a, b) {
+      var ka = (a.v.date || '') + 'T' + (a.v.timeUndecided ? '99:59' : (a.v.time || '99:59'));
+      var kb = (b.v.date || '') + 'T' + (b.v.timeUndecided ? '99:59' : (b.v.time || '99:59'));
+      if (ka < kb) return -1;
+      if (ka > kb) return 1;
+      var na = a.v.name || '', nb = b.v.name || '';
+      if (na < nb) return -1;
+      if (na > nb) return 1;
+      return 0;
+    }
+    rep.done.sort(rowSort);
+    rep.pending.sort(rowSort);
+    rep.rows = rep.done.concat(rep.pending);
+    return rep;
+  }
+
+  /* ---------- 정산 화면 그리기 ---------- */
+  function settleTypeMeta(row) {
+    var p = [];
+    if (row.byItem) p.push('품목·모델 ' + row.byItem + '건');
+    if (row.byDefault) p.push('기본 단가 ' + row.byDefault + '건');
+    if (row.blank) p.push('표에 단가 없음 ' + row.blank + '건');
+    if (row.unset) p.push('단가 미설정 ' + row.unset + '건');
+    if (row.pending) p.push('진행 중 ' + row.pending + '건');
+    return p.join(' · ');
+  }
+  function settleTypesHtml(rep) {
+    var t = rep.table;
+    var h = '';
+    for (var i = 0; i < rep.byType.length; i++) {
+      var row = rep.byType[i];
+      var type = row.type;
+      var tr = (t && t.typeRates && typeof t.typeRates[type] === 'number') ? t.typeRates[type] : '';
+      h += '<div class="st-type" data-st-type="' + esc(type) + '">' +
+        '<div class="st-trow">' +
+        '<i class="dot ' + esc(TYPE_CLASS[type] || '') + '"></i>' +
+        '<span class="st-tname">' + esc(type) + '<small data-st-cnt="' + esc(type) + '">' + row.done + '건</small></span>' +
+        '<span class="st-unit">₩<input class="st-unit-in" type="number" inputmode="numeric" min="0" step="500" data-settle-rate="' + esc(type) + '" value="' + tr + '" placeholder="미설정" aria-label="' + esc(type) + ' 기본 단가"></span>' +
+        '<span class="st-tamt" data-st-amt="' + esc(type) + '">' + esc(settleWon(row.amount)) + '</span>' +
+        '</div>' +
+        '<div class="st-tmeta" data-st-meta="' + esc(type) + '">' + esc(settleTypeMeta(row)) + '</div>' +
+        '</div>';
+    }
+    return h;
+  }
+  function settleRegionsHtml(rep) {
+    if (!rep.regions.length) return '<span class="st-rg none">완료된 일정이 없어요</span>';
+    var h = '';
+    for (var i = 0; i < rep.regions.length; i++) {
+      h += '<span class="st-rg">' + esc(rep.regions[i].name) + ' <em>' + rep.regions[i].count + '</em></span>';
+    }
+    return h;
+  }
+  function settleNoteHtml(rep) {
+    var parts = [];
+    if (rep.undated > 0) parts.push('날짜가 비어 있는 일정 ' + rep.undated + '건은 이 달 합계에서 빠져요.');
+    if (rep.hold.length > 0) parts.push('보류 ' + rep.hold.length + '건은 합계에서 빠져요.');
+    if (rep.contractN > 0) parts.push('무상(계약 N) ' + rep.contractN + '건이 합계에 포함돼 있어요.');
+    if (rep.unsetDone > 0) parts.push('단가 미설정 완료 ' + rep.unsetDone + '건은 0원으로 계산됐어요. 단가표에 단가를 넣어 주세요.');
+    if (rep.unsetPending > 0) parts.push('진행 중 중 단가 미설정 ' + rep.unsetPending + '건은 완료될 때 금액이 바뀌어요.');
+    if (rep.table && rep.table.models && rep.table.models.length) parts.push('품목·모델 단가가 먼저 적용되고, 매칭이 없으면 유형 기본 단가를 써요.');
+    if (!parts.length) return '';
+    var h = '';
+    for (var i = 0; i < parts.length; i++) h += '<div>· ' + esc(parts[i]) + '</div>';
+    return h;
+  }
+  function settleRowHtml(rec) {
+    var v = rec.v;
+    var d = /^\d{4}-(\d{2})-(\d{2})$/.exec(v.date || '');
+    var dateTxt = d ? (Number(d[1]) + '/' + Number(d[2])) : '';
+    var timeTxt = v.timeUndecided ? '미정' : (v.time || '');
+    var sub = [];
+    if (v.product) sub.push(v.product);
+    if (rec.item) sub.push(rec.item.label);
+    sub.push(settleSourceText(rec));
+    var stat = v.done ? '완료' : '진행 중';
+    var statCls = v.done ? 'done' : '';
+    if (rec.rate == null) statCls = 'unset';
+    var amt = settleWon(rec.unit);
+    if (!v.done) amt = '+' + amt;
+    return '<div class="st-row" data-st-row="' + esc(v.id) + '">' +
+      '<div class="st-row-top">' +
+      '<span class="st-rd">' + esc(dateTxt) + '</span>' +
+      '<span class="st-rtime">' + esc(timeTxt) + '</span>' +
+      '<span class="st-rname">' + esc(v.name || '(이름 없음)') + '</span>' +
+      '<i class="dot ' + esc(TYPE_CLASS[v.type] || '') + '"></i><span class="st-rtype">' + esc(v.type) + '</span>' +
+      '<span class="st-rstat ' + statCls + '">' + esc(stat) + '</span>' +
+      '<span class="st-ramt">' + esc(amt) + '</span>' +
+      '</div>' +
+      '<div class="st-row-sub">' + esc(sub.join(' · ')) + '</div>' +
+      '</div>';
+  }
+  function settleRowsHtml(rep) {
+    if (!rep.rows.length) return '<div class="st-rows-empty">이 달에는 완료·진행 중 일정이 없어요.</div>';
+    var h = '';
+    for (var i = 0; i < rep.rows.length; i++) h += settleRowHtml(rep.rows[i]);
+    return h;
+  }
+  function settleFillNumbers(rep) {
+    $('settleAmount').textContent = settleWon(rep.total);
+    $('settleSub').textContent = rep.done.length
+      ? ('완료 ' + rep.done.length + '건 기준 · 단가표는 아래 유형 칸에서 수정')
+      : '이 달에는 완료된 일정이 없어요 · 단가표는 아래 유형 칸에서 수정';
+    $('settleDone').textContent = rep.done.length + '건';
+    $('settlePending').innerHTML = rep.pending.length
+      ? (rep.pending.length + '건 <em>+' + esc(settleWon(rep.pendingTotal)) + '</em>')
+      : '0건';
+    var typesEl = $('settleTypes');
+    if (typesEl) {
+      var list = typesEl.querySelectorAll('.st-type');
+      var map = {};
+      for (var k = 0; k < rep.byType.length; k++) map[rep.byType[k].type] = rep.byType[k];
+      for (var j = 0; j < list.length; j++) {
+        var ty = list[j].getAttribute('data-st-type');
+        var r = map[ty];
+        if (!r) continue;
+        var a = list[j].querySelector('[data-st-amt]');
+        if (a) a.textContent = settleWon(r.amount);
+        var c = list[j].querySelector('[data-st-cnt]');
+        if (c) c.textContent = r.done + '건';
+        var m = list[j].querySelector('[data-st-meta]');
+        if (m) m.textContent = settleTypeMeta(r);
+      }
+    }
+    $('settleNote').innerHTML = settleNoteHtml(rep);
+    $('settleRows').innerHTML = settleRowsHtml(rep);
+    $('settleDetailsCount').textContent = rep.rows.length + '건';
+    $('settleEmpty').hidden = !!rep.table;
+    var badge = $('settleRateBadge');
+    if (badge) {
+      badge.textContent = rep.table ? (rep.table.title || '내 단가표') : '단가표 없음';
+      if (rep.table) badge.classList.remove('off'); else badge.classList.add('off');
+    }
+  }
+  function renderSettle() {
+    if (!settle.month) settle.month = localToday().slice(0, 7);
+    try { state.visits = readAll(); } catch (e) {}
+    var rep = settleCompute(settle.month);
+    settle.rep = rep;
+    $('settleMonthLabel').textContent = settleYMLabel(settle.month);
+    $('settleTypes').innerHTML = settleTypesHtml(rep);
+    $('settleRegions').innerHTML = settleRegionsHtml(rep);
+    $('settleRegionTip').textContent = rep.done.length ? ('완료 ' + rep.done.length + '건의 주소 기준') : '주소 기준';
+    settleFillNumbers(rep);
+  }
+  function settleRecalcLive() {
+    var rep = settleCompute(settle.month);
+    settle.rep = rep;
+    settleFillNumbers(rep);
+  }
+  function settleOnVisitsChanged() {
+    if (settle.view !== 'settle') return;
+    var ae = document.activeElement;
+    if (ae && ae.classList && ae.classList.contains('st-unit-in')) { settleRecalcLive(); return; }
+    renderSettle();
+  }
+
+  /* ---------- 내보내기(CSV · 단가표 JSON) ---------- */
+  function settleCsvCell(c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }
+  function settleBuildCsv(rep) {
+    var head = ['날짜', '시간', '고객명', '구분', '계약', '지역', '제품', '모델', '적용', '단가', '정산액', '상태'];
+    var lines = [head.map(settleCsvCell).join(',')];
+    for (var i = 0; i < rep.rows.length; i++) {
+      var rec = rep.rows[i], v = rec.v;
+      lines.push([
+        v.date || '',
+        v.timeUndecided ? '미정' : (v.time || ''),
+        v.name || '',
+        v.type || '',
+        v.contract || '',
+        settleRegionOf(v.address),
+        v.product || '',
+        rec.model || '',
+        settleSourceText(rec),
+        (rec.rate == null ? '' : rec.rate),
+        (v.done ? rec.unit : 0),
+        (v.done ? '완료' : '진행 중')
+      ].map(settleCsvCell).join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+  function settleDownload(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  function settleExportCsv() {
+    if (!settle.month) settle.month = localToday().slice(0, 7);
+    var rep = settleCompute(settle.month);
+    if (!rep.rows.length) { settleToast('이 달에는 내보낼 정산 내역이 없어요'); return; }
+    var ok = settleDownload('OnTap_정산_' + settle.month + '.csv', settleBuildCsv(rep), 'text/csv;charset=utf-8');
+    settleToast(ok ? 'CSV 파일을 내려받았어요' : '내려받지 못했어요. 브라우저에서 다시 시도해 주세요');
+  }
+  function settleExportRatesJson() {
+    var t = settleReadTable();
+    if (!t) { settleToast('내보낼 단가표가 없어요'); return; }
+    var fname = 'OnTap_단가표_' + localToday().replace(/-/g, '') + '.json';
+    var ok = settleDownload(fname, JSON.stringify(t, null, 2) + '\n', 'application/json;charset=utf-8');
+    settleToast(ok ? '단가표 JSON을 내려받았어요' : '내려받지 못했어요');
+  }
+  function settleToast(msg) {
+    var el = $('settleToast'), tx = $('settleToastText');
+    if (!el || !tx) return;
+    tx.textContent = msg;
+    el.hidden = false;
+    if (settle.toastTimer) clearTimeout(settle.toastTimer);
+    settle.toastTimer = setTimeout(function () { settle.toastTimer = null; el.hidden = true; }, 2600);
+  }
+
+  /* ---------- 화면 전환 (일정 ↔ 정산) ---------- */
+  function setSettleView(v) {
+    var view = (v === 'settle') ? 'settle' : 'schedule';
+    settle.view = view;
+    var on = view === 'settle';
+    if (document.body) {
+      if (on) document.body.classList.add('settle-mode'); else document.body.classList.remove('settle-mode');
+    }
+    if ($('settleView')) $('settleView').hidden = !on;
+    var tabs = document.querySelectorAll('#tabbar .tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var act = tabs[i].getAttribute('data-view') === view;
+      tabs[i].setAttribute('aria-selected', act ? 'true' : 'false');
+      if (act) tabs[i].classList.add('active'); else tabs[i].classList.remove('active');
+    }
+    if (on) {
+      renderSettle();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    } else {
+      render();
+      if (state.map) {
+        setTimeout(function () { try { state.map.invalidateSize(); } catch (e) {} }, 0);
+      }
+    }
+  }
+
+  /* ---------- 단가표 관리 시트 ---------- */
+  function ratesShowErr(msg) {
+    var el = $('ratesErr');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function ratesHideErr() { ratesShowErr(''); }
+  function settleFmtStamp(ts) {
+    var n = Number(ts) || 0;
+    if (!n) return '';
+    var d = new Date(n);
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function settleItemMeta(item, t) {
+    if (!item) return '';
+    var pick = '';
+    var order = ['신규', '이전설치', '철거', '서비스', '위치변경', '이전철거'];
+    for (var i = 0; i < order.length; i++) {
+      var v = item.rates ? item.rates[order[i]] : null;
+      if (typeof v === 'number') { pick = order[i] + ' ' + settleWon(v); break; }
+    }
+    if (!pick) pick = '단가 없음';
+    var n = 0, ms = (t && t.models) || [];
+    for (var j = 0; j < ms.length; j++) if (ms[j].itemId === item.id) n++;
+    return pick + (n ? ' · 규칙 ' + n : '');
+  }
+  function ratesCurrentHtml(t) {
+    if (!t) {
+      return '<b>아직 단가표가 없어요</b>아래에서 JSON·CSV 파일을 불러오거나, 정산 탭 유형별 칸에 기본 단가를 직접 넣어 보세요.<br>지금은 이 기기에만 저장돼요 · 로그인하면 폰·PC에 함께 동기화돼요';
+    }
+    var chips = '';
+    for (var i = 0; i < TYPES.length; i++) {
+      var tr = t.typeRates ? t.typeRates[TYPES[i]] : null;
+      if (typeof tr === 'number') chips += '<span class="rt-chip">' + esc(TYPES[i]) + ' ' + esc(settleWon(tr)) + '</span>';
+    }
+    var logged = !!(fb.user && fb.user.uid);
+    var h = '<b>' + esc(t.title || '내 단가표') + '</b>';
+    h += '품목 ' + t.items.length + '개 · 모델·키워드 규칙 ' + t.models.length + '개';
+    if (t.updatedAt) h += ' · ' + esc(settleFmtStamp(t.updatedAt)) + ' 저장';
+    h += '<br>' + (logged ? '☁️ 로그인됨 — 폰·PC에 함께 동기화돼요' : '📱 이 기기에만 저장 — 로그인하면 폰·PC에 함께 동기화돼요');
+    if (chips) h += '<div class="rt-chips">' + chips + '</div>';
+    return h;
+  }
+  function ratesPreviewHtml(pv) {
+    var h = '';
+    if (pv.mode === 'csv') {
+      var keys = [];
+      for (var k in pv.csvRates) if (settleHas(pv.csvRates, k)) keys.push(k);
+      h += '<h4>CSV 단가 미리보기 · ' + keys.length + '종</h4>';
+      var parts = [];
+      for (var ci = 0; ci < keys.length; ci++) parts.push(keys[ci] + ' ' + settleWon(pv.csvRates[keys[ci]]));
+      h += '<p>' + esc(parts.join(' · ')) + '</p>';
+      h += '<p>지금 단가표의 유형별 기본 단가만 이 값으로 바뀌어요. 품목·모델 규칙은 그대로 남아요.</p>';
+    } else {
+      var t = pv.table;
+      h += '<h4>단가표 미리보기 · ' + esc(t.title || '내 단가표') + '</h4>';
+      var chips = '';
+      for (var i = 0; i < TYPES.length; i++) {
+        var tr = t.typeRates ? t.typeRates[TYPES[i]] : null;
+        if (typeof tr === 'number') chips += (chips ? ' · ' : '') + TYPES[i] + ' ' + settleWon(tr);
+      }
+      h += '<p>유형 기본 단가: ' + esc(chips || '없음') + '</p>';
+      h += '<p>품목 ' + t.items.length + '개 · 모델·키워드 규칙 ' + t.models.length + '개</p>';
+      var ex = [];
+      for (var j = 0; j < t.models.length && ex.length < 3; j++) {
+        var m = t.models[j];
+        if (m.kind !== 'code') continue;
+        var it = settleFindItem(t, m.itemId);
+        if (!it) continue;
+        var rr = settleMatchRate(t, m.match, '신규');
+        ex.push(m.match + ' → ' + it.label + (rr.rate != null ? ' (신규 ' + settleWon(rr.rate) + ')' : ''));
+      }
+      if (ex.length) h += '<p>예시 매칭: ' + esc(ex.join(' / ')) + '</p>';
+    }
+    h += '<div class="rt-pv-acts"><button type="button" class="btn ghost" id="ratesPreviewCancel">취소</button><button type="button" class="btn orange" id="ratesApplyBtn">이 단가표 적용</button></div>';
+    return h;
+  }
+  function settleItemInputsHtml(it) {
+    var h = '';
+    for (var i = 0; i < RATES_ALL_KEYS.length; i++) {
+      var k = RATES_ALL_KEYS[i];
+      var v = (it.rates && typeof it.rates[k] === 'number') ? it.rates[k] : '';
+      h += '<label>' + esc(k) + '<input type="number" inputmode="numeric" min="0" step="500" data-rt-item="' + esc(it.id) + '" data-rt-key="' + esc(k) + '" value="' + v + '" placeholder="—" aria-label="' + esc(it.label) + ' ' + esc(k) + ' 단가"></label>';
+    }
+    return h;
+  }
+  function renderRatesItems() {
+    var t = settleReadTable();
+    var box = $('ratesItems');
+    if (!box) return;
+    if (!t || !t.items.length) {
+      box.innerHTML = '<div class="rt-item-none">아직 품목 단가가 없어요. 위에서 단가표(JSON)를 불러오면 품목별 단가가 여기에 나와요.</div>';
+      return;
+    }
+    var q = settleNormText(settle.itemQuery);
+    var html = '', shown = 0;
+    for (var i = 0; i < t.items.length; i++) {
+      var it = t.items[i];
+      if (q && settleNormText(it.label).indexOf(q) === -1) continue;
+      shown++;
+      var open = !!settle.openItems[it.id];
+      html += '<div class="rt-item" data-rt-itemrow="' + esc(it.id) + '">' +
+        '<button type="button" class="rt-item-head" data-rt-item-toggle="' + esc(it.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="rt-item-label">' + esc(it.label) + '</span>' +
+        '<span class="rt-item-meta" data-rt-item-meta="' + esc(it.id) + '">' + esc(settleItemMeta(it, t)) + '</span>' +
+        '<span class="rt-item-chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span>' +
+        '</button>' +
+        '<div class="rt-item-body" data-rt-item-body="' + esc(it.id) + '"' + (open ? '' : ' hidden') + '>' +
+        settleItemInputsHtml(it) +
+        '</div></div>';
+    }
+    box.innerHTML = html || '<div class="rt-item-none">검색 결과가 없어요.</div>';
+  }
+  function renderRatesModels() {
+    var t = settleReadTable();
+    var box = $('ratesModels');
+    if (!box) return;
+    if (!t || !t.models.length) {
+      box.innerHTML = '<div class="rt-item-none">아직 모델·키워드 규칙이 없어요. 아래에서 추가할 수 있어요.</div>';
+      return;
+    }
+    var h = '';
+    for (var i = 0; i < t.models.length; i++) {
+      var m = t.models[i];
+      var it = settleFindItem(t, m.itemId);
+      var kl = m.kind === 'code' ? '모델 정확' : m.kind === 'prefix' ? '모델 앞자리' : '제품 문구';
+      h += '<div class="rt-model">' +
+        '<span class="rt-mkind ' + esc(m.kind) + '">' + esc(kl) + '</span>' +
+        '<span class="rt-mtxt">' + esc(m.match) + '<small>→ ' + esc(it ? it.label : '(품목 없음)') + (m.note ? ' · ' + esc(m.note) : '') + '</small></span>' +
+        '<button type="button" class="rt-mdel" data-rt-del-model="' + i + '" aria-label="규칙 삭제">삭제</button>' +
+        '</div>';
+    }
+    box.innerHTML = h;
+  }
+  function fillRatesItemSelect(t) {
+    var sel = $('ratesAddItem');
+    if (!sel) return;
+    var prev = sel.value;
+    if (!t || !t.items.length) { sel.innerHTML = '<option value="">(품목 없음)</option>'; return; }
+    var h = '';
+    for (var i = 0; i < t.items.length; i++) h += '<option value="' + esc(t.items[i].id) + '">' + esc(t.items[i].label) + '</option>';
+    sel.innerHTML = h;
+    if (prev && settleFindItem(t, prev)) sel.value = prev;
+  }
+  function renderRatesManager() {
+    var t = settleReadTable();
+    $('ratesCurrent').innerHTML = ratesCurrentHtml(t);
+    $('ratesPreview').hidden = !settle.preview;
+    if (settle.preview) $('ratesPreview').innerHTML = ratesPreviewHtml(settle.preview);
+    else $('ratesPreview').innerHTML = '';
+    $('ratesItemsCount').textContent = t ? ('품목 ' + t.items.length + '개') : '';
+    $('ratesModelsCount').textContent = t ? ('규칙 ' + t.models.length + '개') : '';
+    if ($('ratesSearch').value !== settle.itemQuery) $('ratesSearch').value = settle.itemQuery;
+    renderRatesItems();
+    renderRatesModels();
+    fillRatesItemSelect(t);
+  }
+  function openRates() {
+    settle.lastFocus = document.activeElement;
+    settle.preview = null;
+    settle.itemQuery = '';
+    ratesHideErr();
+    $('ratesPasteBox').hidden = true;
+    $('ratesPasteInput').value = '';
+    settle.openItems = {};
+    $('ratesOv').hidden = false;
+    pasteSyncNoscroll();
+    $('ratesSheet').scrollTop = 0;
+    renderRatesManager();
+    try { $('ratesSheet').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeRates() {
+    if ($('ratesOv').hidden) return;
+    $('ratesOv').hidden = true;
+    try { $('ratesFileInput').value = ''; } catch (e) {}
+    pasteSyncNoscroll();
+    if (settle.view === 'settle') { try { renderSettle(); } catch (e0) {} }
+    var lf = settle.lastFocus;
+    settle.lastFocus = null;
+    if (lf && lf.focus) {
+      try { lf.focus({ preventScroll: true }); }
+      catch (e) { try { lf.focus(); } catch (e2) {} }
+    }
+  }
+
+  /* ---------- 단가표 불러오기 (JSON · CSV) ---------- */
+  function settleCsvParse(text) {
+    var rows = [], row = [], cur = '', inQ = false;
+    var t = String(text || '').replace(/^\uFEFF/, '');
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      if (inQ) {
+        if (ch === '"') {
+          if (t.charAt(i + 1) === '"') { cur += '"'; i++; }
+          else inQ = false;
+        } else cur += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\r') { /* skip */ }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += ch;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function parseRatesCsv(text) {
+    var rows = settleCsvParse(text);
+    if (!rows.length) return { ok: false, error: 'CSV 내용이 비어 있어요.' };
+    var head = rows[0];
+    var idxType = -1, idxRate = -1;
+    for (var i = 0; i < head.length; i++) {
+      var h = str(head[i]).replace(/\s+/g, '');
+      if (h === '구분' || h === '유형') idxType = i;
+      if (h === '단가' || h === '단가(원)' || h === '기본단가' || h === '금액') idxRate = i;
+    }
+    if (idxType === -1 || idxRate === -1) return { ok: false, error: 'CSV 첫 줄에 「구분,단가」 칸이 있어야 해요. 예) 구분,단가,메모' };
+    var tr = {}, hit = 0;
+    for (var r = 1; r < rows.length; r++) {
+      var name = str(rows[r][idxType]).replace(/\s+/g, '');
+      if (!name) continue;
+      if (TYPES.indexOf(name) === -1) continue;
+      var rv = settleRateValue(rows[r][idxRate]);
+      if (!rv.ok) return { ok: false, error: name + ' 단가가 숫자가 아니에요.' };
+      if (rv.val == null) continue;
+      tr[name] = rv.val;
+      hit++;
+    }
+    if (!hit) return { ok: false, error: 'CSV에서 읽을 수 있는 유형 단가가 없어요. (구분은 ' + TYPES.join('·') + ' 중 하나)' };
+    return { ok: true, typeRates: tr };
+  }
+  function settleHandleImportText(text, filename) {
+    var t = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
+    if (!t) { ratesShowErr('내용이 비어 있어요.'); return; }
+    if (t.length > RATES_MAX_TEXT) { ratesShowErr('내용이 너무 커요(1MB 이하).'); return; }
+    var isCsv = (filename && /\.csv$/i.test(filename)) || !(t.charAt(0) === '{' || t.charAt(0) === '[');
+    if (!isCsv) {
+      var o = null;
+      try { o = JSON.parse(t); } catch (e) { ratesShowErr('JSON을 읽지 못했어요. 파일이 손상됐는지 확인해 주세요.'); return; }
+      if (!o || typeof o !== 'object' || Array.isArray(o)) { ratesShowErr('단가표 JSON 형식이 아니에요.'); return; }
+      var res = normalizeRatesTable(o);
+      if (!res.ok) { ratesShowErr(res.error); return; }
+      settle.preview = { mode: 'json', table: res.table };
+    } else {
+      var cres = parseRatesCsv(t);
+      if (!cres.ok) { ratesShowErr(cres.error); return; }
+      settle.preview = { mode: 'csv', csvRates: cres.typeRates };
+    }
+    ratesHideErr();
+    renderRatesManager();
+    var pv = $('ratesPreview');
+    if (pv && pv.scrollIntoView) { try { pv.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+  function settleApplyPreview() {
+    var pv = settle.preview;
+    if (!pv) return;
+    var next = null;
+    if (pv.mode === 'csv') {
+      var cur = settleReadTable();
+      next = cur ? settleCloneTable(cur) : settleEnsureTable();
+      if (!next) next = settleEnsureTable();
+      if (!next.typeRates) next.typeRates = settleEmptyRateMap();
+      for (var k in pv.csvRates) if (settleHas(pv.csvRates, k)) next.typeRates[k] = pv.csvRates[k];
+      next.source = 'csv';
+    } else {
+      next = pv.table;
+    }
+    settleSaveTable(next);
+    settle.preview = null;
+    ratesHideErr();
+    renderRatesManager();
+    closeRates();
+    if (settle.view === 'settle') renderSettle();
+    settleToast('단가표를 적용했어요 · ' + (next.title || '내 단가표') + ' · 품목 ' + next.items.length + '개 · 규칙 ' + next.models.length + '개');
+  }
+  function onRatesFile(e) {
+    var input = e.target;
+    var f = input.files && input.files[0];
+    if (!f) return;
+    if (f.size > RATES_MAX_TEXT) {
+      ratesShowErr('파일이 너무 커요(1MB 이하).');
+      try { input.value = ''; } catch (e0) {}
+      return;
+    }
+    var fname = f.name || '';
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { input.value = ''; } catch (e0) {}
+      settleHandleImportText(String(reader.result || ''), fname);
+    };
+    reader.onerror = function () {
+      try { input.value = ''; } catch (e0) {}
+      ratesShowErr('파일을 읽지 못했어요.');
+    };
+    reader.readAsText(f, 'utf-8');
+  }
+  function onRatesPasteApply() {
+    var tx = $('ratesPasteInput');
+    settleHandleImportText(tx ? tx.value : '', '');
+  }
+  function onRatesItemsClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-rt-item-toggle]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-rt-item-toggle');
+    var box = $('ratesItems');
+    var body = null;
+    var bs = box ? box.querySelectorAll('[data-rt-item-body]') : [];
+    for (var i = 0; i < bs.length; i++) if (bs[i].getAttribute('data-rt-item-body') === id) body = bs[i];
+    if (!body) return;
+    var open = body.hidden;
+    body.hidden = !open;
+    settle.openItems[id] = open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var chev = b.querySelector('.rt-item-chev');
+    if (chev) chev.textContent = open ? '▴' : '▾';
+  }
+  function settleUpdateItemMeta(id) {
+    var t = settleReadTable();
+    var it = settleFindItem(t, id);
+    if (!it) return;
+    var box = $('ratesItems'), els = box ? box.querySelectorAll('[data-rt-item-meta]') : [];
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getAttribute('data-rt-item-meta') === id) els[i].textContent = settleItemMeta(it, t);
+    }
+  }
+  function onRatesItemsInput(e) {
+    var inp = e.target;
+    if (!inp || !inp.getAttribute) return;
+    var id = inp.getAttribute('data-rt-item');
+    var key = inp.getAttribute('data-rt-key');
+    if (!id || !key) return;
+    var t = settleReadTable();
+    if (!t) return;
+    var it = settleFindItem(t, id);
+    if (!it) return;
+    if (RATES_ALL_KEYS.indexOf(key) === -1) return;
+    if (!it.rates) it.rates = {};
+    it.rates[key] = settleInputValue(inp.value);
+    settleQueueSave();
+    settleUpdateItemMeta(id);
+  }
+  function onRatesModelsClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-rt-del-model]') : null;
+    if (!b) return;
+    var t = settleReadTable();
+    if (!t) return;
+    var i = parseInt(b.getAttribute('data-rt-del-model'), 10);
+    if (!(i >= 0 && i < t.models.length)) return;
+    t.models.splice(i, 1);
+    settleSaveTable(t);
+    renderRatesManager();
+    settleToast('규칙을 삭제했어요');
+  }
+  function onRatesModelAdd() {
+    var t = settleReadTable();
+    if (!t) { ratesShowErr('먼저 단가표(품목)를 불러와 주세요. 규칙은 품목에 연결돼요.'); return; }
+    var kind = $('ratesAddKind').value;
+    if (kind !== 'code' && kind !== 'prefix' && kind !== 'keyword') kind = 'keyword';
+    var match = str($('ratesAddMatch').value).replace(/\s+/g, ' ').trim();
+    if (!match) { ratesShowErr('모델코드나 제품 문구를 입력해 주세요.'); return; }
+    if (match.length > 60) match = match.slice(0, 60);
+    var itemId = $('ratesAddItem').value;
+    if (!itemId || !settleFindItem(t, itemId)) { ratesShowErr('규칙을 연결할 품목을 골라 주세요.'); return; }
+    ratesHideErr();
+    function norm(s) { return kind === 'keyword' ? settleNormText(s) : settleNormCode(s); }
+    for (var i = 0; i < t.models.length; i++) {
+      if (t.models[i].kind === kind && norm(t.models[i].match) === norm(match)) {
+        t.models[i].itemId = itemId;
+        t.models[i].match = match;
+        settleSaveTable(t);
+        $('ratesAddMatch').value = '';
+        renderRatesManager();
+        settleToast('이미 있는 규칙을 새 품목으로 바꿨어요');
+        return;
+      }
+    }
+    t.models.unshift({ kind: kind, match: match, itemId: itemId, note: '직접 추가' });
+    settleSaveTable(t);
+    $('ratesAddMatch').value = '';
+    renderRatesManager();
+    settleToast('규칙을 추가했어요');
+  }
+  function onSettleUnitInput(e) {
+    var inp = e.target;
+    if (!inp || !inp.getAttribute) return;
+    var type = inp.getAttribute('data-settle-rate');
+    if (!type || TYPES.indexOf(type) === -1) return;
+    var t = settleEnsureTable();
+    t.typeRates[type] = settleInputValue(inp.value);
+    settleQueueSave();
+    settleRecalcLive();
+  }
+  function onSettleUnitChange(e) {
+    onSettleUnitInput(e);
+    settleFlushSave();
+  }
+
+  function initSettle() {
+    settle.month = localToday().slice(0, 7);
+    var tabs = document.querySelectorAll('#tabbar .tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () { setSettleView(this.getAttribute('data-view')); });
+    }
+    $('settlePrevMonth').addEventListener('click', function () { settle.month = settleShiftYM(settle.month || localToday().slice(0, 7), -1); renderSettle(); });
+    $('settleNextMonth').addEventListener('click', function () { settle.month = settleShiftYM(settle.month || localToday().slice(0, 7), 1); renderSettle(); });
+    $('settleTypes').addEventListener('input', onSettleUnitInput);
+    $('settleTypes').addEventListener('change', onSettleUnitChange);
+    $('settleCsvBtn').addEventListener('click', settleExportCsv);
+    $('settleRatesBtn').addEventListener('click', openRates);
+    $('settleEmptyOpenBtn').addEventListener('click', openRates);
+
+    $('ratesCloseBtn').addEventListener('click', closeRates);
+    $('ratesOv').addEventListener('click', function (e) { if (e.target === $('ratesOv')) closeRates(); });
+    $('ratesFileInput').addEventListener('change', onRatesFile);
+    $('ratesPasteToggle').addEventListener('click', function () {
+      var box = $('ratesPasteBox');
+      box.hidden = !box.hidden;
+      if (!box.hidden) { try { $('ratesPasteInput').focus(); } catch (e) {} }
+    });
+    $('ratesPasteApply').addEventListener('click', onRatesPasteApply);
+    $('ratesPreview').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.id === 'ratesApplyBtn') settleApplyPreview();
+      else if (b.id === 'ratesPreviewCancel') { settle.preview = null; ratesHideErr(); renderRatesManager(); }
+    });
+    $('ratesExportBtn').addEventListener('click', settleExportRatesJson);
+    $('ratesItems').addEventListener('click', onRatesItemsClick);
+    $('ratesItems').addEventListener('input', onRatesItemsInput);
+    $('ratesItems').addEventListener('change', function (e) { onRatesItemsInput(e); settleFlushSave(); });
+    $('ratesSearch').addEventListener('input', function () {
+      settle.itemQuery = this.value || '';
+      renderRatesItems();
+    });
+    $('ratesModels').addEventListener('click', onRatesModelsClick);
+    $('ratesAddBtn').addEventListener('click', onRatesModelAdd);
+  }
+
   function init() {
     seedIfNeeded();
     migrateSeedAddresses();
@@ -6266,6 +7788,11 @@
         if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('navSheet'));
         return;
       }
+      if ($('ratesOv') && !$('ratesOv').hidden) {
+        if (isEsc) { e.preventDefault(); closeRates(); return; }
+        if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('ratesSheet'));
+        return;
+      }
       if (!$('pasteDupOv').hidden) {
         if (isEsc) { e.preventDefault(); $('pasteDupOv').hidden = true; pasteSyncNoscroll(); return; }
         if (e.key === 'Tab' || e.keyCode === 9) trapTab(e, $('pasteDupSheet'));
@@ -6309,11 +7836,18 @@
     $('authOv').addEventListener('click', function (e) { if (e.target === $('authOv')) closeAuth(); });
     $('authEmail').addEventListener('input', hideAuthErr);
     $('authPw').addEventListener('input', hideAuthErr);
-    window.addEventListener('online', function () { fbFlushPending(); updateSyncBar(); });
+    window.addEventListener('online', function () { fbFlushPending(); fbFlushRatesPending(); updateSyncBar(); });
     window.addEventListener('offline', function () { updateSyncBar(); });
 
     window.addEventListener('storage', function (e) {
       if (e.key === null || (e.key && e.key.indexOf(PREFIX) === 0) || e.key === INIT_KEY) render();
+      if (e.key === null || e.key === RATES_KEY) {
+        settle.loaded = false;
+        settle.table = null;
+        settleReadTable();
+        if (settle.view === 'settle') renderSettle();
+        if ($('ratesOv') && !$('ratesOv').hidden) renderRatesManager();
+      }
     });
 
     // 위젯 탭으로 열렸을 때(?view=map·#map) 지도 패널을 펼쳐 그 위치로 스크롤
@@ -6326,6 +7860,7 @@
     });
 
     initPaste();
+    initSettle();
     updateSyncBar();
     render();
     openMapViewFromUrl();
