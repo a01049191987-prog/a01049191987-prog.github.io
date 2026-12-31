@@ -7,14 +7,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="OnTap">
-<meta name="application-name" content="OnTap">
-<meta name="description" content="OnTap — 설치기사 방문 일정 관리 (고객명·전화·제품·주소·시간·계약·구분)">
+<meta name="apple-mobile-web-app-title" content="온탭(쿠쿠)">
+<meta name="application-name" content="온탭(쿠쿠)">
+<meta name="description" content="온탭(쿠쿠) — 설치기사 방문 일정 관리 (고객명·전화·제품·주소·시간·계약·구분)">
 <meta name="theme-color" content="#f8fafc">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23111827'/%3E%3Crect%20x='14'%20y='17'%20width='36'%20height='33'%20rx='6'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M14%2027h36'%20stroke='%23ffffff'%20stroke-width='4'/%3E%3Cpath%20d='M23%2013v7M41%2013v7'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'/%3E%3Cpath%20d='M24%2037l6%206%2011-12'%20fill='none'%20stroke='%23ffffff'%20stroke-width='4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<title>OnTap</title>
+<title>온탭(쿠쿠)</title>
 <style>
   :root {
     color-scheme: light;
@@ -813,17 +813,17 @@
 
   /* ---------- cloud sync bar (Firebase) ---------- */
   .syncbar {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
-    padding: 8px 10px 8px 12px; border-radius: 12px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px;
+    padding: 1px 8px 1px 12px; border-radius: 12px;
     background: var(--card); border: 1px solid var(--line);
     font-size: 12.5px; line-height: 1.35;
   }
   .syncbar.on { border-color: var(--ok); }
-  .sync-state { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--quiet); overflow-wrap: anywhere; }
+  .sync-state { flex: 1 1 0; min-width: 0; font-weight: 600; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .syncbar.on .sync-state { color: var(--text); }
   .sync-acts { flex: none; display: inline-flex; gap: 6px; margin-left: auto; }
   .syncbtn {
-    min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px;
+    min-height: 40px; padding: 0 11px; border: 0; border-radius: 999px;
     background: var(--key); color: var(--on-key);
     font: inherit; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
     -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out;
@@ -832,7 +832,7 @@
   .syncbtn:active { transform: scale(.97); }
   .syncbtn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .syncbtn:disabled { opacity: .55; cursor: default; }
-  .syncnote { flex: 1 1 100%; margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--warn); }
+  .syncnote { order: 5; flex: 1 1 100%; margin: 0; padding: 0 2px 3px; font-size: 11.5px; line-height: 1.35; color: var(--warn); }
 
   /* ---------- auth modal ---------- */
   .authov { z-index: 2100; }
@@ -843,10 +843,10 @@
 
   /* ---------- 계정 및 데이터 삭제 (구글 플레이 필수 정책) ---------- */
   .acclink {
-    flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center;
-    min-height: 40px; margin: 0; padding: 0 8px; border: 0; border-radius: 10px;
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 40px; margin: 0 0 0 2px; padding: 0 6px 0 8px; border: 0; border-radius: 10px;
     background: transparent; color: var(--quiet);
-    font: inherit; font-size: 12px; font-weight: 600; line-height: 1.3;
+    font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.3; white-space: nowrap;
     text-decoration: underline; text-underline-offset: 3px;
     cursor: pointer; transition: transform 120ms ease-out;
     -webkit-tap-highlight-color: transparent;
@@ -1049,9 +1049,14 @@
   }
 
   /* ---------- narrow phones ---------- */
+  @media (max-width: 480px) {
+    .syncbar { gap: 2px 4px; padding: 1px 4px 1px 10px; font-size: 11.5px; }
+    .syncbtn { padding: 0 8px; font-size: 11.5px; }
+    .acclink { margin-left: 0; padding: 0 4px 0 6px; font-size: 11px; }
+  }
   @media (max-width: 345px) {
     .wrap { padding-left: 10px; padding-right: 10px; }
-    .syncbtn { padding: 0 10px; font-size: 12px; }
+    .syncbtn { padding: 0 7px; font-size: 11px; }
     .addmain { padding: 10px 10px; font-size: 15px; gap: 5px; }
     .hero { padding: 6px 8px 5px; }
     .hero-cap { font-size: 10.5px; }
