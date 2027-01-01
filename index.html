@@ -1948,7 +1948,8 @@
     acItems: [],
     acIndex: -1,
     acSeq: 0,
-    acTimer: null
+    acTimer: null,
+    acPicked: ''
   };
   var statusTimer = null;
 
@@ -3016,6 +3017,10 @@
   var geoQueue = [];
   var geoBusy = false;
   var geoCbSeq = 0;
+  var ADDR_AC_KAKAO_MS = 2500;   // 주소 후보: 카카오를 이만큼 기다리고 응답이 없으면 무료 검색으로 넘어간다
+  var ADDR_AC_RAW_MS = 2000;     // 주소 후보: 카카오 검색 한 번이 응답 없이 멈출 때 기다리는 상한
+  var ADDR_AC_FREE_MS = 8000;    // 주소 후보: 무료 검색 전체 상한
+  var nomAcLast = 0;             // 주소 후보 Nominatim 호출 간격 (1초에 1번)
 
   function cleanAddr(s) { return str(s).replace(/\s+/g, ' ').trim(); }
 
@@ -3223,22 +3228,35 @@
       return !!(window && window.kakao && window.kakao.maps && window.kakao.maps.services && typeof window.kakao.maps.services.Geocoder === 'function');
     } catch (e) { return false; }
   }
-  var kakaoLoadState = 0; // 0 미시도, 1 로딩 중, 2 준비됨, -1 실패(이 페이지에서는 다시 시도하지 않음)
+  var kakaoLoadState = 0; // 0 미시도, 1 로딩 중, 2 준비됨, -1 실패(잠시 뒤 다시 시도)
   var kakaoLoadCbs = [];
+  var kakaoFailAt = 0;
+  var KAKAO_RETRY_MS = 30000;       // 실패해도 이 시간이 지나면 다시 불러 본다 (한 번 실패로 그 세션 내내 막히지 않게)
+  var KAKAO_LOAD_TIMEOUT_MS = 4500; // 스크립트 요청이 끊기지도 응답도 없이 멈추면 실패로 보고 무료 검색으로 넘어간다
   function loadKakao(cb) {
     if (kakaoReady()) { kakaoLoadState = 2; cb(true); return; }
     var key = getKakaoKey();
     if (!key) { cb(false); return; }
-    if (kakaoLoadState === -1) { cb(false); return; }
+    if (kakaoLoadState === -1) {
+      if (Date.now() - kakaoFailAt < KAKAO_RETRY_MS) { cb(false); return; }
+      kakaoLoadState = 0;
+    }
     kakaoLoadCbs.push(cb);
     if (kakaoLoadState === 1) return;
     kakaoLoadState = 1;
+    var settled = false;
+    var loadTimer = null;
     function done(ok) {
+      if (settled) return;
+      settled = true;
+      if (loadTimer) { try { clearTimeout(loadTimer); } catch (e) {} loadTimer = null; }
       kakaoLoadState = ok ? 2 : -1;
+      if (!ok) kakaoFailAt = Date.now();
       var cbs = kakaoLoadCbs;
       kakaoLoadCbs = [];
       for (var i = 0; i < cbs.length; i++) { try { cbs[i](ok); } catch (e) {} }
     }
+    loadTimer = setTimeout(function () { if (kakaoLoadState === 1) done(false); }, KAKAO_LOAD_TIMEOUT_MS);
     try {
       var s = document.createElement('script');
       s.async = true;
@@ -3317,15 +3335,22 @@
     try { places = services.Places && typeof services.Places === 'function' ? new services.Places() : null; } catch (e) { places = null; }
     var jobs = 0, finished = false;
     var addrItems = [], placeItems = [];
-    function oneDone() {
-      jobs--;
-      if (jobs > 0 || finished) return;
+    function flush() {
+      if (finished) return;
       finished = true;
+      try { clearTimeout(guard); } catch (e) {}
       var out = [], seen = {};
       // 장소명이 있는 검색 결과를 먼저 두고, 도로명·지번 주소 결과를 이어 붙인다 (같은 주소·좌표는 하나로 합친다)
       for (var i = 0; i < placeItems.length; i++) addrAcAddItem(out, seen, placeItems[i]);
       for (var j = 0; j < addrItems.length; j++) addrAcAddItem(out, seen, addrItems[j]);
       done(out);
+    }
+    // 카카오 요청 하나가 응답 없이 멈춰도 나머지 결과라도 돌려주고 끝낸다 (콜백이 영영 오지 않아 침묵하는 것을 막는다)
+    var guard = setTimeout(function () { if (!finished) flush(); }, ADDR_AC_RAW_MS);
+    function oneDone() {
+      jobs--;
+      if (jobs > 0 || finished) return;
+      flush();
     }
     // 두 검색을 모두 예약한 뒤 호출한다 (콜백이 동기로 와도 두 결과를 다 합치기 위해)
     if (geocoder) jobs++;
@@ -3388,7 +3413,7 @@
       } catch (e) { oneDone(); }
     }
   }
-  function addrSearchKakao(query, cb) {
+  function addrSearchKakaoCore(query, cb) {
     var q = cleanAddr(query);
     if (q.length < 2 || !getKakaoKey()) { cb([]); return; }
     loadKakao(function (ok) {
@@ -3434,6 +3459,219 @@
         }
         nextVariant();
       });
+    });
+  }
+  /* ---------- 주소 후보: 카카오가 막히거나 결과가 없으면 무료(Photon → Nominatim)로 잇는다 ---------- */
+  function addrAcFreeTokens(q) {
+    var norm = normalizeAddr(q);
+    var toks = norm.split(' ');
+    var road = '';
+    var keys = [];
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (!t) continue;
+      if (!road && t.length > 1 && /(로|길)$/.test(t)) { road = t; continue; }
+      if (/^\d+(-\d+)?$/.test(t)) continue; // 번지는 맞춤 검사에서 뺀다
+      if (t.length < 2) continue;
+      // 시·도/시·군·구/읍·면·동·리 같은 행정구역 토큰은 맞춤 검사에서 뺀다
+      if (/(특별자치도|특별시|광역시|시|군|구|읍|면|동|리)$/.test(t)) continue;
+      if (keys.indexOf(t) === -1) keys.push(t);
+    }
+    return { norm: norm, road: road, keys: keys };
+  }
+  function addrAcFreeMatch(tk, text) {
+    var hay = str(text);
+    if (!hay) return false;
+    if (tk.road) return hay.indexOf(tk.road) !== -1;
+    if (!tk.keys.length) return true;
+    for (var i = 0; i < tk.keys.length; i++) {
+      if (hay.indexOf(tk.keys[i]) !== -1) return true;
+    }
+    return false;
+  }
+  function addrAcPhotonItems(data, q) {
+    var feats = data && data.features ? data.features : null;
+    if (!feats || !feats.length) return [];
+    var tk = addrAcFreeTokens(q);
+    var out = [];
+    for (var i = 0; i < feats.length && i < 8; i++) {
+      var f = feats[i];
+      if (!f || !f.geometry || !f.geometry.coordinates || f.geometry.coordinates.length < 2) continue;
+      var lon = Number(f.geometry.coordinates[0]);
+      var lat = Number(f.geometry.coordinates[1]);
+      if (!isFinite(lat) || !isFinite(lon)) continue;
+      var p = f.properties || {};
+      if (p.countrycode && str(p.countrycode).toUpperCase() !== 'KR') continue;
+      var st = cleanAddr(p.state || '');
+      var city = cleanAddr(p.city || '');
+      var dist = cleanAddr(p.district || '');
+      var loc = cleanAddr(p.locality || '');
+      var name = cleanAddr(p.name || '');
+      var isStreet = str(p.type) === 'street';
+      var road = cleanAddr(p.street || '') || (isStreet ? name : '');
+      var house = cleanAddr(p.housenumber || '');
+      var eup = /(읍|면)$/.test(dist) ? dist : (/(읍|면)$/.test(loc) ? loc : '');
+      if (!addrAcFreeMatch(tk, [name, road, dist, loc, city, st].join(' '))) continue;
+      var base = [];
+      if (st) base.push(st);
+      if (city) base.push(city);
+      if (eup) base.push(eup);
+      var fill = '', label = '', detail = '', tag = '';
+      if (road) {
+        var roadFull = cleanAddr(road + (house ? ' ' + house : ''));
+        fill = cleanAddr(base.concat([roadFull]).join(' '));
+        if (name && name !== road && !isStreet) {
+          tag = '장소'; label = name;
+          detail = cleanAddr([st, city, eup || dist || loc, roadFull].join(' '));
+        } else {
+          tag = '도로명'; label = fill;
+          detail = cleanAddr([dist && dist !== eup ? dist : '', loc && loc !== dist ? loc : ''].join(' '));
+        }
+      } else if (name) {
+        fill = cleanAddr(base.concat([dist || loc, name]).join(' '));
+        tag = '장소'; label = name;
+        detail = cleanAddr([st, city, dist || loc].join(' '));
+      }
+      if (!fill) continue;
+      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon });
+    }
+    return out;
+  }
+  function addrAcNominatimItems(rows, q) {
+    if (!rows || !rows.length) return [];
+    var tk = addrAcFreeTokens(q);
+    var out = [];
+    for (var i = 0; i < rows.length && i < 8; i++) {
+      var r = rows[i];
+      if (!r || typeof r !== 'object') continue;
+      var lat = parseFloat(r.lat), lon = parseFloat(r.lon);
+      if (!isFinite(lat) || !isFinite(lon)) continue;
+      var a = (r.address && typeof r.address === 'object') ? r.address : {};
+      if (a.country_code && str(a.country_code).toLowerCase() !== 'kr') continue;
+      var st = cleanAddr(a.province || a.state || '');
+      var city = cleanAddr(a.city || a.county || '');
+      var town = cleanAddr(a.town || a.city_district || '');
+      var eup = /(읍|면)$/.test(town) ? town : '';
+      var village = cleanAddr(a.village || a.quarter || a.suburb || '');
+      var name = cleanAddr(r.name || '');
+      var road = cleanAddr(a.road || '');
+      if (!road && name && (r.category === 'highway' || ROAD_TYPE_RE.test(str(r.addresstype)) || ROAD_TYPE_RE.test(str(r.type)))) road = name;
+      var house = cleanAddr(a.house_number || '');
+      if (!addrAcFreeMatch(tk, [name, road, town, village, city, st].join(' '))) continue;
+      var base = [];
+      if (st) base.push(st);
+      if (city) base.push(city);
+      if (eup) base.push(eup);
+      var fill = '', label = '', detail = '', tag = '';
+      if (road) {
+        var roadFull = cleanAddr(road + (house ? ' ' + house : ''));
+        fill = cleanAddr(base.concat([roadFull]).join(' '));
+        if (name && name !== road) {
+          tag = '장소'; label = name; detail = fill;
+        } else {
+          tag = '도로명'; label = fill;
+          detail = cleanAddr([eup ? '' : town, village].join(' '));
+        }
+      } else if (name) {
+        fill = cleanAddr(base.concat([village || town, name]).join(' '));
+        tag = '장소'; label = name;
+        detail = cleanAddr([st, city, eup || town].join(' '));
+      }
+      if (!fill) continue;
+      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon });
+    }
+    return out;
+  }
+  function addrAcFreeVariants(q) {
+    var norm = normalizeAddr(q);
+    var out = [];
+    function add(v) { v = cleanAddr(v); if (v.length >= 2 && out.indexOf(v) === -1) out.push(v); }
+    add(norm);
+    // 앞의 시·도/시 행정구역을 떼고 (예: 제주특별자치도 제주시 황사평6길 58 → 황사평6길 58)
+    add(norm.replace(/^(제주특별자치도|제주도)\s*/, '').replace(/^제주시\s+/, ''));
+    var toks = norm.split(' ');
+    // 번지를 뺀 도로명만
+    var roadTok = '';
+    for (var i = 0; i < toks.length; i++) {
+      if (toks[i].length > 1 && /(로|길)$/.test(toks[i])) { roadTok = toks[i]; break; }
+    }
+    if (roadTok) add(roadTok);
+    // 도로명에서 숫자+길/로를 떼어 낸 핵심어 (무료 지도에 그 도로명이 없을 때 동네 후보라도 찾도록: 황사평6길 → 황사평)
+    for (var j = 0; j < toks.length; j++) {
+      var m = /^(.+?)\d+(길|로)$/.exec(toks[j]);
+      if (m && m[1].length >= 2) add(m[1]);
+    }
+    add(norm.replace(/\s+\d+(-\d+)?$/, ''));
+    return out;
+  }
+  function addrSearchFree(q, cb) {
+    var variants = addrAcFreeVariants(q);
+    var collected = [], seen = {};
+    var finished = false;
+    var guard = setTimeout(function () { finish(); }, ADDR_AC_FREE_MS);
+    function finish() {
+      if (finished) return;
+      finished = true;
+      try { clearTimeout(guard); } catch (e) {}
+      cb(collected);
+    }
+    function addAll(items) {
+      for (var i = 0; i < items.length; i++) addrAcAddItem(collected, seen, items[i]);
+    }
+    var pi = 0;
+    function nomNext() {
+      if (finished) return;
+      if (pi >= variants.length) { finish(); return; }
+      var v = variants[pi++];
+      var wait = Math.max(0, 1100 - (Date.now() - nomAcLast));
+      setTimeout(function () {
+        if (finished) return;
+        nomAcLast = Date.now();
+        jsonpGet(NOM_URL + encodeURIComponent(v), function (rows, err) {
+          if (finished) return;
+          if (!err) addAll(addrAcNominatimItems(rows, v));
+          if (collected.length) { finish(); return; }
+          nomNext();
+        });
+      }, wait);
+    }
+    function photonNext() {
+      if (finished) return;
+      if (pi >= variants.length) { pi = 0; nomNext(); return; }
+      var v = variants[pi++];
+      fetchPhoton(v, function (data, err) {
+        if (finished) return;
+        if (!err) addAll(addrAcPhotonItems(data, v));
+        if (collected.length) { finish(); return; }
+        photonNext();
+      });
+    }
+    photonNext();
+  }
+  // 주소 후보 검색: 카카오가 정상이면 카카오 결과를 쓰고, 로드 실패·차단·타임아웃·0건이면 무료 검색으로 잇는다
+  function addrSearchSuggest(query, cb) {
+    var q = cleanAddr(query);
+    var emitted = false;
+    function emit(items) {
+      if (emitted) return;
+      emitted = true;
+      cb(addrAcSortJeju(items || []));
+    }
+    if (q.length < 2) { emit([]); return; }
+    if (!getKakaoKey()) { addrSearchFree(q, emit); return; }
+    var kakaoDone = false, fellBack = false;
+    var timer = setTimeout(function () {
+      if (kakaoDone) return;
+      fellBack = true;
+      addrSearchFree(q, emit);
+    }, ADDR_AC_KAKAO_MS);
+    addrSearchKakaoCore(q, function (items) {
+      if (kakaoDone) return;
+      kakaoDone = true;
+      try { clearTimeout(timer); } catch (e) {}
+      if (fellBack) return; // 이미 무료 검색이 돌고 있으면 그 결과를 쓴다
+      if (items && items.length) { emit(items); return; }
+      addrSearchFree(q, emit);
     });
   }
   function hideAddrAcNote() {
@@ -3504,6 +3742,7 @@
     if (!it) return;
     $('fAddress').value = it.fill;
     var a = cleanAddr(it.fill);
+    state.acPicked = a;
     writeGeoCache(a, { lat: it.lat, lon: it.lon, approx: false, kind: '', manual: false });
     delete state.geoErrors[a];
     delete state.geoInflight[a];
@@ -3513,11 +3752,14 @@
     var q = cleanAddr($('fAddress').value);
     if (state.acTimer) { clearTimeout(state.acTimer); state.acTimer = null; }
     var seq = ++state.acSeq;
+    if (q !== state.acPicked) state.acPicked = '';
     if (q.length < 2) { closeAddrSuggest(); return; }
+    var ulNow = $('addrSuggest');
+    if (ulNow && ulNow.hidden && $('ov') && !$('ov').hidden) showAddrAcNote('주소 후보를 찾는 중…');
     state.acTimer = setTimeout(function () {
       state.acTimer = null;
       if (seq !== state.acSeq) return;
-      addrSearchKakao(q, function (items) {
+      addrSearchSuggest(q, function (items) {
         if (seq !== state.acSeq) return;
         if (!$('ov') || $('ov').hidden) return;
         if (cleanAddr($('fAddress').value) !== q) return;
@@ -7757,6 +7999,15 @@
     });
 
     $('fAddress').addEventListener('input', addrAcOnInput);
+    // 붙여넣기·한글 조합 종료·자동 입력처럼 input 이벤트가 안 올 수 있는 경로에서도 후보를 띄운다
+    $('fAddress').addEventListener('paste', function () { setTimeout(addrAcOnInput, 30); });
+    $('fAddress').addEventListener('compositionend', function () { setTimeout(addrAcOnInput, 30); });
+    $('fAddress').addEventListener('change', function () {
+      var ul = $('addrSuggest');
+      var val = cleanAddr($('fAddress').value);
+      if (!val || val === state.acPicked) return; // 후보를 고른 직후에는 다시 열지 않는다
+      if ((!ul || ul.hidden) && !state.acTimer) addrAcOnInput();
+    });
     $('fTimeUndecided').addEventListener('change', function () {
       syncTimeUndecided();
       hideErr();
