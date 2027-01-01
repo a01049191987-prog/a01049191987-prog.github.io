@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "apkUrl": "https://a01049191987-prog.github.io/career-plan/career-plan-calendar-v1.3-debug.apk",
-  "sha256": "e0da9a59d140da359d9a1846246d4aa3b6c8fabf37975df4f1e0e3e254682100",
-  "notes": "앱 내 업데이트 확인·새 버전 자동 알림창 추가"
+  "versionCode": 5,
+  "versionName": "1.4",
+  "apkUrl": "https://a01049191987-prog.github.io/career-plan/career-plan-calendar-v1.4-debug.apk",
+  "sha256": "6ebbe8a16e0da547a8065cbaef5600153cb2595227780675bcb1cc87fbe1498a",
+  "notes": "드론 방과후 합격 발표 2건 추가 (1/14 재릉초, 1/15 성산중·의귀초)"
 }
