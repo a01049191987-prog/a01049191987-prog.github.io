@@ -1949,7 +1949,8 @@
     acIndex: -1,
     acSeq: 0,
     acTimer: null,
-    acPicked: ''
+    acPicked: '',
+    acDetailAuto: ''
   };
   var statusTimer = null;
 
@@ -3374,7 +3375,8 @@
                   tag: road ? '도로명' : '지번',
                   label: bname ? (fill + ' (' + bname + ')') : fill,
                   detail: (road && lot && road !== lot) ? ('지번 ' + lot) : '',
-                  fill: fill, lat: lat, lon: lon
+                  fill: fill, lat: lat, lon: lon,
+                  placeName: '', buildingName: bname
                 });
               }
             }
@@ -3403,7 +3405,8 @@
                   tag: '장소',
                   label: placeName || detail,
                   detail: (placeName && placeName !== detail) ? (detail + sub) : sub.replace(/^ · /, ''),
-                  fill: fill, lat: lat, lon: lon
+                  fill: fill, lat: lat, lon: lon,
+                  placeName: placeName, buildingName: ''
                 });
               }
             }
@@ -3516,12 +3519,12 @@
       if (st) base.push(st);
       if (city) base.push(city);
       if (eup) base.push(eup);
-      var fill = '', label = '', detail = '', tag = '';
+      var fill = '', label = '', detail = '', tag = '', placeName = '';
       if (road) {
         var roadFull = cleanAddr(road + (house ? ' ' + house : ''));
         fill = cleanAddr(base.concat([roadFull]).join(' '));
         if (name && name !== road && !isStreet) {
-          tag = '장소'; label = name;
+          tag = '장소'; label = name; placeName = name;
           detail = cleanAddr([st, city, eup || dist || loc, roadFull].join(' '));
         } else {
           tag = '도로명'; label = fill;
@@ -3529,11 +3532,11 @@
         }
       } else if (name) {
         fill = cleanAddr(base.concat([dist || loc, name]).join(' '));
-        tag = '장소'; label = name;
+        tag = '장소'; label = name; placeName = name;
         detail = cleanAddr([st, city, dist || loc].join(' '));
       }
       if (!fill) continue;
-      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon });
+      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon, placeName: placeName, buildingName: '' });
     }
     return out;
   }
@@ -3562,23 +3565,23 @@
       if (st) base.push(st);
       if (city) base.push(city);
       if (eup) base.push(eup);
-      var fill = '', label = '', detail = '', tag = '';
+      var fill = '', label = '', detail = '', tag = '', placeName = '';
       if (road) {
         var roadFull = cleanAddr(road + (house ? ' ' + house : ''));
         fill = cleanAddr(base.concat([roadFull]).join(' '));
         if (name && name !== road) {
-          tag = '장소'; label = name; detail = fill;
+          tag = '장소'; label = name; placeName = name; detail = fill;
         } else {
           tag = '도로명'; label = fill;
           detail = cleanAddr([eup ? '' : town, village].join(' '));
         }
       } else if (name) {
         fill = cleanAddr(base.concat([village || town, name]).join(' '));
-        tag = '장소'; label = name;
+        tag = '장소'; label = name; placeName = name;
         detail = cleanAddr([st, city, eup || town].join(' '));
       }
       if (!fill) continue;
-      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon });
+      out.push({ tag: tag, label: label || fill, detail: detail, fill: fill, lat: lat, lon: lon, placeName: placeName, buildingName: '' });
     }
     return out;
   }
@@ -3737,12 +3740,38 @@
     inp.setAttribute('aria-expanded', 'true');
     hideAddrAcNote();
   }
+  // 후보의 지명·건물명(예: 황사평갤럭시타운)을 상세 주소 칸에 넣는다.
+  // 이미 적어 둔 내용(동·호수 등)은 지우지 않고 지명 뒤에 이어 붙인다 (주소 + 지명 + 동·호수 순서).
+  function applyAddrPlaceName(name) {
+    var el = $('fAddressDetail');
+    if (!el) return;
+    var nm = cleanAddr(name);
+    if (!nm) return;
+    var cur = str(el.value).replace(/\s+/g, ' ').trim();
+    var prev = state.acDetailAuto || '';
+    // 앞서 후보 클릭으로 넣어 둔 지명은 새 지명으로 바꾼다 (사용자가 직접 고친 글자는 건드리지 않는다)
+    if (prev) {
+      if (cur === prev) cur = '';
+      else if (cur.indexOf(prev + ' ') === 0) cur = cur.slice(prev.length).replace(/^\s+/, '');
+    }
+    if (cur && cur.indexOf(nm) !== -1) { state.acDetailAuto = nm; return; } // 이미 같은 지명이 들어 있으면 그대로 둔다
+    var out = cur ? (nm + ' ' + cur) : nm;
+    if (out.length > 60) { // 상세 주소 칸(60자)을 넘으면 기존에 적어 둔 내용을 지키고 지명은 넣지 않는다
+      if (cur) return;
+      out = nm.slice(0, 60);
+    }
+    el.value = out;
+    state.acDetailAuto = nm;
+  }
   function pickAddrCandidate(idx) {
     var it = state.acItems && state.acItems[idx];
     if (!it) return;
     $('fAddress').value = it.fill;
     var a = cleanAddr(it.fill);
     state.acPicked = a;
+    // 주소 칸(fill)은 도로명/지번 그대로 두고(지도·좌표 캐시 키 호환), 후보의 지명·건물명은 상세 주소 칸에 넣는다
+    var place = cleanAddr(it.placeName || it.buildingName || '');
+    if (place && place !== a && a.indexOf(place) === -1) applyAddrPlaceName(place);
     writeGeoCache(a, { lat: it.lat, lon: it.lon, approx: false, kind: '', manual: false });
     delete state.geoErrors[a];
     delete state.geoInflight[a];
@@ -5477,6 +5506,7 @@
     $('fProduct').value = v ? v.product : '';
     $('fAddress').value = v ? v.address : '';
     $('fAddressDetail').value = v ? (v.addrDetail || '') : '';
+    state.acDetailAuto = '';
     $('fMemo').value = v ? v.memo : '';
     var prefill = (prefillDate !== undefined) ? prefillDate : ((state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : '');
     $('fDate').value = v ? v.date : prefill;
@@ -5508,6 +5538,7 @@
     if ($('ov').hidden) return;
     $('ov').hidden = true;
     state.acSeq++;
+    state.acDetailAuto = '';
     if (state.acTimer) { clearTimeout(state.acTimer); state.acTimer = null; }
     closeAddrSuggest();
     if (!state.mapFull) document.documentElement.classList.remove('noscroll');
