@@ -1949,8 +1949,7 @@
     acIndex: -1,
     acSeq: 0,
     acTimer: null,
-    acPicked: '',
-    acDetailAuto: ''
+    acPicked: ''
   };
   var statusTimer = null;
 
@@ -3025,6 +3024,12 @@
 
   function cleanAddr(s) { return str(s).replace(/\s+/g, ' ').trim(); }
 
+  // 주소 끝에 붙은 지명·건물명 괄호(예: …황사평6길 58(황사평갤럭시타운))를 뗀 '지도·검색용' 주소.
+  // 화면 표시·저장은 괄호까지 그대로 두고, 좌표 캐시·지오코딩·길찾기 검색에만 이 주소를 쓴다.
+  function geoBaseAddr(addr) {
+    return cleanAddr(cleanAddr(addr).replace(/\s*\([^()]*\)\s*$/, ''));
+  }
+
   // 띄어쓰기 없이 입력된 한국 주소를 지오코딩용으로만 정규화한다(저장·표시용 주소는 그대로 둔다).
   //  김녕남2길17 -> 김녕남2길 17, 김녕리3737-1 -> 김녕리 3737-1, 김녕로14길6 -> 김녕로14길 6
   function normalizeAddr(raw) {
@@ -3164,7 +3169,7 @@
     return { lat: lat, lon: lon, exact: false, kind: 'area' };
   }
 
-  function geoCacheKey(addr) { return GEO_KEY + cleanAddr(addr); }
+  function geoCacheKey(addr) { return GEO_KEY + geoBaseAddr(addr); }
   function parseGeoCache(raw) {
     try {
       if (!raw) return null;
@@ -3179,12 +3184,16 @@
   }
   function readGeoCache(addr) {
     var a = cleanAddr(addr);
+    var b = geoBaseAddr(addr);
+    // 괄호까지 넣은 주소 그대로 저장된 예전 캐시 → 괄호를 뗀 주소의 캐시 순서로 찾는다
     var cur = parseGeoCache(localStorage.getItem(GEO_KEY + a));
     if (cur) return cur;
+    if (b && b !== a) { cur = parseGeoCache(localStorage.getItem(GEO_KEY + b)); if (cur) return cur; }
     // 버전을 올려도 사용자가 직접 지정한 위치(manual:true)는 그대로 유지한다
     for (var i = 0; i < GEO_LEGACY_KEYS.length; i++) {
       try {
         var old = parseGeoCache(localStorage.getItem(GEO_LEGACY_KEYS[i] + a));
+        if (!old && b && b !== a) old = parseGeoCache(localStorage.getItem(GEO_LEGACY_KEYS[i] + b));
         if (old && !old.fail && old.manual) {
           var keep = { lat: old.lat, lon: old.lon, approx: false, kind: '', manual: true };
           writeGeoCache(a, keep);
@@ -3206,7 +3215,10 @@
   }
   function clearGeoCache(addr) {
     var a = cleanAddr(addr);
-    try { localStorage.removeItem(geoCacheKey(a)); } catch (e) {}
+    try {
+      localStorage.removeItem(geoCacheKey(a));
+      if (geoBaseAddr(a) !== a) localStorage.removeItem(GEO_KEY + a);
+    } catch (e) {}
     delete state.geoErrors[a];
     delete state.geoInflight[a];
   }
@@ -3740,41 +3752,30 @@
     inp.setAttribute('aria-expanded', 'true');
     hideAddrAcNote();
   }
-  // 후보의 지명·건물명(예: 황사평갤럭시타운)을 상세 주소 칸에 넣는다.
-  // 이미 적어 둔 내용(동·호수 등)은 지우지 않고 지명 뒤에 이어 붙인다 (주소 + 지명 + 동·호수 순서).
-  function applyAddrPlaceName(name) {
-    var el = $('fAddressDetail');
-    if (!el) return;
-    var nm = cleanAddr(name);
-    if (!nm) return;
-    var cur = str(el.value).replace(/\s+/g, ' ').trim();
-    var prev = state.acDetailAuto || '';
-    // 앞서 후보 클릭으로 넣어 둔 지명은 새 지명으로 바꾼다 (사용자가 직접 고친 글자는 건드리지 않는다)
-    if (prev) {
-      if (cur === prev) cur = '';
-      else if (cur.indexOf(prev + ' ') === 0) cur = cur.slice(prev.length).replace(/^\s+/, '');
-    }
-    if (cur && cur.indexOf(nm) !== -1) { state.acDetailAuto = nm; return; } // 이미 같은 지명이 들어 있으면 그대로 둔다
-    var out = cur ? (nm + ' ' + cur) : nm;
-    if (out.length > 60) { // 상세 주소 칸(60자)을 넘으면 기존에 적어 둔 내용을 지키고 지명은 넣지 않는다
-      if (cur) return;
-      out = nm.slice(0, 60);
-    }
-    el.value = out;
-    state.acDetailAuto = nm;
+  // 후보 클릭 시 주소 칸에 넣을 표시 주소: 지명·건물명이 있고 주소에 아직 없으면 뒤에 괄호로 붙인다
+  //  예) 제주특별자치도 제주시 황사평6길 58(황사평갤럭시타운). 이미 주소에 들어 있으면 괄호를 중복으로 붙이지 않는다.
+  function addrShownOf(it) {
+    var fill = cleanAddr(it.fill);
+    var place = str(it.placeName || it.buildingName || '').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!place || place === fill || fill.indexOf(place) !== -1) return fill;
+    var out = fill + '(' + place + ')';
+    return out.length <= 120 ? out : fill; // 주소 칸(120자)을 넘기면 괄호를 붙이지 않는다
   }
   function pickAddrCandidate(idx) {
     var it = state.acItems && state.acItems[idx];
     if (!it) return;
-    $('fAddress').value = it.fill;
-    var a = cleanAddr(it.fill);
+    var shown = addrShownOf(it);
+    $('fAddress').value = shown;
+    var a = cleanAddr(shown);
     state.acPicked = a;
-    // 주소 칸(fill)은 도로명/지번 그대로 두고(지도·좌표 캐시 키 호환), 후보의 지명·건물명은 상세 주소 칸에 넣는다
-    var place = cleanAddr(it.placeName || it.buildingName || '');
-    if (place && place !== a && a.indexOf(place) === -1) applyAddrPlaceName(place);
-    writeGeoCache(a, { lat: it.lat, lon: it.lon, approx: false, kind: '', manual: false });
+    // 좌표 캐시는 괄호를 뗀 도로명/지번 기준(geoBaseAddr)으로 저장되어, 깨끗한 주소와 괄호 주소 어느 쪽으로 찾아도 바로 잡힌다
+    var g = { lat: it.lat, lon: it.lon, approx: false, kind: '', manual: false };
+    writeGeoCache(it.fill, g);
+    writeGeoCache(a, g);
     delete state.geoErrors[a];
     delete state.geoInflight[a];
+    delete state.geoErrors[cleanAddr(it.fill)];
+    delete state.geoInflight[cleanAddr(it.fill)];
     closeAddrSuggest();
   }
   function addrAcOnInput() {
@@ -3936,7 +3937,8 @@
   function startGeo(addr) {
     var a = cleanAddr(addr);
     var geoEpoch = accEpoch;
-    geocodeAddr(a, function (res, err) {
+    // 지오코딩은 괄호를 뗀 주소로 묻는다 (괄호 안 건물명은 주소 검색 데이터에 없어 실패한다)
+    geocodeAddr(geoBaseAddr(a), function (res, err) {
       delete state.geoInflight[a];
       if (geoEpoch !== accEpoch) return; // 계정·데이터 삭제 직전에 시작한 주소 조회 결과는 삭제 후 저장하지 않는다
       var cur = readGeoCache(a);
@@ -5276,14 +5278,15 @@
     if (c && !c.fail && typeof c.lat === 'number' && typeof c.lon === 'number' && isFinite(c.lat) && isFinite(c.lon)) {
       lat = c.lat; lng = c.lon;
     }
-    return { id: str(v.id), name: name, addr: addr, lat: lat, lng: lng };
+    return { id: str(v.id), name: name, addr: addr, query: geoBaseAddr(addr), lat: lat, lng: lng };
   }
   function navHasCoord(dest) {
     return !!(dest && typeof dest.lat === 'number' && typeof dest.lng === 'number' && isFinite(dest.lat) && isFinite(dest.lng));
   }
   function buildNaviUrls(dest) {
     var name = encodeURIComponent(dest.name || '고객');
-    var addr = encodeURIComponent(dest.addr || '');
+    // 좌표를 못 찾았을 때의 주소 검색어는 괄호를 뗀 주소로 (예: …황사평6길 58(황사평갤럭시타운) → …황사평6길 58)
+    var addr = encodeURIComponent(dest.query || dest.addr || '');
     var has = navHasCoord(dest);
     var lat = has ? String(dest.lat) : '';
     var lng = has ? String(dest.lng) : '';
@@ -5506,7 +5509,6 @@
     $('fProduct').value = v ? v.product : '';
     $('fAddress').value = v ? v.address : '';
     $('fAddressDetail').value = v ? (v.addrDetail || '') : '';
-    state.acDetailAuto = '';
     $('fMemo').value = v ? v.memo : '';
     var prefill = (prefillDate !== undefined) ? prefillDate : ((state.selectedDate && state.selectedDate !== 'all') ? state.selectedDate : '');
     $('fDate').value = v ? v.date : prefill;
@@ -5538,7 +5540,6 @@
     if ($('ov').hidden) return;
     $('ov').hidden = true;
     state.acSeq++;
-    state.acDetailAuto = '';
     if (state.acTimer) { clearTimeout(state.acTimer); state.acTimer = null; }
     closeAddrSuggest();
     if (!state.mapFull) document.documentElement.classList.remove('noscroll');
